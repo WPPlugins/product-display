@@ -1,0 +1,73 @@
+=== Product Display ===
+Contributors: bilkisdev
+Tags: WooCommerce Product Display, Product Grid, Product Table, Product Masonry, Product Showcase
+Requires at least: 5.0
+Tested up to: 6.8
+Requires PHP: 7.2
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+
+Advanced WooCommerce product layout with showcase including Grid, Table with customization options.
+
+=== Description ===
+
+**Product Display** is a powerful WooCommerce plugin that enhances your store by offering multiple product layouts, including **Grid, Table, and Masonry**. Easily create stylish product showcases with an intuitive interface and customizable settings. Whether you need a structured grid or a dynamic masonry design, this plugin provides the flexibility you need.
+
+### Key Features
+
+✅ **Multiple Layouts** – Showcase products in **Grid, Masonry, or Table** formats.  
+✅ **Quick View** – Let customers preview product details without leaving the page.  
+✅ **Compare & Wishlist** – Enable product comparisons and wishlist functionality.  
+✅ **Add to Cart** – Customers can add products directly from the showcase.  
+✅ **Customizable Styles** – Easily adjust appearance, colors, and layout settings.  
+✅ **Shortcode Support** – Embed product showcases anywhere with simple shortcodes.  
+✅ **Responsive & Mobile-Friendly** – Ensures a seamless shopping experience across devices.  
+
+Perfect for WooCommerce stores, **Product Display** gives you complete control over how your products are presented, improving user engagement and conversions.
+
+
+== External Libraries ==
+
+This plugin utilizes the following third-party libraries:
+
+- **Masonry.js:** A JavaScript grid layout library ([https://masonry.desandro.com/](https://masonry.desandro.com/))
+  - **Purpose:** Masonry is used to create responsive, grid-based layouts for product displays.
+  - **Source:** The full, unminified source code for Masonry is available at [https://github.com/desandro/masonry](https://github.com/desandro/masonry).
+  - **License:** MIT License
+
+- **Slick.js:** A responsive carousel jQuery plugin ([https://kenwheeler.github.io/slick/](https://kenwheeler.github.io/slick/))
+  - **Purpose:** Used to create responsive product carousels and sliders.
+  - **Source:** The full, unminified source code is available at [https://github.com/kenwheeler/slick](https://github.com/kenwheeler/slick).
+  - **License:** MIT License
+
+The minified versions of these libraries are included in the plugin to optimize performance. The original, unminified source code is available through the links above. No data is sent to external services when using these libraries.
+
+If you wish to modify these libraries or use the unminified versions:
+1. Download the source code from the GitHub repositories linked above
+2. Replace the minified files in the `/assets/library/` directory with your modified or unminified versions
+3. Clear your browser cache to ensure the changes take effect
+
+
+## Installation
+
+1. **Download & Upload:** Upload the plugin files to the `/wp-content/plugins/product-display` directory.  
+2. **Activate:** Go to the 'Plugins' section in WordPress and activate **Product Display**.  
+3. **Configure:** Navigate to **Admin Dashboard > Product Display** to customize settings.  
+
+
+
+## How to Use
+
+1. **Activate the Plugin**: Go to **Product Display** in the WordPress dashboard.  
+2. **Choose a Layout**: Select **Grid, Masonry, or Table**.  
+3. **Customize**: Adjust settings to match your store’s design.  
+4. **Use Shortcodes**: Insert `[product_display layout="grid"]` (or masonry/table) in posts or pages.  
+
+
+## Changelog
+
+### **1.0.0 - 20 June 2025**
+- 🎉 Initial stable release
+
+
