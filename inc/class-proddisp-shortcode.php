@@ -253,17 +253,19 @@ class PRODDISP_Shortcode {
 		// Add custom inline styles.
 		$style_attr = $this->add_inline_styles($atts, $unique_id);
 
-		
+		// Add data-settings attribute for AJAX
+		$data_settings = esc_attr(json_encode($atts));
+
 		// Render the layout with layout mode class only from layout mode class.
 		$layout_mode_class = sanitize_html_class($atts['proddisp_layout_mode']);
 
 		$container_attrs = array(
 			'id' => $unique_id,
 			'class' => 'wcps-container wcps-layout-' . $layout_mode_class,
-
+			'data-settings' => $data_settings,
 		);
 
-		  // Convert attributes array to HTML attributes string.
+		// Convert attributes array to HTML attributes string.
 		$container_attr_str = $this->array_to_attributes($container_attrs) . ' ' . $style_attr;
 
 		$output = '<div ' . $container_attr_str . '>';
@@ -699,7 +701,7 @@ class PRODDISP_Shortcode {
 	/**
 	 * Get the appropriate layout class based on layout type and mode.
 	 *
-	 * @param string $layout_type The selected layout type (grid, gallery, slider, etc.).
+	 * @param string $layout_type The selected layout type (grid, card_grid, masonry_grid, gallery, slider, etc.).
 	 * @param string $layout_mode The selected layout mode.
 	 * @return string|false The class name or false if invalid.
 	 */
@@ -709,44 +711,53 @@ class PRODDISP_Shortcode {
 		$layout_classes = array(
             'grid' => array(
                 'basic-grid'   => 'PRODDISP_Grid',
-				'masonry-grid' => 'PRODDISP_Masonry', 
-                // 'metro'        => 'PRODDISP_Grid_Metro',
-                // 'filter-grid'  => 'PRODDISP_Grid_Filter',
-                'card-grid'    => 'PRODDISP_Card',
+                'basic-grid-2' => 'PRODDISP_Grid',
+                'basic-grid-3' => 'PRODDISP_Grid',
                 'default'      => 'PRODDISP_Grid'
+            ),
+            'card_grid' => array(
+                'card-grid'    => 'PRODDISP_Card',
+                'card-grid-2'  => 'PRODDISP_Card',
+                'card-grid-3'  => 'PRODDISP_Card',
+                'default'      => 'PRODDISP_Card'
+            ),
+            'masonry_grid' => array(
+                'masonry-grid'   => 'PRODDISP_Masonry',
+                'masonry-grid-2' => 'PRODDISP_Masonry',
+                'masonry-grid-3' => 'PRODDISP_Masonry',
+                'default'        => 'PRODDISP_Masonry'
             ),
             'gallery' => array(
                 'gallery'         => 'PRODDISP_Gallery',
-                // 'polaroid-style'      => 'PRODDISP_Gallery_Polaroid',
-                // 'lightbox-gallery'      => 'PRODDISP_Gallery_Lightbox',
-                'default'       => 'PRODDISP_Gallery'
+                'gallery-2'       => 'PRODDISP_Gallery',
+                'gallery-3'       => 'PRODDISP_Gallery',
+                'default'         => 'PRODDISP_Gallery'
             ),
             'slider' => array(
                 'slider'         => 'PRODDISP_Slider',
-                // 'carousel-slider'      => 'PRODDISP_Slider_Carousel',
-                // 'fade-slider'      => 'PRODDISP_Fade_Slider',
-                // 'vertical-slider'      => 'PRODDISP_Vertical_Slider',
-                // 'hero'          => 'PRODDISP_Slider_Hero',
-                // 'thumbnails'    => 'PRODDISP_Slider_Thumbnails',
-                'default'       => 'PRODDISP_Slider'
+                'slider-2'       => 'PRODDISP_Slider',
+                'slider-3'       => 'PRODDISP_Slider',
+                'default'        => 'PRODDISP_Slider'
             ),
             'table' => array(
                 'table'         => 'PRODDISP_Table',
-                // 'comparison-table'    => 'PRODDISP_Table_Comparison',
+                'table-2'       => 'PRODDISP_Table',
+                'table-3'       => 'PRODDISP_Table',
                 'default'       => 'PRODDISP_Table'
             ),
-            'showcase' => array(
-                'showcase'         => 'PRODDISP_Showcase',
-                // 'highlight-showcase'      => 'PRODDISP_Highlight_Showcase',
-                // 'featured'      => 'PRODDISP_Showcase_Featured',
-                // 'carousel'      => 'PRODDISP_Showcase_Carousel',
-                'default'       => 'PRODDISP_Showcase'
-            ),
+			// PRO Showcase
+			'showcase' => array(
+				'showcase'         => $this->get_showcase_class(),
+				'showcase-2'       => $this->get_showcase_class(),
+				'showcase-3'       => $this->get_showcase_class(),
+				'default'          => $this->get_showcase_class()
+			),
+			
             'category_tabs' => array(
                 'category_tabs'         => 'PRODDISP_Category_Tabs',
-                // 'accordion'     => 'PRODDISP_Category_Tabs_Accordion',
-                // 'vertical-tabs'      => 'PRODDISP_Category_Tabs_Vertical',
-                'default'       => 'PRODDISP_Category_Tabs'
+                'category_tabs_2'       => 'PRODDISP_Category_Tabs',
+                'category_tabs_3'       => 'PRODDISP_Category_Tabs',
+                'default'               => 'PRODDISP_Category_Tabs'
             )
         );
 
@@ -758,14 +769,22 @@ class PRODDISP_Shortcode {
 		// Extract mode prefix from layout_mode.
 		$mode = $layout_mode;
 
-		// For grid layouts, the mode might include the layout type (e.g., 'basic-grid').
-		// So we'll check if it exists directly first.
+		// Check if the specific mode exists for this layout type.
 		if ( isset($layout_classes[ $layout_type ][ $mode ]) ) {
 			return $layout_classes[ $layout_type ][ $mode ];
 		}
 
 		// If the specific mode doesn't exist, return the default for this layout type.
 		return $layout_classes[ $layout_type ]['default'];
+	}
+
+	/**
+	 * Get the appropriate showcase class name based on PRO availability
+	 * 
+	 * @return string The showcase class name to use
+	 */
+	private function get_showcase_class() {
+		return PRODDISP_Loader::is_pro_active() ? 'PRODDISP_PRO_Showcase' : 'PRODDISP_Showcase';
 	}
 
 	/**
@@ -949,14 +968,14 @@ class PRODDISP_Shortcode {
 			$output .= $this->render_brand_filter($atts);
 		}
 		
-		// Attribute filter (if product_source is attribute-based)
-		if ( $atts['product_source'] === 'attribute' ) {
-			$output .= $this->render_attribute_filter($atts);
-		}
+	// Attribute filter (if product_source is attribute-based)
+	if ( $atts['product_source'] === 'attribute' ) {
+		$output .= $this->render_attribute_filter($atts);
+	}
 
-		$output .= '</div>'; // end .wcps-filters.
+	$output .= '</div>'; // end .wcps-filters.
 
-		return $output;
+	return $output;
 	}
 
 	private function render_tag_filter( $atts ) {

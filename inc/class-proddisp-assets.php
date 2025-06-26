@@ -105,6 +105,16 @@ class PRODDISP_Assets {
 					'deps'   => [ 'jquery' ],
 					'footer' => true,
 				],
+				'wcps-isotope' => [
+					'src'    => PRODDISP_PLUGIN_URL . 'assets/library/isotope.pkgd.min.js',
+					'deps'   => [ 'jquery' ],
+					'footer' => true,
+				],
+				'toastmaster' => [
+					'src'    => PRODDISP_PLUGIN_URL . 'assets/library/toastmaster.min.js',
+					'deps'   => [ 'jquery' ],
+					'footer' => true,
+				],
 			],
 		];
 	}
@@ -119,6 +129,9 @@ class PRODDISP_Assets {
 			'toplevel_page_product-display',
 			'product-display_page_product-display-create'
 		);
+
+		remove_all_actions( 'admin_notices' );
+		remove_all_actions( 'all_admin_notices' );
 
 		// Only load on plugin pages
 		if ( ! in_array( $hook, $allowed_hooks ) ) {
@@ -135,6 +148,7 @@ class PRODDISP_Assets {
 
 		// Admin JS.
 		$this->register_script('wcps-admin-scripts');
+		$this->register_script('toastmaster');
 
 		// style & feature 
 		$this->register_script('wcps-scripts');
@@ -148,7 +162,13 @@ class PRODDISP_Assets {
 		// WordPress media uploader.
 		wp_enqueue_media();
 
-		
+		// Localize admin script with pro status
+		wp_localize_script('wcps-admin-scripts', 'proddisp_admin_params', array(
+			'is_pro_active' => PRODDISP_Loader::is_pro_active(),
+		));
+
+		// Enqueue Freemius Checkout for admin
+		wp_enqueue_script('freemius_checkout', '//checkout.freemius.com/checkout.min.js', array('jquery'), '1.0.0', true);
 	}
 
 	/**
@@ -173,6 +193,8 @@ class PRODDISP_Assets {
 			'ajax_url' => admin_url('admin-ajax.php'),
 			'nonce' => wp_create_nonce('wcps-nonce'),
 		));
+
+		wp_enqueue_script('wcps-isotope');
 	}
 
 	/**

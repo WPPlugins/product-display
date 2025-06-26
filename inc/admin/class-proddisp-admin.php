@@ -10,6 +10,11 @@ if ( ! defined('ABSPATH') ) {
 	exit;
 }
 
+/**
+ * Class PRODDISP_Admin
+ *
+ * This class handles the admin functionality of the Product Display plugin.
+ */
 class PRODDISP_Admin {
 	/**
 	 * The single instance of the class
@@ -27,7 +32,7 @@ class PRODDISP_Admin {
 	}
 
 	/**
-	 * Constructor
+	 * Layout styles and modes
 	 */
 	public function __construct() {
 		// Add menu items
@@ -83,7 +88,7 @@ class PRODDISP_Admin {
 		$showcases = get_option('proddisp_saved_showcases', array());
 
 		// Pagination settings
-		$per_page = 5;
+		$per_page = 10;
 		$current_page = 1;
 
 		// Process search and pagination with nonce verification
@@ -545,20 +550,33 @@ class PRODDISP_Admin {
 		if (!isset($modes[$mode])) {
 			$mode = array_key_first($modes);
 		}
-		// For demo, just one style per mode
-		$styles = array(
-			'style-1' => array(
-				'title' => __('Style 1', 'product-display'),
-				'description' => __('Default style for this mode.', 'product-display')
-			)
-		);
+		
+		// Get the actual styles for this layout
+		$styles = array();
+		foreach ($modes as $style_key => $style_label) {
+			$styles[$style_key] = array(
+				'title' => $style_label,
+				'description' => sprintf(__('Style variation for %s layout.', 'product-display'), ucwords(str_replace('_', ' ', $layout)))
+			);
+		}
+		
+		// Reorder styles so that the selected style (mode) is first
+		if (isset($styles[$mode])) {
+			$selected = [$mode => $styles[$mode]];
+			unset($styles[$mode]);
+			$styles = $selected + $styles;
+		}
+		
 		?>
 		<div class="wrap proddisp-style-selection">
 			<div class="proddisp-header">
 				<h1><?php esc_html_e('Choose a Style', 'product-display'); ?></h1>
 			</div>
 			<div class="proddisp-style-grid">
-				<?php foreach ($styles as $style => $info) : ?>
+				<?php 
+				$style_count = 0;
+				$total_styles = count($styles);
+				foreach ($styles as $style => $info) : ?>
 					<div class="proddisp-style-card">
 						<div class="proddisp-style-preview">
 							<?php $this->render_style_preview($layout, $mode, $style); ?>
@@ -569,19 +587,40 @@ class PRODDISP_Admin {
 							<?php wp_nonce_field('proddisp_create_showcase', 'proddisp_nonce'); ?>
 							<input type="hidden" name="action" value="proddisp_create_showcase">
 							<input type="hidden" name="layout" value="<?php echo esc_attr($layout); ?>">
-							<input type="hidden" name="mode" value="<?php echo esc_attr($mode); ?>">
+							<input type="hidden" name="mode" value="<?php echo esc_attr($style); ?>">
 							<input type="hidden" name="style" value="<?php echo esc_attr($style); ?>">
 							<div class="proddisp-name-input">
 								<label class="proddisp-name-label" for="proddisp_name"><?php esc_html_e('Showcase Name', 'product-display'); ?></label>
 								<input type="text" id="proddisp_name" name="proddisp_name" class="regular-text" value="<?php echo esc_attr(sprintf(__('New Showcase - %s', 'product-display'), date_i18n('Y-m-d H:i:s'))); ?>" required>
 								<p class="description"><?php esc_html_e('Enter a name for your showcase (for admin reference only).', 'product-display'); ?></p>
 							</div>
-							<button type="submit" class="button button-primary">
-								<?php esc_html_e('Select Style', 'product-display'); ?>
-							</button>
+							<?php
+							// List of pro/locked styles
+							$pro_styles = array(
+								'basic-grid-2', 'basic-grid-3',
+								'card-grid-2', 'card-grid-3',
+								'masonry-grid', 'masonry-grid-2',
+								'gallery-2', 'gallery-3','showcase',
+								'showcase-2', 'showcase-3',
+								'slider-2', 'slider-3',
+								'table-2', 'table-3',
+								'category_tabs_2', 'category_tabs_3',
+							);
+							if (in_array($style, $pro_styles, true) && !PRODDISP_Loader::is_pro_active()) : ?>
+								<button type="button" class="button button-primary wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></button>
+							<?php else : ?>
+								<button type="submit" class="button button-primary">
+									<?php esc_html_e('Select Style', 'product-display'); ?>
+								</button>
+							<?php endif; ?>
 						</form>
 					</div>
-				<?php endforeach; ?>
+					<?php 
+					$style_count++;
+					if ($style_count == 1 && $total_styles > 1) {
+						echo '<div class="proddisp-style-more">More+</div>';
+					}
+				endforeach; ?>
 			</div>
 		</div>
 		<?php
@@ -604,16 +643,26 @@ class PRODDISP_Admin {
 			return;
 		}
 
-		// Generate preview shortcode
-		$shortcode = sprintf(
-			'[product_display layout="%s" proddisp_layout_mode="%s" products="%s" style="%s"]',
-			esc_attr($layout),
-			esc_attr($mode),
-			implode(',', wp_list_pluck($products, 'ID')),
-			esc_attr($style)
+		// Build attributes for preview with all action buttons enabled
+		$atts = array(
+			'layout' => $layout,
+			'proddisp_layout_mode' => $style,
+			'products' => implode(',', wp_list_pluck($products, 'ID')),
+			'show_addtocart' => 'yes',
+			'show_compare' => 'yes',
+			'show_quickview' => 'yes',
+			'show_wishlist' => 'yes',
+			'addtocart_display_mode' => 'icon_text',
+			'compare_display_mode' => 'icon_text',
+			'quickview_display_mode' => 'icon_text',
+			'wishlist_display_mode' => 'icon_text',
+			'action_position' => 'hover',
+			'columns' => 4,
+			'limit' => 4,
 		);
-
-		echo do_shortcode($shortcode);
+		// Render the preview using the shortcode handler directly
+		$shortcode = PRODDISP_Shortcode::get_instance()->render_shortcode($atts);
+		echo $shortcode;
 	}
 
 	/**
@@ -676,9 +725,16 @@ class PRODDISP_Admin {
 		<div class="wrap wcps-admin wcps-create-page">
 			<h1 class="wcps-page-title">
 				<?php echo esc_html($is_edit ? __('Edit Showcase', 'product-display') : __('Create New Showcase', 'product-display')); ?>
+				<?php if ( $is_edit ) : ?>
+					<div class="wcps-shortcode-display">
+						<code>[product_display id="<?php echo esc_attr($showcase_id); ?>"]</code>
+						<button type="button" class="button wcps-copy-shortcode-btn" data-shortcode='[product_display id="<?php echo esc_attr($showcase_id); ?>"]' title="<?php esc_attr_e('Copy Shortcode', 'product-display'); ?>">
+							<span class="dashicons dashicons-clipboard"></span>
+						</button>
+					</div>
+				<?php endif; ?>
 			</h1>
 
-			
 			<!-- Toggle button for settings panel -->
 			<div class="wcps-panel-toggle">
 				<button type="button" class="button wcps-toggle-settings">
@@ -686,15 +742,12 @@ class PRODDISP_Admin {
 					<span class="toggle-text"><?php esc_html_e('Hide Settings', 'product-display'); ?></span>
 				</button>
 			</div>
-			
-			<div class="wcps-layout-container">
-
-				<!-- Left column - Settings -->
-				<div class="wcps-settings-column">
-					<form method="post" id="wcps-showcase-form">
-						<input type="hidden" name="showcase_id" value="<?php echo esc_attr($showcase_id); ?>">
-						<?php wp_nonce_field('wcps-nonce', 'proddisp_nonce'); ?>
-						
+			<form method="post" id="wcps-showcase-form">
+				<input type="hidden" name="showcase_id" value="<?php echo esc_attr($showcase_id); ?>">
+				<?php wp_nonce_field('wcps-nonce', 'proddisp_nonce'); ?>
+				<div class="wcps-layout-container">
+					<!-- Left column - Settings -->
+					<div class="wcps-settings-column">
 						<div class="wcps-admin-tabs">
 							<ul class="wcps-tabs-nav">
 								<li><a href="#general" class="active"><?php esc_html_e('General', 'product-display'); ?></a></li>
@@ -722,375 +775,480 @@ class PRODDISP_Admin {
 											<th scope="row">
 												<label for="proddisp_layout"><?php esc_html_e('Layout Type', 'product-display'); ?></label>
 											</th>
-											
 											<td>
-                                                <select id="proddisp_layout" name="proddisp_layout" class="regular-text wcps-layout-select">
-                                                    <option value="grid" <?php selected(isset($showcase_data['layout']) ? $showcase_data['layout'] : '', 'grid'); ?>>
-                                                        <?php _e('Grid', 'product-display'); ?>
-                                                    </option>
-                                                    
-                                                </select>
-                                            </td>
-
-										</tr>
-										<tr class="wcps-style-options">
-											<th scope="row">
-												<label for="proddisp_layout_mode"><?php esc_html_e('Layout Mode', 'product-display'); ?></label>
-											</th>
-											<td>
-												<select id="proddisp_layout_mode" name="proddisp_layout_mode" class="regular-text">
-													<?php
-													// Get the current layout and selected style
-													$current_layout = isset($showcase_data['layout']) ? $showcase_data['layout'] : 'grid';
-													$selected_style = isset($showcase_data['proddisp_layout_mode']) ? $showcase_data['proddisp_layout_mode'] : 'basic-grid';
-
-													// Define all layout styles
-													$layout_styles = array(
-														'grid' => array(
-															'basic-grid' => __('Basic Grid', 'product-display'),
-															'card-grid' => __('Card Grid', 'product-display'),
-															'masonry-grid' => __('Masonry Grid', 'product-display'),
-														),
-														
-													);
-
-													// Get styles for current layout
-													$styles = isset($layout_styles[ $current_layout ]) ? $layout_styles[ $current_layout ] : $layout_styles['grid'];
-
-													// Output options for the current layout
-													foreach ( $styles as $value => $label ) {
-														echo '<option value="' . esc_attr($value) . '" ' . selected($selected_style, $value, false) . '>' . esc_html($label) . '</option>';
-													}
-													?>
+											<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+												<div class="wcps-pro-locked">
+											<?php endif; ?>
+												<select id="proddisp_layout" name="proddisp_layout" class="regular-text wcps-layout-select" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>>
+													<option value="grid" <?php selected(isset($showcase_data['layout']) ? $showcase_data['layout'] : '', 'grid'); ?>><?php _e('Basic Grid', 'product-display'); ?></option>
+													<option value="card_grid" <?php selected(isset($showcase_data['layout']) ? $showcase_data['layout'] : '', 'card_grid'); ?>><?php _e('Card Grid', 'product-display'); ?></option>
+													<option value="masonry_grid" <?php selected(isset($showcase_data['layout']) ? $showcase_data['layout'] : '', 'masonry_grid'); ?>><?php _e('Masonry Grid', 'product-display'); ?></option>
+													<option value="gallery" <?php selected(isset($showcase_data['layout']) ? $showcase_data['layout'] : '', 'gallery'); ?>><?php _e('Gallery', 'product-display'); ?></option>
+													<option value="showcase" <?php selected(isset($showcase_data['layout']) ? $showcase_data['layout'] : '', 'showcase'); ?>><?php _e('Showcase', 'product-display'); ?></option>
+													<option value="slider" <?php selected(isset($showcase_data['layout']) ? $showcase_data['layout'] : '', 'slider'); ?>><?php _e('Slider', 'product-display'); ?></option>
+													<option value="table" <?php selected(isset($showcase_data['layout']) ? $showcase_data['layout'] : '', 'table'); ?>><?php _e('Table', 'product-display'); ?></option>
+													<option value="category_tabs" <?php selected(isset($showcase_data['layout']) ? $showcase_data['layout'] : '', 'category_tabs'); ?>><?php _e('Category Tabs', 'product-display'); ?></option>
 												</select>
-												<p class="description"><?php esc_html_e('Select a style for the selected layout type.', 'product-display'); ?></p>
-												
+											<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+												<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+												<span class="wcps-pro-tooltip"><?php esc_html_e('This option is available in the Pro version. ', 'product-display'); ?><span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+											</div>
+											<?php endif; ?>
+										</td>
+									</tr>
+									<tr class="wcps-style-options">
+										<th scope="row">
+											<label for="proddisp_layout_mode"><?php esc_html_e('Layout Mode', 'product-display'); ?></label>
+										</th>
+										<td>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<div class="wcps-pro-locked">
+										<?php endif; ?>
+											<select id="proddisp_layout_mode" name="proddisp_layout_mode" class="regular-text" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>>
 												<?php
-												// Add hidden input to store all layout styles as JSON for JavaScript
-												$layout_styles_json = esc_attr(json_encode($layout_styles));
+												// Get the current layout and selected style
+												$current_layout = isset($showcase_data['layout']) ? $showcase_data['layout'] : 'grid';
+												$selected_style = isset($showcase_data['proddisp_layout_mode']) ? $showcase_data['proddisp_layout_mode'] : 'basic-grid';
+												// Define all layout styles
+												$layout_styles = array(
+													'grid' => array(
+														'basic-grid' => __('Basic Grid Style 1', 'product-display'),
+														'basic-grid-2' => __('Basic Grid Style 2', 'product-display'),
+														'basic-grid-3' => __('Basic Grid Style 3', 'product-display'),
+													),
+													'card_grid' => array(
+														'card-grid' => __('Card Grid Style 1', 'product-display'),
+														'card-grid-2' => __('Card Grid Style 2', 'product-display'),
+														'card-grid-3' => __('Card Grid Style 3', 'product-display'),
+													),
+													'masonry_grid' => array(
+														'masonry-grid' => __('Masonry Grid Style 1', 'product-display'),
+														'masonry-grid-2' => __('Masonry Grid Style 2', 'product-display'),
+														'masonry-grid-3' => __('Masonry Grid Style 3', 'product-display'),
+													),
+													'gallery' => array(
+														'gallery' => __('Gallery Style 1', 'product-display'),
+														'gallery-2' => __('Gallery Style 2', 'product-display'),
+														'gallery-3' => __('Gallery Style 3', 'product-display'),
+													),
+													'showcase' => array(
+														'showcase' => __('Featured Showcase Style 1', 'product-display'),
+														'showcase-2' => __('Featured Showcase Style 2', 'product-display'),
+														'showcase-3' => __('Featured Showcase Style 3', 'product-display'),
+													),
+													'slider' => array(
+														'slider' => __('Basic Slider Style 1', 'product-display'),
+														'slider-2' => __('Basic Slider Style 2', 'product-display'),
+														'slider-3' => __('Basic Slider Style 3', 'product-display'),
+													),
+													'table' => array(
+														'table' => __('Basic Table Style 1', 'product-display'),
+														'table-2' => __('Basic Table Style 2', 'product-display'),
+														'table-3' => __('Basic Table Style 3', 'product-display'),
+													),
+													'category_tabs' => array(
+														'category_tabs' => __('Horizontal Tabs Style 1', 'product-display'),
+														'category_tabs_2' => __('Horizontal Tabs Style 2', 'product-display'),
+														'category_tabs_3' => __('Horizontal Tabs Style 3', 'product-display'),
+													),
+												);
+												$styles = isset($layout_styles[ $current_layout ]) ? $layout_styles[ $current_layout ] : $layout_styles['grid'];
+												foreach ( $styles as $value => $label ) {
+													echo '<option value="' . esc_attr($value) . '" ' . selected($selected_style, $value, false) . '>' . esc_html($label) . '</option>';
+												}
 												?>
-												<input type="hidden" id="proddisp_layout_styles_data" value="<?php echo esc_attr($layout_styles_json); ?>">
+											</select>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+											<span class="wcps-pro-tooltip"><?php esc_html_e('This option is available in the Pro version. ', 'product-display'); ?><span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+										</div>
+										<?php endif; ?>
+										<p class="description"><?php esc_html_e('Select a style for the selected layout type.', 'product-display'); ?></p>
+										<?php
+										// Add hidden input to store all layout styles as JSON for JavaScript
+										$layout_styles_json = esc_attr(json_encode($layout_styles));
+										?>
+										<input type="hidden" id="proddisp_layout_styles_data" value="<?php echo esc_attr($layout_styles_json); ?>">
+									</td>
+								</tr>
 
-											</td>
-										</tr>
+								<tr>
+									<th scope="row">
+										<label for="proddisp_limit"><?php esc_html_e('Product Limit', 'product-display'); ?></label>
+									</th>
+									<td>
+									<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+										<div class="wcps-pro-locked">
+									<?php endif; ?>
+										<input type="number" id="proddisp_limit" name="proddisp_limit" class="small-text" min="1" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>
+											value="<?php echo isset($showcase_data['limit']) ? esc_attr($showcase_data['limit']) : '10'; ?>">
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+											<span class="wcps-pro-tooltip"><?php esc_html_e('This option is available in the Pro version. ', 'product-display'); ?><span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+										</div>
+										<?php endif; ?>
+										<p class="description"><?php esc_html_e('Maximum number of products to display.', 'product-display'); ?></p>
+									</td>
+								</tr>
 
-										<tr>
-											<th scope="row">
-												<label for="proddisp_limit"><?php esc_html_e('Product Limit', 'product-display'); ?></label>
-											</th>
-											<td>
-												<input type="number" id="proddisp_limit" name="proddisp_limit" class="small-text" min="1"
-													value="<?php echo isset($showcase_data['limit']) ? esc_attr($showcase_data['limit']) : '10'; ?>">
-												<p class="description"><?php esc_html_e('Maximum number of products to display.', 'product-display'); ?></p>
-											</td>
-										</tr>
+								<tr>
+									<th scope="row">
+										<label><?php esc_html_e('Product Selection', 'product-display'); ?></label>
+									</th>
+									<td>
+										<label class="wcps-radio-label">
+											<input type="radio" name="proddisp_product_source" value="specific"
+												<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : 'specific', 'specific'); ?>>
+											<?php esc_html_e('Select specific products', 'product-display'); ?>
+										</label>
+										<br>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<div class="wcps-pro-locked">
+										<?php endif; ?>
+										<label class="wcps-radio-label">
+											<input type="radio" name="proddisp_product_source" value="category" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>
+												<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : '', 'category'); ?>>
+											<?php esc_html_e('Select by category', 'product-display'); ?>
+										</label>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+											<span class="wcps-pro-tooltip"><?php esc_html_e('This option is available in the Pro version. ', 'product-display'); ?><span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+										</div>
+										<?php endif; ?>
+										<br>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<div class="wcps-pro-locked">
+										<?php endif; ?>
+										<label class="wcps-radio-label">
+											<input type="radio" name="proddisp_product_source" value="tag" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>
+												<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : '', 'tag'); ?>>
+											<?php esc_html_e('Select by tag', 'product-display'); ?>
+										</label>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+											<span class="wcps-pro-tooltip"><?php esc_html_e('This option is available in the Pro version. ', 'product-display'); ?><span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+										</div>
+										<?php endif; ?>
+										<br>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<div class="wcps-pro-locked">
+										<?php endif; ?>
+										<label class="wcps-radio-label">
+											<input type="radio" name="proddisp_product_source" value="brand" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>
+												<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : '', 'brand'); ?>>
+											<?php esc_html_e('Select by brand', 'product-display'); ?>
+										</label>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+											<span class="wcps-pro-tooltip"><?php esc_html_e('This option is available in the Pro version. ', 'product-display'); ?><span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+										</div>
+										<?php endif; ?>
+										<br>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<div class="wcps-pro-locked">
+										<?php endif; ?>
+										<label class="wcps-radio-label">
+											<input type="radio" name="proddisp_product_source" value="attribute" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>
+												<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : '', 'attribute'); ?>>
+											<?php esc_html_e('Select by attribute', 'product-display'); ?>
+										</label>
+										<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+											<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+											<span class="wcps-pro-tooltip"><?php esc_html_e('This option is available in the Pro version. ', 'product-display'); ?><span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+										</div>
+										<?php endif; ?>
 
-										<tr>
-											<th scope="row">
-												<label><?php esc_html_e('Product Selection', 'product-display'); ?></label>
-											</th>
-											<td>
-												<label class="wcps-radio-label">
-													<input type="radio" name="proddisp_product_source" value="specific"
-														<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : 'specific', 'specific'); ?>>
-													<?php esc_html_e('Select specific products', 'product-display'); ?>
-												</label>
-												<br>
-												<label class="wcps-radio-label">
-													<input type="radio" name="proddisp_product_source" value="category"
-														<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : '', 'category'); ?>>
-													<?php esc_html_e('Select by category', 'product-display'); ?>
-												</label>
-												<br>
-												<label class="wcps-radio-label">
-													<input type="radio" name="proddisp_product_source" value="tag"
-														<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : '', 'tag'); ?>>
-													<?php esc_html_e('Select by tag', 'product-display'); ?>
-												</label>
-												<br>
-												<label class="wcps-radio-label">
-													<input type="radio" name="proddisp_product_source" value="brand"
-														<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : '', 'brand'); ?>>
-													<?php esc_html_e('Select by brand', 'product-display'); ?>
-												</label>
-												<br>
-												<label class="wcps-radio-label">
-													<input type="radio" name="proddisp_product_source" value="attribute"
-														<?php checked(isset($showcase_data['product_source']) ? $showcase_data['product_source'] : '', 'attribute'); ?>>
-													<?php esc_html_e('Select by attribute', 'product-display'); ?>
-												</label>
-												
-												<!-- Existing specific product selection -->
-												<div id="wcps-specific-products" class="wcps-conditional-field"
-													style="<?php echo ( isset($showcase_data['product_source']) && $showcase_data['product_source'] !== 'specific' ) ? 'display:none' : ''; ?>">
-													<select id="proddisp_products" name="proddisp_products[]" class="regular-text" multiple="multiple" style="width: 100%;">
-														<?php
-														$selected_products = isset($showcase_data['products']) ? $showcase_data['products'] : array();
-														foreach ( $products as $product ) {
-															$selected = in_array($product->get_id(), $selected_products) ? 'selected="selected"' : '';
-															?>
-															<option value="<?php echo esc_attr($product->get_id()); ?>" <?php echo esc_attr($selected); ?>>
-																<?php echo esc_html($product->get_name()); ?>
-															</option>
-														<?php } ?>
-													</select>
-												</div>
-												
-												<!-- Existing category selection -->
-												<div id="wcps-category-selection" class="wcps-conditional-field"
-													style="<?php echo ( isset($showcase_data['product_source']) && 'category' === $showcase_data['product_source'] ) ? '' : 'display:none'; ?>">
-													<select id="proddisp_category" name="proddisp_category[]" class="regular-text" multiple="multiple" style="width: 100%;">
-														<?php
-														$selected_categories = isset($showcase_data['category']) ? $showcase_data['category'] : array();
-														foreach ( $categories as $category ) {
-															$selected = in_array($category->term_id, $selected_categories) ? 'selected="selected"' : '';
-															?>
-															<option value="<?php echo esc_attr($category->term_id); ?>" <?php echo esc_attr($selected); ?>>
-																<?php echo esc_html($category->name); ?>
-															</option>
-														<?php } ?>
-													</select>
-												</div>
-												
-												<!-- NEW: Tag Selection -->
-												<div id="wcps-tag-selection" class="wcps-conditional-field"
-													style="<?php echo ( isset($showcase_data['product_source']) && 'tag' === $showcase_data['product_source'] ) ? '' : 'display:none'; ?>">
-													<select id="proddisp_tag" name="proddisp_tag[]" class="regular-text" multiple="multiple" style="width: 100%;">
-														<?php
-														$selected_tags = isset($showcase_data['tag']) ? $showcase_data['tag'] : array();
-														$product_tags = get_terms(array(
-															'taxonomy' => 'product_tag',
-															'hide_empty' => true,
-														));
-														
-														if (!empty($product_tags) && !is_wp_error($product_tags)) {
-															foreach ($product_tags as $tag) {
-																$selected = in_array($tag->term_id, $selected_tags) ? 'selected="selected"' : '';
-																?>
-																<option value="<?php echo esc_attr($tag->term_id); ?>" <?php echo esc_attr($selected); ?>>
-																	<?php echo esc_html($tag->name); ?>
-																</option>
-																<?php
-															}
-														}
-														?>
-													</select>
-												</div>
-												
-												<!-- NEW: Brand Selection (assuming brands are a custom taxonomy) -->
-												<div id="wcps-brand-selection" class="wcps-conditional-field"
-													style="<?php echo ( isset($showcase_data['product_source']) && 'brand' === $showcase_data['product_source'] ) ? '' : 'display:none'; ?>">
-													<select id="proddisp_brand" name="proddisp_brand[]" class="regular-text" multiple="multiple" style="width: 100%;">
-														<?php
-														$selected_brands = isset($showcase_data['brand']) ? $showcase_data['brand'] : array();
-														
-														// Check if the 'product_brand' taxonomy exists (many brand plugins use this)
-														$brand_taxonomy = taxonomy_exists('product_brand') ? 'product_brand' : 
-																		(taxonomy_exists('pwb-brand') ? 'pwb-brand' : 
-																		(taxonomy_exists('yith_product_brand') ? 'yith_product_brand' : ''));
-														
-														if (!empty($brand_taxonomy)) {
-															$product_brands = get_terms(array(
-																'taxonomy' => $brand_taxonomy,
-																'hide_empty' => true,
-															));
-															
-															if (!empty($product_brands) && !is_wp_error($product_brands)) {
-																foreach ($product_brands as $brand) {
-																	$selected = in_array($brand->term_id, $selected_brands) ? 'selected="selected"' : '';
-																	?>
-																	<option value="<?php echo esc_attr($brand->term_id); ?>" <?php echo esc_attr($selected); ?>>
-																		<?php echo esc_html($brand->name); ?>
-																	</option>
-																	<?php
-																}
-															} else {
-																echo '<option value="" disabled>' . esc_html__('No brands found', 'product-display') . '</option>';
-															}
-														} else {
-															echo '<option value="" disabled>' . esc_html__('Brand taxonomy not found. Please install a WooCommerce brand plugin.', 'product-display') . '</option>';
-														}
-														?>
-													</select>
-												</div>
-												
-												<!-- NEW: Attribute Selection -->
-												
-												<div id="wcps-attribute-selection" class="wcps-conditional-field"
-													style="<?php echo ( isset($showcase_data['product_source']) && 'attribute' === $showcase_data['product_source'] ) ? '' : 'display:none'; ?>">
-													
-													<!-- First select the attribute -->
-													<label for="proddisp_attribute"><?php esc_html_e('Select Attribute', 'product-display'); ?></label>
-													<select id="proddisp_attribute" name="proddisp_attribute" class="regular-text" style="width: 100%; margin-bottom: 10px;">
-														<option value=""><?php esc_html_e('Select an attribute', 'product-display'); ?></option>
-														<?php
-														$attribute_taxonomies = wc_get_attribute_taxonomies();
-														$selected_attribute = isset($showcase_data['attribute']) ? $showcase_data['attribute'] : '';
-														
-														
-														if (!empty($attribute_taxonomies)) {
-															foreach ($attribute_taxonomies as $attribute) {
-																$attribute_name = 'pa_' . $attribute->attribute_name;
-																$selected = ($selected_attribute === $attribute_name) ? 'selected="selected"' : '';
-																?>
-																<option value="<?php echo esc_attr($attribute_name); ?>" <?php echo esc_attr($selected); ?>>
-																	<?php echo esc_html($attribute->attribute_label); ?>
-																</option>
-																<?php
-															}
-														}
-														?>
-													</select>
-													
-													<!-- Then select attribute terms -->
-													<div id="wcps-attribute-terms" class="wcps-nested-conditional-field" 
-														style="<?php echo empty($selected_attribute) ? 'display:none' : ''; ?>">
-														<label for="proddisp_attribute_terms"><?php esc_html_e('Select Terms', 'product-display'); ?></label>
-														<select id="proddisp_attribute_terms" name="proddisp_attribute_terms[]" class="regular-text" multiple="multiple" style="width: 100%;">
-															<?php
-															$selected_terms = isset($showcase_data['attribute_terms']) ? $showcase_data['attribute_terms'] : array();
-															
-															if (!empty($selected_attribute)) {
-																// Try without hide_empty first to see all terms
-																$attribute_terms = get_terms(array(
-																	'taxonomy' => $selected_attribute,
-																	'hide_empty' => false, // Changed to false to show all terms
-																));
-																
-																
-																
-																if (!empty($attribute_terms) && !is_wp_error($attribute_terms)) {
-																	foreach ($attribute_terms as $term) {
-																		$selected = in_array($term->term_id, $selected_terms) ? 'selected="selected"' : '';
-																		echo '<!-- DEBUG: Term - ID: ' . $term->term_id . ', Name: ' . $term->name . ', Count: ' . $term->count . ' -->';
-																		?>
-																		<option value="<?php echo esc_attr($term->term_id); ?>" <?php echo esc_attr($selected); ?>>
-																			<?php echo esc_html($term->name); ?> (<?php echo esc_html($term->count); ?>)
-																		</option>
-																		<?php
-																	}
-																} else {
-																	echo '<option value="">No terms found</option>';
-																}
-															}
-															?>
-														</select>
-													</div>
-												</div>
-
-
-
-											</td>
-										</tr>
-
-									</table>
-								</div>
-								
-								<!-- Layout Settings - Keep the same structure but shortened for brevity -->
-								<div id="layout" class="wcps-tab-panel">
-									<table class="form-table">
-									
-										<tr>
-											<th scope="row">
-												<label for="proddisp_orderby"><?php esc_html_e('Order By', 'product-display'); ?></label>
-											</th>
-											<td>
-												<select id="proddisp_orderby" name="proddisp_orderby" class="regular-text">
-													<option value="date" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'date'); ?>>
-														<?php esc_html_e('Date', 'product-display'); ?>
-													</option>
-													<option value="price" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'price'); ?>>
-														<?php esc_html_e('Price', 'product-display'); ?>
-													</option>
-													<option value="title" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'title'); ?>>
-														<?php esc_html_e('Title', 'product-display'); ?>
-													</option>
-													<option value="popularity" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'popularity'); ?>>
-														<?php esc_html_e('Popularity', 'product-display'); ?>
-													</option>
-													<option value="rating" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'rating'); ?>>
-														<?php esc_html_e('Rating', 'product-display'); ?>
-													</option>
-													<option value="rand" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'rand'); ?>>
-														<?php esc_html_e('Random', 'product-display'); ?>
-													</option>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row">
-												<label for="proddisp_order"><?php esc_html_e('Order', 'product-display'); ?></label>
-											</th>
-											<td>
-												<select id="proddisp_order" name="proddisp_order" class="regular-text">
-													<option value="DESC" <?php selected(isset($showcase_data['order']) ? $showcase_data['order'] : '', 'DESC'); ?>>
-														<?php esc_html_e('Descending', 'product-display'); ?>
-													</option>
-													<option value="ASC" <?php selected(isset($showcase_data['order']) ? $showcase_data['order'] : '', 'ASC'); ?>>
-														<?php esc_html_e('Ascending', 'product-display'); ?>
-													</option>
-												</select>
-											</td>
-										</tr>
-
-										<tr>
-											<th scope="row">
-												<label><?php esc_html_e('Show Elements', 'product-display'); ?></label>
-											</th>
-											<td>
-												<label>
-													<input type="checkbox" name="proddisp_show_title" value="yes" 
-														<?php checked(isset($showcase_data['show_title']) ? $showcase_data['show_title'] : 'yes', 'yes'); ?>>
-													<?php esc_html_e('Show Title', 'product-display'); ?>
-												</label>
-												<br>
-												<label>
-													<input type="checkbox" name="proddisp_show_price" value="yes" 
-														<?php checked(isset($showcase_data['show_price']) ? $showcase_data['show_price'] : 'yes', 'yes'); ?>>
-													<?php esc_html_e('Show Price', 'product-display'); ?>
-												</label>
-												<br>
-												<label>
-													<input type="checkbox" name="proddisp_show_rating" value="yes" 
-														<?php checked(isset($showcase_data['show_rating']) ? $showcase_data['show_rating'] : 'yes', 'yes'); ?>>
-													<?php esc_html_e('Show Rating', 'product-display'); ?>
-												</label>
-												<br>
-												<label>
-													<input type="checkbox" name="proddisp_show_description" value="yes" 
-														<?php checked(isset($showcase_data['show_description']) ? $showcase_data['show_description'] : 'no', 'yes'); ?>>
-													<?php esc_html_e('Show Description', 'product-display'); ?>
-												</label>
-											</td>
-										</tr>
-										<tr id="wcps-excerpt-length" style="<?php echo ( isset($showcase_data['show_description']) && 'yes' === $showcase_data['show_description'] ) ? '' : 'display:none;'; ?>">
-											<th scope="row">
-												<label for="proddisp_excerpt_length"><?php esc_html_e('Excerpt Length', 'product-display'); ?></label>
-											</th>
-											<td>
-												<input type="number" id="proddisp_excerpt_length" name="proddisp_excerpt_length" class="small-text" min="1"
-													value="<?php echo isset($showcase_data['excerpt_length']) ? esc_attr($showcase_data['excerpt_length']) : '20'; ?>">
-												<p class="description"><?php esc_html_e('Number of words to show for product description.', 'product-display'); ?></p>
-											</td>
-										</tr>
-
-										<tr>
-											<th scope="row">
-												<label for="proddisp_image_size"><?php esc_html_e('Image Size', 'product-display'); ?></label>
-											</th>
-											<td>
-											<select id="proddisp_image_size" name="proddisp_image_size" class="regular-text">
+										<!-- Existing specific product selection -->
+										<div id="wcps-specific-products" class="wcps-conditional-field"
+											style="<?php echo ( isset(
+												$showcase_data['product_source']) && $showcase_data['product_source'] !== 'specific' ) ? 'display:none' : ''; ?>">
+											<input type="text" id="wcps-product-search" class="wcps-product-search-input" placeholder="<?php esc_attr_e('Search products...', 'product-display'); ?>" style="margin-bottom:10px;width:100%;">
+											<select id="proddisp_products" name="proddisp_products[]" class="regular-text" multiple="multiple" style="width: 100%;">
 												<?php
-												$image_sizes = get_intermediate_image_sizes();
-												foreach ( $image_sizes as $size ) {
-													$selected = isset($showcase_data['image_size']) && $showcase_data['image_size'] === $size ? 'selected' : '';
+												$selected_products = isset($showcase_data['products']) ? $showcase_data['products'] : array();
+												foreach ( $products as $product ) {
+													$selected = in_array($product->get_id(), $selected_products) ? 'selected="selected"' : '';
 													?>
-													<option value="<?php echo esc_attr($size); ?>" <?php echo esc_attr($selected); ?>>
-														<?php echo esc_html($size); ?>
+													<option value="<?php echo esc_attr($product->get_id()); ?>" <?php echo esc_attr($selected); ?>>
+														<?php echo esc_html($product->get_name()); ?>
 													</option>
 												<?php } ?>
 											</select>
+										</div>
+										
+										<!-- Existing category selection -->
+										<div id="wcps-category-selection" class="wcps-conditional-field"
+											style="<?php echo ( isset($showcase_data['product_source']) && 'category' === $showcase_data['product_source'] ) ? '' : 'display:none'; ?>">
+											<select id="proddisp_category" name="proddisp_category[]" class="regular-text" multiple="multiple" style="width: 100%;">
+												<?php
+												$selected_categories = isset($showcase_data['category']) ? $showcase_data['category'] : array();
+												foreach ( $categories as $category ) {
+													$selected = in_array($category->term_id, $selected_categories) ? 'selected="selected"' : '';
+													?>
+													<option value="<?php echo esc_attr($category->term_id); ?>" <?php echo esc_attr($selected); ?>>
+														<?php echo esc_html($category->name); ?>
+													</option>
+												<?php } ?>
+											</select>
+										</div>
+										
+										<!-- NEW: Tag Selection -->
+										<div id="wcps-tag-selection" class="wcps-conditional-field"
+											style="<?php echo ( isset($showcase_data['product_source']) && 'tag' === $showcase_data['product_source'] ) ? '' : 'display:none'; ?>">
+											<select id="proddisp_tag" name="proddisp_tag[]" class="regular-text" multiple="multiple" style="width: 100%;">
+												<?php
+												$selected_tags = isset($showcase_data['tag']) ? $showcase_data['tag'] : array();
+												$product_tags = get_terms(array(
+													'taxonomy' => 'product_tag',
+													'hide_empty' => true,
+												));
+												
+												if (!empty($product_tags) && !is_wp_error($product_tags)) {
+													foreach ($product_tags as $tag) {
+														$selected = in_array($tag->term_id, $selected_tags) ? 'selected="selected"' : '';
+														?>
+														<option value="<?php echo esc_attr($tag->term_id); ?>" <?php echo esc_attr($selected); ?>>
+															<?php echo esc_html($tag->name); ?>
+														</option>
+														<?php
+													}
+												}
+												?>
+											</select>
+										</div>
+										
+										<!-- NEW: Brand Selection (assuming brands are a custom taxonomy) -->
+										<div id="wcps-brand-selection" class="wcps-conditional-field"
+											style="<?php echo ( isset($showcase_data['product_source']) && 'brand' === $showcase_data['product_source'] ) ? '' : 'display:none'; ?>">
+											<select id="proddisp_brand" name="proddisp_brand[]" class="regular-text" multiple="multiple" style="width: 100%;">
+												<?php
+												$selected_brands = isset($showcase_data['brand']) ? $showcase_data['brand'] : array();
+												
+												// Check if the 'product_brand' taxonomy exists (many brand plugins use this)
+												$brand_taxonomy = taxonomy_exists('product_brand') ? 'product_brand' : 
+																(taxonomy_exists('pwb-brand') ? 'pwb-brand' : 
+																(taxonomy_exists('yith_product_brand') ? 'yith_product_brand' : ''));
+												
+												if (!empty($brand_taxonomy)) {
+													$product_brands = get_terms(array(
+														'taxonomy' => $brand_taxonomy,
+														'hide_empty' => true,
+													));
+													
+													if (!empty($product_brands) && !is_wp_error($product_brands)) {
+														foreach ($product_brands as $brand) {
+															$selected = in_array($brand->term_id, $selected_brands) ? 'selected="selected"' : '';
+															?>
+															<option value="<?php echo esc_attr($brand->term_id); ?>" <?php echo esc_attr($selected); ?>>
+																<?php echo esc_html($brand->name); ?>
+															</option>
+															<?php
+														}
+													} else {
+														echo '<option value="" disabled>' . esc_html__('No brands found', 'product-display') . '</option>';
+													}
+												} else {
+													echo '<option value="" disabled>' . esc_html__('Brand taxonomy not found. Please install a WooCommerce brand plugin.', 'product-display') . '</option>';
+												}
+												?>
+											</select>
+										</div>
+										
+										<!-- NEW: Attribute Selection -->
+										
+										<div id="wcps-attribute-selection" class="wcps-conditional-field"
+											style="<?php echo ( isset($showcase_data['product_source']) && 'attribute' === $showcase_data['product_source'] ) ? '' : 'display:none'; ?>">
+											
+											<!-- First select the attribute -->
+											<label for="proddisp_attribute"><?php esc_html_e('Select Attribute', 'product-display'); ?></label>
+											<select id="proddisp_attribute" name="proddisp_attribute" class="regular-text" style="width: 100%; margin-bottom: 10px;">
+												<option value=""><?php esc_html_e('Select an attribute', 'product-display'); ?></option>
+												<?php
+												$attribute_taxonomies = wc_get_attribute_taxonomies();
+												$selected_attribute = isset($showcase_data['attribute']) ? $showcase_data['attribute'] : '';
+												
+												
+												if (!empty($attribute_taxonomies)) {
+													foreach ($attribute_taxonomies as $attribute) {
+														$attribute_name = 'pa_' . $attribute->attribute_name;
+														$selected = ($selected_attribute === $attribute_name) ? 'selected="selected"' : '';
+														?>
+														<option value="<?php echo esc_attr($attribute_name); ?>" <?php echo esc_attr($selected); ?>>
+															<?php echo esc_html($attribute->attribute_label); ?>
+														</option>
+														<?php
+													}
+												}
+												?>
+											</select>
+											
+											<!-- Then select attribute terms -->
+											<div id="wcps-attribute-terms" class="wcps-nested-conditional-field" 
+												style="<?php echo empty($selected_attribute) ? 'display:none' : ''; ?>">
+												<label for="proddisp_attribute_terms"><?php esc_html_e('Select Terms', 'product-display'); ?></label>
+												<select id="proddisp_attribute_terms" name="proddisp_attribute_terms[]" class="regular-text" multiple="multiple" style="width: 100%;">
+													<?php
+													$selected_terms = isset($showcase_data['attribute_terms']) ? $showcase_data['attribute_terms'] : array();
+													
+													if (!empty($selected_attribute)) {
+														// Try without hide_empty first to see all terms
+														$attribute_terms = get_terms(array(
+															'taxonomy' => $selected_attribute,
+															'hide_empty' => false, // Changed to false to show all terms
+														));
+														
+														
+														
+														if (!empty($attribute_terms) && !is_wp_error($attribute_terms)) {
+															foreach ($attribute_terms as $term) {
+																$selected = in_array($term->term_id, $selected_terms) ? 'selected="selected"' : '';
+																echo '<!-- DEBUG: Term - ID: ' . $term->term_id . ', Name: ' . $term->name . ', Count: ' . $term->count . ' -->';
+																
+																?>
+																<option value="<?php echo esc_attr($term->term_id); ?>" <?php echo esc_attr($selected); ?>>
+																	<?php echo esc_html($term->name); ?> (<?php echo esc_html($term->count); ?>)
+																</option>
+																<?php
+															}
+														} else {
+															echo '<option value="">No terms found</option>';
+														}
+													}
+													?>
+												</select>
+											</div>
+										</div>
 
+
+
+									</td>
+								</tr>
+
+							</table>
+						</div>
+						
+						<!-- Layout Settings - Keep the same structure but shortened for brevity -->
+						<div id="layout" class="wcps-tab-panel">
+							<table class="form-table">
+							
+								<tr>
+									<th scope="row">
+										<label for="proddisp_orderby"><?php esc_html_e('Order By', 'product-display'); ?></label>
+									</th>
+									<td>
+										<select id="proddisp_orderby" name="proddisp_orderby" class="regular-text">
+											<option value="date" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'date'); ?>>
+												<?php esc_html_e('Date', 'product-display'); ?>
+											</option>
+											<option value="price" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'price'); ?>>
+												<?php esc_html_e('Price', 'product-display'); ?>
+											</option>
+											<option value="title" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'title'); ?>>
+												<?php esc_html_e('Title', 'product-display'); ?>
+											</option>
+											<option value="popularity" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'popularity'); ?>>
+												<?php esc_html_e('Popularity', 'product-display'); ?>
+											</option>
+											<option value="rating" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'rating'); ?>>
+												<?php esc_html_e('Rating', 'product-display'); ?>
+											</option>
+											<option value="rand" <?php selected(isset($showcase_data['orderby']) ? $showcase_data['orderby'] : '', 'rand'); ?>>
+												<?php esc_html_e('Random', 'product-display'); ?>
+											</option>
+										</select>
+									</td>
+								</tr>
+								<tr>
+									<th scope="row">
+										<label for="proddisp_order"><?php esc_html_e('Order', 'product-display'); ?></label>
+									</th>
+									<td>
+										<select id="proddisp_order" name="proddisp_order" class="regular-text">
+											<option value="DESC" <?php selected(isset($showcase_data['order']) ? $showcase_data['order'] : '', 'DESC'); ?>>
+												<?php esc_html_e('Descending', 'product-display'); ?>
+											</option>
+											<option value="ASC" <?php selected(isset($showcase_data['order']) ? $showcase_data['order'] : '', 'ASC'); ?>>
+												<?php esc_html_e('Ascending', 'product-display'); ?>
+											</option>
+										</select>
+									</td>
+								</tr>
+
+								<tr>
+									<th scope="row">
+										<label><?php esc_html_e('Show Elements', 'product-display'); ?></label>
+									</th>
+									<td>
+										<div class="wcps-toggle-wrapper">
+											<label class="wcps-toggle-switch">
+												<input type="checkbox" name="proddisp_show_title" value="yes" <?php checked(isset($showcase_data['show_title']) ? $showcase_data['show_title'] : 'yes', 'yes'); ?>>
+												<span class="wcps-toggle-slider"></span>
+											</label>
+											<span class="wcps-toggle-label"><?php esc_html_e('Show Title', 'product-display'); ?></span>
+										</div>
+										<div class="wcps-toggle-wrapper">
+											<label class="wcps-toggle-switch">
+												<input type="checkbox" name="proddisp_show_price" value="yes" <?php checked(isset($showcase_data['show_price']) ? $showcase_data['show_price'] : 'yes', 'yes'); ?>>
+												<span class="wcps-toggle-slider"></span>
+											</label>
+											<span class="wcps-toggle-label"><?php esc_html_e('Show Price', 'product-display'); ?></span>
+										</div>
+										<div class="wcps-toggle-wrapper">
+											<label class="wcps-toggle-switch">
+												<input type="checkbox" name="proddisp_show_rating" value="yes" <?php checked(isset($showcase_data['show_rating']) ? $showcase_data['show_rating'] : 'yes', 'yes'); ?>>
+												<span class="wcps-toggle-slider"></span>
+											</label>
+											<span class="wcps-toggle-label"><?php esc_html_e('Show Rating', 'product-display'); ?></span>
+										</div>
+										<div class="wcps-toggle-wrapper">
+											<label class="wcps-toggle-switch">
+												<input type="checkbox" name="proddisp_show_description" value="yes" <?php checked(isset($showcase_data['show_description']) ? $showcase_data['show_description'] : 'no', 'yes'); ?>>
+												<span class="wcps-toggle-slider"></span>
+											</label>
+											<span class="wcps-toggle-label"><?php esc_html_e('Show Description', 'product-display'); ?></span>
+										</div>
+									</td>
+								</tr>
+								<tr id="wcps-excerpt-length" style="<?php echo ( isset($showcase_data['show_description']) && 'yes' === $showcase_data['show_description'] ) ? '' : 'display:none;'; ?>">
+									<th scope="row">
+										<label for="proddisp_excerpt_length"><?php esc_html_e('Excerpt Length', 'product-display'); ?></label>
+									</th>
+									<td>
+										<input type="number" id="proddisp_excerpt_length" name="proddisp_excerpt_length" class="small-text" min="1"
+											value="<?php echo isset($showcase_data['excerpt_length']) ? esc_attr($showcase_data['excerpt_length']) : '20'; ?>">
+										<p class="description"><?php esc_html_e('Number of words to show for product description.', 'product-display'); ?></p>
+									</td>
+								</tr>
+
+								<tr>
+									<th scope="row">
+										<label for="proddisp_image_size"><?php esc_html_e('Image Size', 'product-display'); ?></label>
+									</th>
+									<td>
+									<select id="proddisp_image_size" name="proddisp_image_size" class="regular-text">
+										<?php
+										$image_sizes = get_intermediate_image_sizes();
+										foreach ( $image_sizes as $size ) {
+											$selected = isset($showcase_data['image_size']) && $showcase_data['image_size'] === $size ? 'selected' : '';
+											
+											?>
+											<option value="<?php echo esc_attr($size); ?>" <?php echo esc_attr($selected); ?>>
+												<?php echo esc_html($size); ?>
+											</option>
+										<?php } ?>
+									</select>
+
+									</td>
+								</tr>
+								
+								<!-- Slider specific settings -->
+								<tr class="wcps-layout-specific slider-specific" style="<?php echo ( isset($showcase_data['layout']) && 'slider' === $showcase_data['layout'] ) ? '' : 'display:none;'; ?>">
+									<th scope="row">
+										<label><?php esc_html_e('Slider Options', 'product-display'); ?></label>
+									</th>
+									<td>
+										<label>
+											<input type="checkbox" name="proddisp_autoplay" value="yes" 
 											</td>
 										</tr>
 										
@@ -2003,18 +2161,28 @@ class PRODDISP_Admin {
 											<td>
 												<!-- Compare Button -->
 												<div class="wcps-button-option">
-													<label>
-														<input type="checkbox" name="proddisp_show_compare" value="yes" 
-															<?php checked(isset($showcase_data['show_compare']) ? $showcase_data['show_compare'] : 'yes', 'yes'); ?>>
-														<?php esc_html_e('Show Compare Button', 'product-display'); ?>
-													</label>
+													<div class="wcps-toggle-wrapper">
+														<label class="wcps-toggle-switch">
+															<input type="checkbox" name="proddisp_show_compare" value="yes" <?php checked(isset($showcase_data['show_compare']) ? $showcase_data['show_compare'] : 'yes', 'yes'); ?>>
+															<span class="wcps-toggle-slider"></span>
+														</label>
+														<span class="wcps-toggle-label"><?php esc_html_e('Show Compare Button', 'product-display'); ?></span>
+													</div>
 													<div class="wcps-icon-select" <?php echo isset($showcase_data['show_compare']) && 'yes' === $showcase_data['show_compare'] ? '' : 'style="display:none;"'; ?>>
+														<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+															<div class="wcps-pro-locked">
+														<?php endif; ?>
 														<label><?php esc_html_e('Display mode:', 'product-display'); ?></label>
-														<select name="proddisp_compare_display_mode" class="regular-text">
+														<select name="proddisp_compare_display_mode" class="regular-text" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>>
 															<option value="icon_text" <?php selected(isset($showcase_data['compare_display_mode']) ? $showcase_data['compare_display_mode'] : 'icon_text', 'icon_text'); ?>><?php esc_html_e('Icon & Text', 'product-display'); ?></option>
 															<option value="icon_only" <?php selected(isset($showcase_data['compare_display_mode']) ? $showcase_data['compare_display_mode'] : 'icon_text', 'icon_only'); ?>><?php esc_html_e('Icon Only', 'product-display'); ?></option>
 															<option value="text_only" <?php selected(isset($showcase_data['compare_display_mode']) ? $showcase_data['compare_display_mode'] : 'icon_text', 'text_only'); ?>><?php esc_html_e('Text Only', 'product-display'); ?></option>
 														</select>
+														<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+															<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+															<span class="wcps-pro-tooltip">Display mode options are available in the Pro version. <span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+															</div>
+														<?php endif; ?>
 														<div class="wcps-icon-picker" <?php echo isset($showcase_data['compare_display_mode']) && 'text_only' === $showcase_data['compare_display_mode'] ? 'style="display:none;"' : ''; ?>>
 															<label><?php esc_html_e('Select Icon:', 'product-display'); ?></label>
 															<input type="text" name="proddisp_compare_icon" class="wcps-icon-input" placeholder="fa-chart-bar" value="<?php echo isset($showcase_data['compare_icon']) ? esc_attr($showcase_data['compare_icon']) : 'fa-chart-bar'; ?>" />
@@ -2025,18 +2193,28 @@ class PRODDISP_Admin {
 												
 												<!-- Wishlist Button -->
 												<div class="wcps-button-option">
-													<label>
-														<input type="checkbox" name="proddisp_show_wishlist" value="yes" 
-															<?php checked(isset($showcase_data['show_wishlist']) ? $showcase_data['show_wishlist'] : 'yes', 'yes'); ?>>
-														<?php esc_html_e('Show Wishlist Button', 'product-display'); ?>
-													</label>
+													<div class="wcps-toggle-wrapper">
+														<label class="wcps-toggle-switch">
+															<input type="checkbox" name="proddisp_show_wishlist" value="yes" <?php checked(isset($showcase_data['show_wishlist']) ? $showcase_data['show_wishlist'] : 'yes', 'yes'); ?>>
+															<span class="wcps-toggle-slider"></span>
+														</label>
+														<span class="wcps-toggle-label"><?php esc_html_e('Show Wishlist Button', 'product-display'); ?></span>
+													</div>
 													<div class="wcps-icon-select" <?php echo isset($showcase_data['show_wishlist']) && 'yes' === $showcase_data['show_wishlist'] ? '' : 'style="display:none;"'; ?>>
+														<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+															<div class="wcps-pro-locked">
+														<?php endif; ?>
 														<label><?php esc_html_e('Display mode:', 'product-display'); ?></label>
-														<select name="proddisp_wishlist_display_mode" class="regular-text">
+														<select name="proddisp_wishlist_display_mode" class="regular-text" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>>
 															<option value="icon_text" <?php selected(isset($showcase_data['wishlist_display_mode']) ? $showcase_data['wishlist_display_mode'] : 'icon_text', 'icon_text'); ?>><?php esc_html_e('Icon & Text', 'product-display'); ?></option>
 															<option value="icon_only" <?php selected(isset($showcase_data['wishlist_display_mode']) ? $showcase_data['wishlist_display_mode'] : 'icon_text', 'icon_only'); ?>><?php esc_html_e('Icon Only', 'product-display'); ?></option>
 															<option value="text_only" <?php selected(isset($showcase_data['wishlist_display_mode']) ? $showcase_data['wishlist_display_mode'] : 'icon_text', 'text_only'); ?>><?php esc_html_e('Text Only', 'product-display'); ?></option>
 														</select>
+														<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+															<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+															<span class="wcps-pro-tooltip">Display mode options are available in the Pro version. <span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+															</div>
+														<?php endif; ?>
 														<div class="wcps-icon-picker" <?php echo isset($showcase_data['wishlist_display_mode']) && 'text_only' === $showcase_data['wishlist_display_mode'] ? 'style="display:none;"' : ''; ?>>
 															<label><?php esc_html_e('Select Icon:', 'product-display'); ?></label>
 															<input type="text" name="proddisp_wishlist_icon" class="wcps-icon-input" placeholder="fa-heart" value="<?php echo isset($showcase_data['wishlist_icon']) ? esc_attr($showcase_data['wishlist_icon']) : 'fa-heart'; ?>" />
@@ -2047,18 +2225,28 @@ class PRODDISP_Admin {
 												
 												<!-- Quick View Button -->
 												<div class="wcps-button-option">
-													<label>
-														<input type="checkbox" name="proddisp_show_quickview" value="yes" 
-															<?php checked(isset($showcase_data['show_quickview']) ? $showcase_data['show_quickview'] : 'yes', 'yes'); ?>>
-														<?php esc_html_e('Show Quick View Button', 'product-display'); ?>
-													</label>
+													<div class="wcps-toggle-wrapper">
+														<label class="wcps-toggle-switch">
+															<input type="checkbox" name="proddisp_show_quickview" value="yes" <?php checked(isset($showcase_data['show_quickview']) ? $showcase_data['show_quickview'] : 'yes', 'yes'); ?>>
+															<span class="wcps-toggle-slider"></span>
+														</label>
+														<span class="wcps-toggle-label"><?php esc_html_e('Show Quick View Button', 'product-display'); ?></span>
+													</div>
 													<div class="wcps-icon-select" <?php echo isset($showcase_data['show_quickview']) && 'yes' === $showcase_data['show_quickview'] ? '' : 'style="display:none;"'; ?>>
+														<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+															<div class="wcps-pro-locked">
+														<?php endif; ?>
 														<label><?php esc_html_e('Display mode:', 'product-display'); ?></label>
-														<select name="proddisp_quickview_display_mode" class="regular-text">
+														<select name="proddisp_quickview_display_mode" class="regular-text" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>>
 															<option value="icon_text" <?php selected(isset($showcase_data['quickview_display_mode']) ? $showcase_data['quickview_display_mode'] : 'icon_text', 'icon_text'); ?>><?php esc_html_e('Icon & Text', 'product-display'); ?></option>
 															<option value="icon_only" <?php selected(isset($showcase_data['quickview_display_mode']) ? $showcase_data['quickview_display_mode'] : 'icon_text', 'icon_only'); ?>><?php esc_html_e('Icon Only', 'product-display'); ?></option>
 															<option value="text_only" <?php selected(isset($showcase_data['quickview_display_mode']) ? $showcase_data['quickview_display_mode'] : 'icon_text', 'text_only'); ?>><?php esc_html_e('Text Only', 'product-display'); ?></option>
 														</select>
+														<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+															<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+															<span class="wcps-pro-tooltip">Display mode options are available in the Pro version. <span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+															</div>
+														<?php endif; ?>
 														<div class="wcps-icon-picker" <?php echo isset($showcase_data['quickview_display_mode']) && 'text_only' === $showcase_data['quickview_display_mode'] ? 'style="display:none;"' : ''; ?>>
 															<label><?php esc_html_e('Select Icon:', 'product-display'); ?></label>
 															<input type="text" name="proddisp_quickview_icon" class="wcps-icon-input" placeholder="fa-eye" value="<?php echo isset($showcase_data['quickview_icon']) ? esc_attr($showcase_data['quickview_icon']) : 'fa-eye'; ?>" />
@@ -2069,21 +2257,31 @@ class PRODDISP_Admin {
 												
 												<!-- Add to Cart Button -->
 												<div class="wcps-button-option">
-													<label>
-														<input type="checkbox" name="proddisp_show_addtocart" value="yes" 
-															<?php checked(isset($showcase_data['show_addtocart']) ? $showcase_data['show_addtocart'] : 'yes', 'yes'); ?>>
-														<?php esc_html_e('Show Add to Cart Button', 'product-display'); ?>
-													</label>
+													<div class="wcps-toggle-wrapper">
+														<label class="wcps-toggle-switch">
+															<input type="checkbox" name="proddisp_show_addtocart" value="yes" <?php checked(isset($showcase_data['show_addtocart']) ? $showcase_data['show_addtocart'] : 'yes', 'yes'); ?>>
+															<span class="wcps-toggle-slider"></span>
+														</label>
+														<span class="wcps-toggle-label"><?php esc_html_e('Show Add to Cart Button', 'product-display'); ?></span>
+													</div>
 													<div class="wcps-icon-select" <?php echo isset($showcase_data['show_addtocart']) && 'yes' === $showcase_data['show_addtocart'] ? '' : 'style="display:none;"'; ?>>
+														<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+															<div class="wcps-pro-locked">
+														<?php endif; ?>
 														<label><?php esc_html_e('Display mode:', 'product-display'); ?></label>
-														<select name="proddisp_addtocart_display_mode" class="regular-text">
+														<select name="proddisp_addtocart_display_mode" class="regular-text" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?>>
 															<option value="icon_text" <?php selected(isset($showcase_data['addtocart_display_mode']) ? $showcase_data['addtocart_display_mode'] : 'icon_text', 'icon_text'); ?>><?php esc_html_e('Icon & Text', 'product-display'); ?></option>
 															<option value="icon_only" <?php selected(isset($showcase_data['addtocart_display_mode']) ? $showcase_data['addtocart_display_mode'] : 'icon_text', 'icon_only'); ?>><?php esc_html_e('Icon Only', 'product-display'); ?></option>
-															<option value="text_only" <?php selected(isset($showcase_data['addtocart_display_mode']) ? $showcase_data['addtocart_display_mode'] : 'icon_text', 'text_only'); ?>><?php esc_html_e('Text Only', 'product-display'); ?></option>
+															<option value="text_only" <?php selected(isset($showcase_data['addtocart_display_mode']) ? $showcase_data['addtocart_display_mode'] : 'text_only'); ?>><?php esc_html_e('Text Only', 'product-display'); ?></option>
 														</select>
+														<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+															<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+															<span class="wcps-pro-tooltip">Display mode options are available in the Pro version. <span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+															</div>
+														<?php endif; ?>
 														<div class="wcps-icon-picker" <?php echo isset($showcase_data['addtocart_display_mode']) && 'text_only' === $showcase_data['addtocart_display_mode'] ? 'style="display:none;"' : ''; ?>>
 															<label><?php esc_html_e('Select Icon:', 'product-display'); ?></label>
-															<input type="text" name="proddisp_addtocart_icon" class="wcps-icon-input" placeholder="fa-shopping-cart" value="<?php echo isset($showcase_data['addtocart_icon']) ? esc_attr($showcase_data['addtocart_icon']) : 'fa-shopping-cart'; ?>" />
+															<input type="text" name="proddisp_addtocart_icon" class="wcps-icon-input" placeholder="fa-shopping-cart" value="<?php echo isset($showcase_data['addtocart_icon']) ? esc_attr($showcase_data['addtocart_icon']) : 'fa-shopping-cart'; ?>" /> 
 															<button type="button" class="button wcps-icon-select-btn"><?php esc_html_e('Select Icon', 'product-display'); ?></button>
 														</div>
 													</div>
@@ -2101,12 +2299,12 @@ class PRODDISP_Admin {
 													<option value="hover" <?php selected(isset($showcase_data['action_position']) ? $showcase_data['action_position'] : '', 'hover'); ?>>
 														<?php esc_html_e('On Hover', 'product-display'); ?>
 													</option>
-													<option value="below" <?php selected(isset($showcase_data['action_position']) ? $showcase_data['action_position'] : '', 'below'); ?>>
+													<!-- <option value="below" <?php selected(isset($showcase_data['action_position']) ? $showcase_data['action_position'] : '', 'below'); ?>>
 													<?php esc_html_e('Below Product', 'product-display'); ?>
 													</option>
 													<option value="panel" <?php selected(isset($showcase_data['action_position']) ? $showcase_data['action_position'] : '', 'panel'); ?>>
 														<?php esc_html_e('Side Panel', 'product-display'); ?>
-													</option>
+													</option> -->
 												</select>
 											</td>
 										</tr>
@@ -2115,23 +2313,46 @@ class PRODDISP_Admin {
 												<label><?php esc_html_e('Additional Features', 'product-display'); ?></label>
 											</th>
 											<td>
-												<label>
-													<input type="checkbox" name="proddisp_enable_ajax" value="yes" 
-														<?php checked(isset($showcase_data['enable_ajax']) ? $showcase_data['enable_ajax'] : 'no', 'yes'); ?>>
-													<?php esc_html_e('Enable AJAX Loading', 'product-display'); ?>
-												</label>
+												<!-- Additional Features -->
+												<div class="wcps-toggle-wrapper">
+													<label class="wcps-toggle-switch">
+														<input type="checkbox" name="proddisp_enable_ajax" value="yes" <?php checked(isset($showcase_data['enable_ajax']) ? $showcase_data['enable_ajax'] : 'no', 'yes'); ?>>
+														<span class="wcps-toggle-slider"></span>
+													</label>
+													<span class="wcps-toggle-label"><?php esc_html_e('Enable AJAX Loading', 'product-display'); ?></span>
+												</div>
 												<br>
-												<label>
-													<input type="checkbox" name="proddisp_enable_filters" value="yes" 
-														<?php checked(isset($showcase_data['enable_filters']) ? $showcase_data['enable_filters'] : 'no', 'yes'); ?>>
-													<?php esc_html_e('Enable Product Filters', 'product-display'); ?>
-												</label>
+												<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+													<div class="wcps-pro-locked">
+												<?php endif; ?>
+												<div class="wcps-toggle-wrapper">
+													<label class="wcps-toggle-switch">
+														<input type="checkbox" name="proddisp_enable_filters" value="yes" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?> <?php checked(isset($showcase_data['enable_filters']) ? $showcase_data['enable_filters'] : 'no', 'yes'); ?>>
+														<span class="wcps-toggle-slider"></span>
+													</label>
+													<span class="wcps-toggle-label"><?php esc_html_e('Enable Product Filters', 'product-display'); ?></span>
+												</div>
+												<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+													<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+													<span class="wcps-pro-tooltip"><?php esc_html_e('This option is available in the Pro version. ', 'product-display'); ?><span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+													</div>
+												<?php endif; ?>
 												<br>
-												<label>
-													<input type="checkbox" name="proddisp_enable_pagination" value="yes" 
-														<?php checked(isset($showcase_data['enable_pagination']) ? $showcase_data['enable_pagination'] : 'no', 'yes'); ?>>
-													<?php esc_html_e('Enable Pagination', 'product-display'); ?>
-												</label>
+												<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+													<div class="wcps-pro-locked">
+												<?php endif; ?>
+												<div class="wcps-toggle-wrapper">
+													<label class="wcps-toggle-switch">
+														<input type="checkbox" name="proddisp_enable_pagination" value="yes" <?php echo ! PRODDISP_Loader::is_pro_active() ? 'disabled' : ''; ?> <?php checked(isset($showcase_data['enable_pagination']) ? $showcase_data['enable_pagination'] : 'no', 'yes'); ?>>
+														<span class="wcps-toggle-slider"></span>
+													</label>
+													<span class="wcps-toggle-label"><?php esc_html_e('Enable Pagination', 'product-display'); ?></span>
+												</div>
+												<?php if ( ! PRODDISP_Loader::is_pro_active() ) : ?>
+													<span class="wcps-pro-icon" title="Pro"><svg style="width:16px;height:16px;vertical-align:middle;margin-left:5px;fill:#f1b600;" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+													<span class="wcps-pro-tooltip"><?php esc_html_e('This option is available in the Pro version. ', 'product-display'); ?><span class="wcps-upgrade-pro-btn" tabindex="0"><?php esc_html_e('Upgrade to Pro', 'product-display'); ?></span></span>
+													</div>
+												<?php endif; ?>
 											</td>
 										</tr>
 									</table>
@@ -2155,10 +2376,21 @@ class PRODDISP_Admin {
 				<div class="wcps-preview-column">
 					<div class="wcps-preview-container">
 						<div class="preview-header">
-							<h2 class="wcps-preview-title"><?php esc_html_e('Live Preview', 'product-display'); ?></h2>
-							<button type="button" class="button wcps-refresh-preview"><span class="dashicons dashicons-update"></span></button>
+							<div class="preview-header-left">
+								<h2 class="wcps-preview-title"><?php esc_html_e('Live Preview', 'product-display'); ?></h2>
+								<button type="button" class="button wcps-refresh-preview"><span class="dashicons dashicons-update"></span></button>
+							</div>
+							<div class="preview-header-right">
+								<div class="wcps-form-actions">
+									<button type="submit" class="button button-primary wcps-save-showcase">
+										<?php echo esc_html($is_edit ? __('Update Showcase', 'product-display') : __('Save Showcase', 'product-display')); ?>
+									</button>
+									<a href="<?php echo esc_url(admin_url('admin.php?page=product-display')); ?>" class="button wcps-cancel-button">
+										<?php esc_html_e('Cancel', 'product-display'); ?>
+									</a>
+								</div>
+							</div>
 						</div>
-						
 						<div id="wcps-showcase-preview" class="preview-device-desktop">
 							<!-- Preview will load here  -->
 						</div>
@@ -2174,7 +2406,8 @@ class PRODDISP_Admin {
 	 */
 	private function get_style_presets($layout, $mode, $style) {
 		$presets = array(
-			'grid-basic-style-1' => array(
+			// Grid styles
+			'basic-grid' => array(
 				'columns' => 4,
 				'background' => '#ffffff',
 				'border_radius' => 4,
@@ -2184,7 +2417,28 @@ class PRODDISP_Admin {
 				'title_size' => '16px',
 				'price_size' => '14px'
 			),
-			'grid-card-style-1' => array(
+			'basic-grid-2' => array(
+				'columns' => 3,
+				'background' => '#f8f9fa',
+				'border_radius' => 8,
+				'padding' => 20,
+				'button_style' => 'square',
+				'image_aspect_ratio' => '4:3',
+				'title_size' => '18px',
+				'price_size' => '16px'
+			),
+			'basic-grid-3' => array(
+				'columns' => 5,
+				'background' => '#ffffff',
+				'border_radius' => 0,
+				'padding' => 10,
+				'button_style' => 'minimal',
+				'image_aspect_ratio' => '1:1',
+				'title_size' => '14px',
+				'price_size' => '12px'
+			),
+			// Card grid styles
+			'card-grid' => array(
 				'columns' => 3,
 				'background' => '#f5f5f5',
 				'border_radius' => 8,
@@ -2194,7 +2448,28 @@ class PRODDISP_Admin {
 				'title_size' => '18px',
 				'price_size' => '16px'
 			),
-			'grid-masonry-style-1' => array(
+			'card-grid-2' => array(
+				'columns' => 2,
+				'background' => '#ffffff',
+				'border_radius' => 12,
+				'padding' => 25,
+				'button_style' => 'rounded',
+				'image_aspect_ratio' => '16:9',
+				'title_size' => '20px',
+				'price_size' => '18px'
+			),
+			'card-grid-3' => array(
+				'columns' => 4,
+				'background' => '#f0f0f0',
+				'border_radius' => 6,
+				'padding' => 15,
+				'button_style' => 'minimal',
+				'image_aspect_ratio' => '1:1',
+				'title_size' => '16px',
+				'price_size' => '14px'
+			),
+			// Masonry grid styles
+			'masonry-grid' => array(
 				'columns' => 4,
 				'background' => '#ffffff',
 				'border_radius' => 0,
@@ -2203,11 +2478,31 @@ class PRODDISP_Admin {
 				'image_aspect_ratio' => 'auto',
 				'title_size' => '16px',
 				'price_size' => '14px'
+			),
+			'masonry-grid-2' => array(
+				'columns' => 3,
+				'background' => '#f8f9fa',
+				'border_radius' => 4,
+				'padding' => 15,
+				'button_style' => 'rounded',
+				'image_aspect_ratio' => 'auto',
+				'title_size' => '18px',
+				'price_size' => '16px'
+			),
+			'masonry-grid-3' => array(
+				'columns' => 5,
+				'background' => '#ffffff',
+				'border_radius' => 8,
+				'padding' => 12,
+				'button_style' => 'square',
+				'image_aspect_ratio' => 'auto',
+				'title_size' => '14px',
+				'price_size' => '12px'
 			)
 		);
 
-		$key = $layout . '-' . $mode . '-' . $style;
-		return isset($presets[$key]) ? $presets[$key] : $presets['grid-basic-style-1'];
+		// Use the style as the key directly
+		return isset($presets[$style]) ? $presets[$style] : $presets['basic-grid'];
 	}
 
 	/**
@@ -2400,7 +2695,7 @@ class PRODDISP_Admin {
 			'addtocart_display_mode' => isset($_POST['addtocart_display_mode']) ? sanitize_text_field(wp_unslash($_POST['addtocart_display_mode'])) : 'icon_text',
 			'addtocart_icon' => isset($_POST['addtocart_icon']) ? sanitize_text_field(wp_unslash($_POST['addtocart_icon'])) : 'fa-shopping-cart',
 
-			'action_position' => isset($_POST['action_position']) ? sanitize_text_field(wp_unslash($_POST['action_position'])) : 'bottom',
+			'action_position' => isset($_POST['action_position']) ? sanitize_text_field(wp_unslash($_POST['action_position'])) : 'hover',
 			'enable_ajax' => ! empty($_POST['enable_ajax']) ? 'yes' : 'no',
 			'enable_filters' => ! empty($_POST['enable_filters']) ? 'yes' : 'no',
 			'enable_pagination' => ! empty($_POST['enable_pagination']) ? 'yes' : 'no',
@@ -2802,21 +3097,69 @@ class PRODDISP_Admin {
 	// Add this property to the class
 	private $layout_styles = array(
 		'grid' => array(
-			'basic-grid' => 'Basic Grid',
-			'card-grid' => 'Card Grid',
-			'masonry-grid' => 'Masonry Grid',
+			'basic-grid' => 'Basic Grid Style 1',
+			'basic-grid-2' => 'Basic Grid Style 2',
+			'basic-grid-3' => 'Basic Grid Style 3',
 		),
-		
+		'card_grid' => array(
+			'card-grid' => 'Card Grid Style 1',
+			'card-grid-2' => 'Card Grid Style 2',
+			'card-grid-3' => 'Card Grid Style 3',
+		),
+		'masonry_grid' => array(
+			'masonry-grid' => 'Masonry Grid Style 1',
+			'masonry-grid-2' => 'Masonry Grid Style 2',
+			'masonry-grid-3' => 'Masonry Grid Style 3',
+		),
+		'gallery' => array(
+			'gallery' => 'Gallery Style 1',
+			'gallery-2' => 'Gallery Style 2',
+			'gallery-3' => 'Gallery Style 3',
+			// 'polaroid-style' => 'Polaroid Style',
+			// 'lightbox-gallery' => 'Lightbox Gallery',
+		),
+		'showcase' => array(
+			'showcase' => 'Featured Showcase Style 1',
+			'showcase-2' => 'Featured Showcase Style 2',
+			'showcase-3' => 'Featured Showcase Style 3',
+			// 'highlight-showcase' => 'Highlight Showcase',
+		),
+		'slider' => array(
+			'slider' => 'Basic Slider Style 1',
+			'slider-2' => 'Basic Slider Style 2',
+			'slider-3' => 'Basic Slider Style 3',
+			// 'carousel-slider' => 'Carousel Slider',
+			// 'fade-slider' => 'Fade Slider',
+			// 'vertical-slider' => 'Vertical Slider',
+		),
+		'table' => array(
+			'table' => 'Basic Table Style 1',
+			'table-2' => 'Basic Table Style 2',
+			'table-3' => 'Basic Table Style 3',
+			// 'comparison-table' => 'Comparison Table',
+		),
+		'category_tabs' => array(
+			'category_tabs' => 'Horizontal Tabs Style 1',
+			'category_tabs_2' => 'Horizontal Tabs Style 2',
+			'category_tabs_3' => 'Horizontal Tabs Style 3',
+			// 'vertical-tabs' => 'Vertical Tabs',
+		),
 	);
 
-
+	
 	/**
 	 * Get appropriate icon for layout type
 	 */
 	private function get_layout_icon($layout_type) {
 		$icon_map = array(
 			'grid' => 'dashicons-grid-view',
-			
+			'card_grid' => 'dashicons-screenoptions',
+			'masonry_grid' => 'dashicons-excerpt-view',
+			'gallery' => 'dashicons-format-gallery',
+			'showcase' => 'dashicons-star-filled',
+			'slider' => 'dashicons-slides',
+			'table' => 'dashicons-editor-table',
+			'category_tabs' => 'dashicons-index-card',
 		);
 		
 		return isset($icon_map[$layout_type]) ? $icon_map[$layout_type] : 'dashicons-layout';
@@ -2829,10 +3172,52 @@ class PRODDISP_Admin {
 		$mode_icon_map = array(
 			'grid' => array(
 				'basic-grid' => 'dashicons-grid-view',
-				'card-grid' => 'dashicons-screenoptions',
-				'masonry-grid' => 'dashicons-excerpt-view',
+				'basic-grid-2' => 'dashicons-grid-view',
+				'basic-grid-3' => 'dashicons-grid-view',
 			),
-			
+			'card_grid' => array(
+				'card-grid' => 'dashicons-screenoptions',
+				'card-grid-2' => 'dashicons-screenoptions',
+				'card-grid-3' => 'dashicons-screenoptions',
+			),
+			'masonry_grid' => array(
+				'masonry-grid' => 'dashicons-excerpt-view',
+				'masonry-grid-2' => 'dashicons-excerpt-view',
+				'masonry-grid-3' => 'dashicons-excerpt-view',
+			),
+			'gallery' => array(
+				'gallery' => 'dashicons-format-gallery',
+				'gallery-2' => 'dashicons-format-gallery',
+				'gallery-3' => 'dashicons-format-gallery',
+				'polaroid-style' => 'dashicons-camera',
+				'lightbox-gallery' => 'dashicons-lightbulb',
+			),
+			'showcase' => array(
+				'showcase' => 'dashicons-star-filled',
+				'showcase-2' => 'dashicons-star-filled',
+				'showcase-3' => 'dashicons-star-filled',
+				'highlight-showcase' => 'dashicons-visibility',
+			),
+			'slider' => array(
+				'slider' => 'dashicons-slides',
+				'slider-2' => 'dashicons-slides',
+				'slider-3' => 'dashicons-slides',
+				'carousel-slider' => 'dashicons-controls-forward',
+				'fade-slider' => 'dashicons-image-flip-horizontal',
+				'vertical-slider' => 'dashicons-sort',
+			),
+			'table' => array(
+				'table' => 'dashicons-editor-table',
+				'table-2' => 'dashicons-editor-table',
+				'table-3' => 'dashicons-editor-table',
+				'comparison-table' => 'dashicons-chart-bar',
+			),
+			'category_tabs' => array(
+				'category_tabs' => 'dashicons-menu-alt',
+				'category_tabs_2' => 'dashicons-menu-alt',
+				'category_tabs_3' => 'dashicons-menu-alt',
+				'vertical-tabs' => 'dashicons-editor-justify',
+			),
 		);
 		
 		if (isset($mode_icon_map[$layout_type][$mode_key])) {
@@ -2847,8 +3232,14 @@ class PRODDISP_Admin {
 	 */
 	private function get_layout_description($layout_type) {
 		$descriptions = array(
-			'grid' => __('Display products in organized grid layouts', 'product-display'),
-			
+			'grid' => __('Display products in organized basic grid layouts', 'product-display'),
+			'card_grid' => __('Display products as cards with detailed information', 'product-display'),
+			'masonry_grid' => __('Pinterest-style dynamic masonry grid layouts', 'product-display'),
+			'gallery' => __('Showcase products in beautiful gallery formats', 'product-display'),
+			'showcase' => __('Highlight featured products prominently', 'product-display'),
+			'slider' => __('Present products in interactive sliding displays', 'product-display'),
+			'table' => __('Compare products in structured table format', 'product-display'),
+			'category_tabs' => __('Organize products by categories with tabs', 'product-display'),
 		);
 		
 		return isset($descriptions[$layout_type]) ? $descriptions[$layout_type] : '';
@@ -2860,11 +3251,53 @@ class PRODDISP_Admin {
 	private function get_mode_description($layout_type, $mode_key) {
 		$mode_descriptions = array(
 			'grid' => array(
-				'basic-grid' => __('Simple, clean grid layout', 'product-display'),
-				'card-grid' => __('Products displayed as cards with details', 'product-display'),
-				'masonry-grid' => __('Pinterest-style dynamic grid layout', 'product-display'),
+				'basic-grid' => __('Simple, clean grid layout - Style 1', 'product-display'),
+				'basic-grid-2' => __('Simple, clean grid layout - Style 2', 'product-display'),
+				'basic-grid-3' => __('Simple, clean grid layout - Style 3', 'product-display'),
 			),
-			
+			'card_grid' => array(
+				'card-grid' => __('Products displayed as cards with details - Style 1', 'product-display'),
+				'card-grid-2' => __('Products displayed as cards with details - Style 2', 'product-display'),
+				'card-grid-3' => __('Products displayed as cards with details - Style 3', 'product-display'),
+			),
+			'masonry_grid' => array(
+				'masonry-grid' => __('Pinterest-style dynamic grid layout - Style 1', 'product-display'),
+				'masonry-grid-2' => __('Pinterest-style dynamic grid layout - Style 2', 'product-display'),
+				'masonry-grid-3' => __('Pinterest-style dynamic grid layout - Style 3', 'product-display'),
+			),
+			'gallery' => array(
+				'gallery' => __('Traditional gallery with thumbnails - Style 1', 'product-display'),
+				'gallery-2' => __('Traditional gallery with thumbnails - Style 2', 'product-display'),
+				'gallery-3' => __('Traditional gallery with thumbnails - Style 3', 'product-display'),
+				'polaroid-style' => __('Vintage polaroid photo style display', 'product-display'),
+				'lightbox-gallery' => __('Gallery with popup lightbox view', 'product-display'),
+			),
+			'showcase' => array(
+				'showcase' => __('Highlight your best products - Style 1', 'product-display'),
+				'showcase-2' => __('Highlight your best products - Style 2', 'product-display'),
+				'showcase-3' => __('Highlight your best products - Style 3', 'product-display'),
+				'highlight-showcase' => __('Emphasize special offers and deals', 'product-display'),
+			),
+			'slider' => array(
+				'slider' => __('Simple horizontal sliding display - Style 1', 'product-display'),
+				'slider-2' => __('Simple horizontal sliding display - Style 2', 'product-display'),
+				'slider-3' => __('Simple horizontal sliding display - Style 3', 'product-display'),
+				'carousel-slider' => __('Circular carousel with navigation', 'product-display'),
+				'fade-slider' => __('Smooth fade transition between products', 'product-display'),
+				'vertical-slider' => __('Vertical sliding display', 'product-display'),
+			),
+			'table' => array(
+				'table' => __('Simple table with product details - Style 1', 'product-display'),
+				'table-2' => __('Simple table with product details - Style 2', 'product-display'),
+				'table-3' => __('Simple table with product details - Style 3', 'product-display'),
+				'comparison-table' => __('Compare features and specifications', 'product-display'),
+			),
+			'category_tabs' => array(
+				'category_tabs' => __('Horizontal category navigation - Style 1', 'product-display'),
+				'category_tabs_2' => __('Horizontal category navigation - Style 2', 'product-display'),
+				'category_tabs_3' => __('Horizontal category navigation - Style 3', 'product-display'),
+				'vertical-tabs' => __('Vertical sidebar category navigation', 'product-display'),
+			),
 		);
 		
 		if (isset($mode_descriptions[$layout_type][$mode_key])) {
@@ -2873,6 +3306,7 @@ class PRODDISP_Admin {
 		
 		return '';
 	}
+
 
 	/**
 	 * Handle showcase creation form submission

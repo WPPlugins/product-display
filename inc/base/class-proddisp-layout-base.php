@@ -93,7 +93,7 @@ abstract class PRODDISP_Layout_Base {
 			'class'    => trim('wcps-add-to-cart ' . $icon_class_load),
 		);
 
-		$button_content = $this->format_button_content(
+		$button_content = $this->format_button_content_with_cta(
 			$addtocart_display,
 			$addtocart_icon,
 			$product->add_to_cart_text()
@@ -102,9 +102,10 @@ abstract class PRODDISP_Layout_Base {
 		return apply_filters(
 			'woocommerce_loop_add_to_cart_link',
 			sprintf(
-				'<a href="%s" data-quantity="%s" class="%s" %s>%s</a>',
+				'<a href="%s" data-quantity="%s" data-product-id="%s" class="%s wcps-add-to-cart-button" %s>%s</a>',
 				esc_url($product->add_to_cart_url()),
 				esc_attr(isset($args['quantity']) ? $args['quantity'] : 1),
+				esc_attr($product->get_id()),
 				esc_attr(isset($args['class']) ? $args['class'] : 'button'),
 				isset($args['attributes']) ? wc_implode_html_attributes($args['attributes']) : '',
 				$button_content
@@ -126,7 +127,7 @@ abstract class PRODDISP_Layout_Base {
 		$quickview_display = isset($this->settings['quickview_display_mode']) ? $this->settings['quickview_display_mode'] : 'icon_text';
 		$icon_class_load = $this->settings['quickview_display_mode'] === 'icon_only' ? 'wcps-quickview-icon-only' : '';
 
-		$button_content = $this->format_button_content(
+		$button_content = $this->format_button_content_with_cta(
 			$quickview_display,
 			$quickview_icon,
 			esc_html__('Quick View', 'product-display')
@@ -166,7 +167,7 @@ abstract class PRODDISP_Layout_Base {
 		// Append the icon-only class dynamically.
 		$button_class .= ' ' . $icon_class_load;
 
-		$button_content = $this->format_button_content(
+		$button_content = $this->format_button_content_with_cta(
 			$wishlist_display,
 			$wishlist_icon,
 			$button_text
@@ -189,7 +190,7 @@ abstract class PRODDISP_Layout_Base {
 		$compare_display = isset($this->settings['compare_display_mode']) ? $this->settings['compare_display_mode'] : 'icon_text';
 		$icon_class_load = $this->settings['compare_display_mode'] === 'icon_only' ? 'wcps-compare-icon-only' : '';
 
-		$button_content = $this->format_button_content(
+		$button_content = $this->format_button_content_with_cta(
 			$compare_display,
 			$compare_icon,
 			esc_html__('Compare', 'product-display')
@@ -201,7 +202,35 @@ abstract class PRODDISP_Layout_Base {
 	}
 
 	/**
-	 * Format button content based on display mode.
+	 * Format button content with CTA text positioned beside icon.
+	 *
+	 * @param string $display_mode Display mode (icon_text, icon_only, text_only).
+	 * @param string $icon Icon class.
+	 * @param string $text Button text.
+	 * @return string Formatted button content with CTA positioning.
+	 */
+	protected function format_button_content_with_cta( $display_mode, $icon, $text ) {
+		$output = '';
+
+		if ( 'text_only' === $display_mode ) {
+			// For text_only mode, show text in place of icon (no CTA tooltip)
+			$output .= '<span class="wcps-btn-text">' . $text . '</span>';
+		} else {
+			// For icon_text and icon_only modes, use the CTA structure
+			if ( 'icon_text' === $display_mode || 'icon_only' === $display_mode ) {
+				$output .= '<span class="wcps-btn-icon"><i class="fas ' . esc_attr($icon) . '"></i></span>';
+			}
+
+			if ( 'icon_text' === $display_mode ) {
+				$output .= '<span class="wcps-btn-cta">' . $text . '</span>';
+			}
+		}
+
+		return $output;
+	}
+
+	/**
+	 * Format button content based on display mode (legacy method - keep for backward compatibility).
 	 *
 	 * @param string $display_mode Display mode (icon_text, icon_only, text_only).
 	 * @param string $icon Icon class.
@@ -263,5 +292,55 @@ abstract class PRODDISP_Layout_Base {
 
 		$output .= '</div>';
 		return $output;
+	}
+
+	/**
+	 * Check if Product Display Pro is active.
+	 * 
+	 * @return bool True if pro plugin is active, false otherwise.
+	 */
+	protected function is_pro_active() {
+		return PRODDISP_Loader::is_pro_active();
+	}
+
+	/**
+	 * Render locked pro layout.
+	 *
+	 * @param string $image_filename The locked layout image filename.
+	 * @return string HTML output for locked layout.
+	 */
+	protected function render_locked_layout($image_filename) {
+		return PRODDISP_Loader::render_locked_layout($image_filename);
+	}
+
+	/**
+	 * Load pro layout class using Composer autoloading.
+	 *
+	 * @param string $layout_class The pro layout class name.
+	 * @param array $products Products array.
+	 * @return string HTML output from pro layout.
+	 */
+	protected function load_pro_layout($layout_class, $products) {
+		return PRODDISP_Loader::load_pro_layout($layout_class, $this->settings, $products);
+	}
+
+	/**
+	 * Check if layout mode is pro and handle accordingly.
+	 *
+	 * @param string $layout_mode The layout mode to check.
+	 * @param string $pro_class The pro class name to load.
+	 * @param string $locked_image The locked image filename.
+	 * @param array $products Products array.
+	 * @return string|false HTML output if pro layout is loaded, false if not pro mode.
+	 */
+	protected function handle_pro_layout_mode($layout_mode, $pro_class, $locked_image, $products) {
+		if (!empty($this->settings['proddisp_layout_mode']) && $this->settings['proddisp_layout_mode'] === $layout_mode) {
+			if (!$this->is_pro_active()) {
+				return $this->render_locked_layout($locked_image);
+			} else {
+				return $this->load_pro_layout($pro_class, $products);
+			}
+		}
+		return false;
 	}
 }

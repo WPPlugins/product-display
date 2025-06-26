@@ -1,0 +1,137 @@
+<?php
+/**
+ * Slider Layout for Product Showcase
+ *
+ * @package Product_Display
+ */
+
+// Exit if accessed directly
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Class PRODDISP_Slider
+ *
+ * This class handles the rendering of the slider layout for product showcase.
+ * It extends the base layout class and provides methods to render products in a slider format,
+ * including category filtering and product actions.
+ */
+
+class PRODDISP_Slider extends PRODDISP_Layout_Base {
+    /**
+     * Render the slider layout
+     *
+     * @param array $products WooCommerce product objects
+     * @return string HTML output
+     */
+    public function render($products) {
+        // Handle pro layout modes
+        $pro_result = $this->handle_pro_layout_mode('slider-2', 'PRODDISP_PRO_Slider', 'slider-2-locked-style-2.jpg', $products);
+        if ($pro_result !== false) {
+            return $pro_result;
+        }
+
+        $pro_result = $this->handle_pro_layout_mode('slider-3', 'PRODDISP_PRO_Slider', 'slider-3-locked-style-3.jpg', $products);
+        if ($pro_result !== false) {
+            return $pro_result;
+        }
+
+        // Only output slider if there are products
+        if (empty($products)) {
+            // Optionally, return a message or nothing
+            return '<div class="wcps-slider-empty">No products found.</div>';
+        }
+
+        $slider_id = 'wcps-slider-' . rand(1000, 9999);
+        
+        $slider_options = array(
+            'slidesToShow'   => absint($this->settings['columns']),
+            'slidesToScroll' => 1,
+            'autoplay'       => $this->settings['autoplay'] === 'yes',
+            'autoplaySpeed'  => absint($this->settings['slide_speed']),
+            'arrows'         => $this->settings['arrows'] === 'yes',
+            'dots'           => $this->settings['dots'] === 'yes',
+            'responsive'     => array(
+                array(
+                    'breakpoint' => 1024,
+                    'settings'   => array(
+                        'slidesToShow' => min(absint($this->settings['columns']), 3),
+                    ),
+                ),
+                array(
+                    'breakpoint' => 768,
+                    'settings'   => array(
+                        'slidesToShow' => min(absint($this->settings['columns']), 2),
+                    ),
+                ),
+                array(
+                    'breakpoint' => 480,
+                    'settings'   => array(
+                        'slidesToShow' => 1,
+                    ),
+                ),
+            ),
+        );
+        
+        $output = '<div id="' . esc_attr($slider_id) . '" class="wcps-slider-container">';
+        
+        foreach ($products as $product) {
+            $output .= $this->render_product($product);
+        }
+        
+        $output .= '</div>';
+        
+        // Add initialization script
+        $output .= '<script type="text/javascript">
+            jQuery(document).ready(function($) {
+                $("#' . esc_attr($slider_id) . '").slick(' . json_encode($slider_options) . ');
+            });
+        </script>';
+        
+        return $output;
+    }
+
+    /**
+     * Render a single product in the slider
+     *
+     * @param WC_Product $product The product object
+     * @return string HTML for the product
+     */
+    private function render_product($product) {
+        $output = '<div class="wcps-slider-item">';
+        $output .= '<div class="wcps-product">';
+        
+        // Product image
+        $output .= '<div class="wcps-product-image">';
+        $output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">';
+        
+        if ($product->get_image_id()) {
+            $output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'], false, array('class' => 'wcps-image', 'style' => 'width: 100%; height: auto; display: block; transition: transform 0.3s ease;'));
+        } else {
+            $output .= wc_placeholder_img($this->settings['image_size']);
+        }
+        
+        $output .= '</a>';
+        
+        // Show action buttons if position is hover
+        if ($this->settings['action_position'] === 'hover') {
+            $output .= $this->render_product_actions($product);
+        }
+        
+        $output .= '</div>'; // End .wcps-product-image
+        
+        // Product content
+        $output .= $this->render_product_content($product);
+        
+        // Show action buttons if position is below
+        if ($this->settings['action_position'] === 'below') {
+            $output .= $this->render_product_actions($product);
+        }
+        
+        $output .= '</div>'; // End .wcps-product
+        $output .= '</div>'; // End .wcps-slider-item
+        
+        return $output;
+    }
+}

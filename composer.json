@@ -1,0 +1,18 @@
+{
+    "name": "hp/product-display",
+    "description": "Advanced product display with multiple layouts including Grid, Table with customization options.",
+    "autoload": {
+        "psr-4": {
+            "PRODDISP\\Inc\\": "./inc"
+        }
+    },
+    "authors": [
+        {
+            "name": "product-display",
+            "email": "61382787+product-display@users.noreply.github.com"
+        }
+    ],
+    "require": {
+        "wp-coding-standards/wpcs": "dev-master"
+    }
+}

@@ -1,0 +1,296 @@
+<?php
+/**
+ * Table Layout for Product Display.
+ *
+ * @package Product_Display.
+ */
+
+// Exit if accessed directly.
+if ( ! defined('ABSPATH') ) {
+	exit;
+}
+
+/**
+ * Class PRODDISP_Table.
+ *
+ * This class handles the rendering of the table layout for product display.
+ */
+class PRODDISP_Table extends PRODDISP_Layout_Base {
+	/**
+	 * Render the table layout.
+	 *
+	 * @param array $products WooCommerce product objects.
+	 * @return string HTML output.
+	 */
+	public function render( $products ) {
+
+		// Handle pro layout modes
+		$pro_result = $this->handle_pro_layout_mode('table-2', 'PRODDISP_PRO_Table', 'table-2-locked-style-2.jpg', $products);
+		if ($pro_result !== false) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('table-3', 'PRODDISP_PRO_Table', 'table-3-locked-style-3.jpg', $products);
+		if ($pro_result !== false) {
+			return $pro_result;
+		}
+
+		$table_id = 'wcps-table-' . wp_rand(1000, 9999);
+
+		$output = '<div id="' . esc_attr($table_id) . '" class="wcps-table-container">';
+
+		// Table search and sorting controls.
+		$output .= $this->render_table_controls();
+
+		// Start table.
+		$output .= '<table class="wcps-table">';
+
+		// Table header.
+		$output .= $this->render_table_header();
+
+		// Table body.
+		$output .= '<tbody>';
+
+		foreach ( $products as $product ) {
+			$output .= $this->render_product_row($product);
+		}
+
+		$output .= '</tbody>';
+		$output .= '</table>';
+
+		// Pagination if needed.
+		if ( count($products) > 10 ) {
+			$output .= $this->render_pagination();
+		}
+
+		$output .= '</div>'; // End .wcps-table-container.
+
+		 // Initialize the table via wp_add_inline_script.
+		 $this->initialize_table($table_id, $products);
+
+		return $output;
+	}
+
+	/**
+	 * Initialize the table with DataTables.
+	 *
+	 * @param string $table_id The ID of the table.
+	 * @param array  $products The products to display.
+	 * @return string HTML for the initialization script.
+	 */
+	private function initialize_table( $table_id, $products ) {
+		// Generate a unique handle.
+		$handle = 'wcps-table-init-' . $table_id;
+
+		// Register and enqueue the script.
+		wp_register_script($handle, '', array( 'jquery', 'jquery-datatables' ), PRODDISP_VERSION, true);
+		wp_enqueue_script($handle);
+
+		// Add the inline initialization script.
+		$script_code = '
+			jQuery(document).ready(function($) {
+				// Initialize table sorting and filtering
+				var $table = $("#' . esc_js($table_id) . ' .wcps-table").DataTable({
+					"paging": ' . ( count($products) > 10 ? 'true' : 'false' ) . ',
+					"searching": true,
+					"ordering": true,
+					"info": true,
+					"responsive": true,
+					"pageLength": 10,
+					"language": {
+						"search": "' . esc_js(__('Search:', 'product-display')) . '",
+						"lengthMenu": "' . esc_js(__('Show _MENU_ products', 'product-display')) . '",
+						"info": "' . esc_js(__('Showing _START_ to _END_ of _TOTAL_ products', 'product-display')) . '",
+						"infoEmpty": "' . esc_js(__('No products available', 'product-display')) . '",
+						"infoFiltered": "' . esc_js(__('(filtered from _MAX_ total products)', 'product-display')) . '",
+						"paginate": {
+							"first": "' . esc_js(__('First', 'product-display')) . '",
+							"last": "' . esc_js(__('Last', 'product-display')) . '",
+							"next": "' . esc_js(__('Next', 'product-display')) . '",
+							"previous": "' . esc_js(__('Previous', 'product-display')) . '"
+						}
+					}
+				});
+				
+				// Handle action button events
+				$("#' . esc_js($table_id) . '").on("click", ".wcps-action-btn", function(e) {
+					var $btn = $(this);
+					
+					if ($btn.hasClass("wcps-compare-btn")) {
+						e.preventDefault();
+						var productId = $btn.data("product-id");
+						// Trigger compare action
+						$(document.body).trigger("proddisp_compare_product", [productId]);
+					}
+					
+					if ($btn.hasClass("wcps-wishlist-btn")) {
+						e.preventDefault();
+						var productId = $btn.data("product-id");
+						// Trigger wishlist action
+						$(document.body).trigger("proddisp_add_to_wishlist", [productId]);
+					}
+					
+					if ($btn.hasClass("wcps-quickview-btn")) {
+						e.preventDefault();
+						var productId = $btn.data("product-id");
+						// Trigger quickview action
+						$(document.body).trigger("proddisp_quickview_product", [productId]);
+					}
+				});
+			});
+		';
+
+		wp_add_inline_script($handle, $script_code);
+
+		return '';
+	}
+
+	/**
+	 * Render table controls (search, filters, etc.).
+	 *
+	 * @return string HTML for table controls.
+	 */
+	private function render_table_controls() {
+		$output = '<div class="wcps-table-controls">';
+
+		// Search box will be rendered by DataTables.
+
+		// Additional filters can be added here if needed.
+
+		$output .= '</div>';
+
+		return $output;
+	}
+
+	/**
+	 * Render table header.
+	 *
+	 * @return string HTML for table header.
+	 */
+	private function render_table_header() {
+		$output = '<thead><tr>';
+
+		// Image column.
+		$output .= '<th class="wcps-product-image-col">' . esc_html__('Image', 'product-display') . '</th>';
+
+		// Product title.
+		if (isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes') {
+			$output .= '<th class="wcps-product-title-col">' . esc_html__('Product', 'product-display') . '</th>';
+		}
+
+		// Price.
+		if ( 'yes' === $this->settings['show_price'] ) {
+			$output .= '<th class="wcps-product-price-col">' . esc_html__('Price', 'product-display') . '</th>';
+		}
+
+		// Rating.
+		if ( 'yes' === $this->settings['show_rating'] ) {
+			$output .= '<th class="wcps-product-rating-col">' . esc_html__('Rating', 'product-display') . '</th>';
+		}
+
+		// Stock.
+		$output .= '<th class="wcps-product-stock-col">' . esc_html__('Stock', 'product-display') . '</th>';
+
+		// Quantity.
+		$output .= '<th class="wcps-product-qty-col">' . esc_html__('Quantity', 'product-display') . '</th>';
+
+		// Actions.
+		$output .= '<th class="wcps-product-actions-col">' . esc_html__('Actions', 'product-display') . '</th>';
+
+		$output .= '</tr></thead>';
+
+		return $output;
+	}
+
+	/**
+	 * Render a product row.
+	 *
+	 * @param Product_Display $product The product object.
+	 * @return string HTML for the product row.
+	 */
+	private function render_product_row( $product ) {
+		$output = '<tr class="wcps-product-row" data-product-id="' . esc_attr($product->get_id()) . '">';
+
+		// Product image.
+		$output .= '<td class="wcps-product-image-col">';
+		$output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">';
+
+		if ( $product->get_image_id() ) {
+			$output .= wp_get_attachment_image($product->get_image_id(), 'thumbnail');
+		} else {
+			$output .= wc_placeholder_img('thumbnail');
+		}
+
+		$output .= '</a>';
+		$output .= '</td>';
+
+		// Product title.
+		if (isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes') {
+			$output .= '<td class="wcps-product-title-col">';
+			$output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a>';
+			// Description (optional)
+			if (isset($this->settings['show_description']) && $this->settings['show_description'] === 'yes') {
+				$short_description = $product->get_short_description();
+				if (!empty($short_description)) {
+					$excerpt = wp_trim_words($short_description, $this->settings['excerpt_length'], '...');
+					$output .= '<div class="wcps-product-excerpt">' . wp_kses_post($excerpt) . '</div>';
+				}
+			}
+			$output .= '</td>';
+		}
+
+		// Price.
+		if ( 'yes' === $this->settings['show_price'] ) {
+			$output .= '<td class="wcps-product-price-col">';
+			$output .= $product->get_price_html();
+			$output .= '</td>';
+		}
+
+		// Rating.
+		if ( 'yes' === $this->settings['show_rating'] ) {
+			$output .= '<td class="wcps-product-rating-col">';
+			$rating = $product->get_average_rating();
+
+			if ( $rating > 0 ) {
+				$output .= wc_get_rating_html($rating);
+			} else {
+				$output .= '<div class="star-rating">' . esc_html__(' ☆ ☆ ☆ ☆ ☆', 'product-display') . '</div>';
+			}
+
+			$output .= '</td>';
+		}
+
+		// Stock.
+		$output .= '<td class="wcps-product-stock-col">';
+		if ( $product->is_in_stock() ) {
+			$output .= '<span class="wcps-in-stock">' . esc_html__('In Stock', 'product-display') . '</span>';
+		} else {
+			$output .= '<span class="wcps-out-of-stock">' . esc_html__('Out of Stock', 'product-display') . '</span>';
+		}
+		$output .= '</td>';
+
+		// Quantity input
+		$output .= '<td class="wcps-product-qty-col">';
+		$output .= '<input type="number" class="wcps-qty-input" name="wcps_qty_' . esc_attr($product->get_id()) . '" value="1" min="1" style="width:60px;">';
+		$output .= '</td>';
+
+		// Actions.
+		$output .= '<td class="wcps-product-actions-col">';
+		$output .= $this->render_product_actions($product, 'button');
+		$output .= '</td>';
+
+		$output .= '</tr>';
+
+		return $output;
+	}
+
+	/**
+	 * Render pagination for the table.
+	 *
+	 * @return string HTML for pagination.
+	 */
+	private function render_pagination() {
+		// Pagination will be handled by DataTables.
+		return '';
+	}
+}

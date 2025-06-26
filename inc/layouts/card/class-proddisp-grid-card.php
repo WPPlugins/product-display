@@ -23,6 +23,18 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 	 * @return string HTML output.
 	 */
 	public function render( $products ) {
+
+		// Handle pro layout modes
+		$pro_result = $this->handle_pro_layout_mode('card-grid-2', 'PRODDISP_PRO_Card', 'card-grid-locked-style-2.jpg', $products);
+		if ($pro_result !== false) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('card-grid-3', 'PRODDISP_PRO_Card', 'card-grid-locked-style-3.jpg', $products);
+		if ($pro_result !== false) {
+			return $pro_result;
+		}
+
 		$columns = absint($this->settings['columns']);
 		if ( $columns < 1 ) {
 			$columns = 4;
@@ -105,15 +117,17 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 		}
 
 		// Product title.
-		$output .= '<h3 class="wcps-product-title"><a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a></h3>';
+		if (isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes') {
+			$output .= '<h3 class="wcps-product-title"><a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a></h3>';
+		}
 
 		// Product price.
-		if ( $this->settings['show_price'] ) {
+		if (isset($this->settings['show_price']) && $this->settings['show_price'] === 'yes') {
 			$output .= '<div class="wcps-product-price">' . $product->get_price_html() . '</div>';
 		}
 
 		// Product rating.
-		if ( $this->settings['show_rating'] && $product->get_rating_count() > 0 ) {
+		if (isset($this->settings['show_rating']) && $this->settings['show_rating'] === 'yes' && $product->get_rating_count() > 0) {
 			$output .= '<div class="wcps-product-rating">';
 			$output .= wc_get_rating_html($product->get_average_rating(), $product->get_rating_count());
 			$output .= '<span class="rating-count">(' . $product->get_rating_count() . ')</span>';
@@ -121,9 +135,9 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 		}
 
 		// Product description.
-		if ( $this->settings['show_description'] ) {
+		if (isset($this->settings['show_description']) && $this->settings['show_description'] === 'yes') {
 			$short_description = $product->get_short_description();
-			if ( ! empty($short_description) ) {
+			if (!empty($short_description)) {
 				$output .= '<div class="wcps-product-description">' . wp_trim_words($short_description, 15, '...') . '</div>';
 			}
 		}

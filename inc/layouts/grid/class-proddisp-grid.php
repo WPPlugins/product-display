@@ -23,6 +23,18 @@ class PRODDISP_Grid extends PRODDISP_Layout_Base {
 	 * @return string HTML output.
 	 */
 	public function render( $products ) {
+		// Handle pro layout modes
+		$pro_result = $this->handle_pro_layout_mode('basic-grid-2', 'PRODDISP_Pro_Grid', 'grid-locked-style-2.jpg', $products);
+		if ($pro_result !== false) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('basic-grid-3', 'PRODDISP_Pro_Grid', 'grid-locked-style-3.jpg', $products);
+		if ($pro_result !== false) {
+			return $pro_result;
+		}
+
+		// Original grid rendering for basic-grid (default)
 		$columns = absint($this->settings['columns']);
 		if ( $columns < 1 ) {
 			$columns = 4;
@@ -41,7 +53,6 @@ class PRODDISP_Grid extends PRODDISP_Layout_Base {
 		$output .= '</div>';
 		return $output;
 	}
-
 
 	/**
 	 * Render a single product in the grid.

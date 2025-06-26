@@ -1,10 +1,10 @@
 === Product Display ===
 Contributors: bilkisdev
 Tags: WooCommerce Product Display, Product Grid, Product Table, Product Masonry, Product Showcase
-Requires at least: 5.0
+Requires at least: 5.9
 Tested up to: 6.8
 Requires PHP: 7.2
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,14 +31,19 @@ Perfect for WooCommerce stores, **Product Display** gives you complete control o
 
 This plugin utilizes the following third-party libraries:
 
-- **Masonry.js:** A JavaScript grid layout library ([https://masonry.desandro.com/](https://masonry.desandro.com/))
+- **Masonry.js:** A JavaScript grid layout library ([masonry](https://masonry.desandro.com/))
   - **Purpose:** Masonry is used to create responsive, grid-based layouts for product displays.
-  - **Source:** The full, unminified source code for Masonry is available at [https://github.com/desandro/masonry](https://github.com/desandro/masonry).
+  - **Source:** The full, unminified source code for Masonry is available at [masonry](https://github.com/desandro/masonry).
   - **License:** MIT License
 
-- **Slick.js:** A responsive carousel jQuery plugin ([https://kenwheeler.github.io/slick/](https://kenwheeler.github.io/slick/))
+- **Slick.js:** A responsive carousel jQuery plugin ([slick](https://kenwheeler.github.io/slick/))
   - **Purpose:** Used to create responsive product carousels and sliders.
   - **Source:** The full, unminified source code is available at [https://github.com/kenwheeler/slick](https://github.com/kenwheeler/slick).
+  - **License:** MIT License
+
+- **toastmaster.js:** A lightweight, versatile modal and toast notification library that works seamlessly with vanilla JavaScript, React, Vue and other frameworks ([toastmaster](https://www.npmjs.com/package/toastmaster))
+  - **Purpose:** Used to create toast, tag, notices.
+  - **Source:** The full, unminified source code is available at [toastmaster](https://www.npmjs.com/package/toastmaster).
   - **License:** MIT License
 
 The minified versions of these libraries are included in the plugin to optimize performance. The original, unminified source code is available through the links above. No data is sent to external services when using these libraries.
@@ -49,23 +54,48 @@ If you wish to modify these libraries or use the unminified versions:
 3. Clear your browser cache to ensure the changes take effect
 
 
-## Installation
+== Installation ==
 
 1. **Download & Upload:** Upload the plugin files to the `/wp-content/plugins/product-display` directory.  
 2. **Activate:** Go to the 'Plugins' section in WordPress and activate **Product Display**.  
 3. **Configure:** Navigate to **Admin Dashboard > Product Display** to customize settings.  
 
 
-
-## How to Use
+== How to Use ==
 
 1. **Activate the Plugin**: Go to **Product Display** in the WordPress dashboard.  
 2. **Choose a Layout**: Select **Grid, Masonry, or Table**.  
 3. **Customize**: Adjust settings to match your store’s design.  
-4. **Use Shortcodes**: Insert `[product_display layout="grid"]` (or masonry/table) in posts or pages.  
+4. **Use Shortcodes**: Insert `[product_display layout="grid"]` (or masonry/table) in posts or pages. 
 
+== Frequently Asked Questions ==
 
-## Changelog
+**Q:  Is this plugin compatible with HPOS in WooCommerce?**  
+A: Yes! Product Display is fully compatible with both HPOS (High-Performance Order Storage) and Legacy order systems.
+
+== Screenshots ==
+
+1. Product Display Showcase Creat Panel.
+2. Product Display List Page.
+3. Product Showcase Layout.
+4. Product Layout Slider.
+5. Product Showcase Layout Bottom Style.
+6. Product Layout Glassmorphism 
+7. Product Layout Table
+8. Product Layout Card Grid
+
+== Changelog ==
+
+For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display/).
+
+### 1.1.0 – 26 June 2025
+- ✨ Update Dashboard:
+  - New Editor Showcase panel 
+  - New Product Display Type
+  - New Product Showcase Mode
+  - New Product Layout Style
+- 🛠️ SDK Integration:
+  - Added SDK 
 
 ### **1.0.0 - 20 June 2025**
 - 🎉 Initial stable release
