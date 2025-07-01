@@ -127,7 +127,8 @@ class PRODDISP_Assets {
 		// Define allowed hooks for this plugin
 		$allowed_hooks = array(
 			'toplevel_page_product-display',
-			'product-display_page_product-display-create'
+			'product-display_page_product-display-create',
+			'product-display_page_product-display-get-started'
 		);
 
 		remove_all_actions( 'admin_notices' );

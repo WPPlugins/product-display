@@ -1,18 +1,18 @@
 === Product Display ===
 Contributors: bilkisdev
-Tags: WooCommerce Product Display, Product Grid, Product Table, Product Masonry, Product Showcase
+Tags: Product layouts, Product showcase, Product Table, Product gallery, Product List
 Requires at least: 5.9
 Tested up to: 6.8
 Requires PHP: 7.2
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Advanced WooCommerce product layout with showcase including Grid, Table with customization options.
+Create stunning, lightweight, responsive WooCommerce product layouts. Powerful WooCommerce plugin Works with any page builders.
 
 === Description ===
 
-**Product Display** is a powerful WooCommerce plugin that enhances your store by offering multiple product layouts, including **Grid, Table, and Masonry**. Easily create stylish product showcases with an intuitive interface and customizable settings. Whether you need a structured grid or a dynamic masonry design, this plugin provides the flexibility you need.
+**Product Display** is a powerful WooCommerce plugin that enhances your store by offering multiple product layouts, including **Grid, CTA, List, Card, Flip, Gallery, Showcase, Slider, Category Tabs, Table, and Masonry**. Easily create stylish product showcases with an intuitive interface and customizable settings. Whether you need a structured grid or a dynamic masonry design, this plugin provides the flexibility you need.
 
 ### Key Features
 
@@ -87,6 +87,13 @@ A: Yes! Product Display is fully compatible with both HPOS (High-Performance Ord
 == Changelog ==
 
 For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display/).
+
+### 1.2.0 – 28 June 2025
+- ✨ Update Dashboard:
+  - Drive conversions with a bold call-to-action layout 
+  - Display products in a clean, organized list format
+  - Introduce engaging flip box layouts for product details
+  - Present products in interactive sliding displays
 
 ### 1.1.0 – 26 June 2025
 - ✨ Update Dashboard:

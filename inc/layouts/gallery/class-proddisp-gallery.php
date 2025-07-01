@@ -28,12 +28,12 @@ class PRODDISP_Gallery extends PRODDISP_Layout_Base {
     public function render($products) {
 
         // Handle pro layout modes
-        $pro_result = $this->handle_pro_layout_mode('gallery-2', 'PRODDISP_PRO_Gallery', 'gallery-2-locked-style-2.jpg', $products);
+        $pro_result = $this->handle_pro_layout_mode('gallery-2', 'PRODDISP_PRO_Gallery', 'gallery-2-locked-style-2.gif', $products);
         if ($pro_result !== false) {
             return $pro_result;
         }
 
-        $pro_result = $this->handle_pro_layout_mode('gallery-3', 'PRODDISP_PRO_Gallery', 'gallery-3-locked-style-3.jpg', $products);
+        $pro_result = $this->handle_pro_layout_mode('gallery-3', 'PRODDISP_PRO_Gallery', 'gallery-3-locked-style-3.gif', $products);
         if ($pro_result !== false) {
             return $pro_result;
         }

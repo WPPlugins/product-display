@@ -99,7 +99,7 @@ class PRODDISP_Shortcode {
 			'attribute_terms' => '',
 
 			'product_source'  => 'manual',
-			'limit'           => 10,
+			'limit'           => 4,
 			'columns'         => 4,
 			'orderby'         => 'date',
 			'order'           => 'DESC',
@@ -136,19 +136,16 @@ class PRODDISP_Shortcode {
 			// Design options.
 			'product_title'   => '#0170B9',
 			'price_delete_color'      => '#333333',
-			'background'      => '#ffffff',
 			'border_radius'   => '4',
-			'padding'         => '15',
+		
 
 			'description_color' => '',
 			'price_color' => '',
 			'star_color' => '',
-			'box_shadow' => '',
 			'border_style' => '',
 			'border_width' => '',
-			'border_color' => '',
 			'image_aspect_ratio' => '',
-			'image_hover_effect' => '',
+		
 			'image_border_radius' => '',
 			'title_size' => '',
 			'title_weight' => '',
@@ -156,32 +153,26 @@ class PRODDISP_Shortcode {
 			'price_weight' => '',
 			'desc_size' => '',
 			'text_align' => '',
-			'button_style' => '',
 			'button_border_radius' => '',
 			'button_bg_color' => '#0170B9',
 			'button_text_color' => '',
 			'button_hover_bg' => '',
 			'button_hover_text_color' => '',
-			'button_animation' => '',
 
-			'hover_effect' => '',
-			'hover_transition' => '',
-			'actions_display' => '',
-
+	
 			// AJAX and filtering options.
 			'enable_ajax'     => 'no',
 			'enable_filters'  => 'no',
 			'enable_pagination' => 'no',
 
 			// New fields with default values from wcps-styles.scss
-			'container_background' => '#fff',
-			'container_padding' => '0px',
+			'container_background' => '#ffffff3b',
+			'container_padding' => '25px',
 			'container_margin' => '0px',
 			'grid_gap' => '20px',
 			'grid_width' => '100%',
-			'product_width' => '100%',
-			'product_flex' => 'column',
 			'product_background' => '#fff',
+			'product_content_padding'  => '15',
 
 			'product_image_width' => '100%',
 			'product_image_height' => 'auto',
@@ -194,30 +185,13 @@ class PRODDISP_Shortcode {
 			'product_badge_font_color' => '#ffffff',
 			'product_badge_text_align' => 'center',
 			'product_badge_margin' => '0',
-			'product_badge_position' => 'absolute',
-			'product_badge_top' => '5px',
-			'product_badge_right' => '5px',
-			'product_badge_left' => '',
-			'product_badge_z_index' => '2',
-
-			'product_actions_position_left' => '0',
-			'product_actions_gap' => '5px',
-			'product_actions_padding' => '10px',
-			'product_actions_direction' => 'column',
-			'product_actions_text_align' => 'center',
-			'product_actions_outer_width' => '100%',
+			
 
 			'button_font_size' => '14px',
-			'button_inside_width' => '100%',
 			'button_padding' => '10px 20px',
 			'button_margin' => '0',
-			'button_border' => 'none',
-			'button_hover_border' => 'none',
-
-			'product_content_padding' => '15px',
-			'product_content_margin' => '0',
-			'product_content_direction' => 'column',
-			'product_content_background' => 'transparent',
+		
+			
 			'product_title_hover_color' => '#0170B9',
 			'star_size' => '14px',
 
@@ -254,7 +228,7 @@ class PRODDISP_Shortcode {
 		$style_attr = $this->add_inline_styles($atts, $unique_id);
 
 		// Add data-settings attribute for AJAX
-		$data_settings = esc_attr(json_encode($atts));
+		// $data_settings = esc_attr(json_encode($atts));
 
 		// Render the layout with layout mode class only from layout mode class.
 		$layout_mode_class = sanitize_html_class($atts['proddisp_layout_mode']);
@@ -262,7 +236,7 @@ class PRODDISP_Shortcode {
 		$container_attrs = array(
 			'id' => $unique_id,
 			'class' => 'wcps-container wcps-layout-' . $layout_mode_class,
-			'data-settings' => $data_settings,
+			// 'data-settings' => $data_settings,
 		);
 
 		// Convert attributes array to HTML attributes string.
@@ -343,19 +317,16 @@ class PRODDISP_Shortcode {
 
 			'product_title' => 'product_title',
 			'price_delete_color' => 'price_delete_color',
-			'background' => 'background',
 			'border_radius' => 'border_radius',
-			'padding' => 'padding',
-
+			
 			'description_color' => 'description_color',
 			'price_color' => 'price_color',
 			'star_color' => 'star_color',
 			'box_shadow' => 'box_shadow',
 			'border_style' => 'border_style',
 			'border_width' => 'border_width',
-			'border_color' => 'border_color',
 			'image_aspect_ratio' => 'image_aspect_ratio',
-			'image_hover_effect' => 'image_hover_effect',
+		
 			'image_border_radius' => 'image_border_radius',
 			'title_size' => 'title_size',
 			'title_weight' => 'title_weight',
@@ -363,16 +334,11 @@ class PRODDISP_Shortcode {
 			'price_weight' => 'price_weight',
 			'desc_size' => 'desc_size',
 			'text_align' => 'text_align',
-			'button_style' => 'button_style',
 			'button_border_radius' => 'button_border_radius',
 			'button_bg_color' => 'button_bg_color',
 			'button_text_color' => 'button_text_color',
 			'button_hover_bg' => 'button_hover_bg',
 			'button_hover_text_color' => 'button_hover_text_color',
-			'button_animation' => 'button_animation',
-
-			'hover_effect' => 'hover_effect',
-			'hover_transition' => 'hover_transition',
 
 			// Add missing AJAX-related settings.
 			'enable_ajax' => 'enable_ajax',
@@ -385,9 +351,9 @@ class PRODDISP_Shortcode {
 			'container_margin' => 'container_margin',
 			'grid_gap' => 'grid_gap',
 			'grid_width' => 'grid_width',
-			'product_width' => 'product_width',
-			'product_flex' => 'product_flex',
+			
 			'product_background' => 'product_background',
+			'product_content_padding' => 'product_content_padding',
 
 			'product_image_width' => 'product_image_width',
 			'product_image_height' => 'product_image_height',
@@ -400,28 +366,11 @@ class PRODDISP_Shortcode {
 			'product_badge_font_color' => 'product_badge_font_color',
 			'product_badge_text_align' => 'product_badge_text_align',
 			'product_badge_margin' => 'product_badge_margin',
-			'product_badge_position' => 'product_badge_position',
-			'product_badge_top' => 'product_badge_top',
-			'product_badge_right' => 'product_badge_right',
-			'product_badge_left' => 'product_badge_left',
-			'product_badge_z_index' => 'product_badge_z_index',
-			'product_actions_position_left' => 'product_actions_position_left',
-			'product_actions_gap' => 'product_actions_gap',
-			'product_actions_padding' => 'product_actions_padding',
-			'product_actions_direction' => 'product_actions_direction',
-			'product_actions_text_align' => 'product_actions_text_align',
-			'product_actions_outer_width' => 'product_actions_outer_width',
+			
 			'button_font_size' => 'button_font_size',
-			'button_inside_width' => 'button_inside_width',
 			'button_padding' => 'button_padding',
 			'button_margin' => 'button_margin',
 
-			'button_border' => 'button_border',
-			'button_hover_border' => 'button_hover_border',
-			'product_content_padding' => 'product_content_padding',
-			'product_content_margin' => 'product_content_margin',
-			'product_content_direction' => 'product_content_direction',
-			'product_content_background' => 'product_content_background',
 			'product_title_hover_color' => 'product_title_hover_color',
 			'star_size' => 'star_size',
 
@@ -709,17 +658,38 @@ class PRODDISP_Shortcode {
 		
 		// Define available modes for each layout type.
 		$layout_classes = array(
+			// Layout add 06 
             'grid' => array(
                 'basic-grid'   => 'PRODDISP_Grid',
                 'basic-grid-2' => 'PRODDISP_Grid',
                 'basic-grid-3' => 'PRODDISP_Grid',
                 'default'      => 'PRODDISP_Grid'
             ),
+			'cta' => array(
+				'cta-layout'   => 'PRODDISP_CTA',
+				'cta-layout-2' => 'PRODDISP_CTA',
+				'cta-layout-3' => 'PRODDISP_CTA',
+				'default'      => 'PRODDISP_CTA'
+			),
+			'list' => array(
+				'list-layout'   => 'PRODDISP_List',
+				'list-layout-2' => 'PRODDISP_List',
+				'list-layout-3' => 'PRODDISP_List',
+				'default'      	=> 'PRODDISP_List'
+			),
             'card_grid' => array(
                 'card-grid'    => 'PRODDISP_Card',
                 'card-grid-2'  => 'PRODDISP_Card',
                 'card-grid-3'  => 'PRODDISP_Card',
                 'default'      => 'PRODDISP_Card'
+            ),
+            'flip' => array(
+                'flip-layout'    => 'PRODDISP_Flip',
+                'flip-layout-2'  => 'PRODDISP_Flip',
+                'flip-layout-3'  => 'PRODDISP_Flip',
+                'flip-layout-4'  => 'PRODDISP_Flip',
+                'flip-layout-5'  => 'PRODDISP_Flip',
+                'default'      => 'PRODDISP_Flip',
             ),
             'masonry_grid' => array(
                 'masonry-grid'   => 'PRODDISP_Masonry',
@@ -758,7 +728,12 @@ class PRODDISP_Shortcode {
                 'category_tabs_2'       => 'PRODDISP_Category_Tabs',
                 'category_tabs_3'       => 'PRODDISP_Category_Tabs',
                 'default'               => 'PRODDISP_Category_Tabs'
-            )
+            ),
+            // CTA layout
+            'cta' => array(
+                'cta-layout' => 'PRODDISP_CTA',
+                'default'    => 'PRODDISP_CTA'
+            ),
         );
 
 		// Check if the layout type exists.
@@ -801,31 +776,20 @@ class PRODDISP_Shortcode {
 			--wcps-container-background: {$atts['container_background']}; 
 			--wcps-container-padding: {$atts['container_padding']}; 
 			--wcps-container-margin: {$atts['container_margin']}; 
-			--wcps-background: {$atts['background']};
-            --wcps-padding: {$atts['padding']};
+          
 
 	
             --wcps-columns: {$atts['columns']};
-            --wcps-grid-gap: {$atts['grid_gap']}; 
+            --wcps-grid-gap: {$atts['grid_gap']}px; 
             --wcps-grid-width: {$atts['grid_width']}; 
-            
-
-			--wcps-product-width: {$atts['product_width']}; 
-			--wcps-product-flex-direction: {$atts['product_flex']}; 
+        
 			--wcps-product-background: {$atts['product_background']}; 
-
+			--wcps-product-content-padding: {$atts['product_content_padding']}px;
 
 			--wcps-border-width: {$atts['border_width']};
             --wcps-border-style: {$atts['border_style']};
-            --wcps-border-color: {$atts['border_color']};
 			--wcps-border-radius: {$atts['border_radius']};
-            --wcps-box-shadow: {$atts['box_shadow']};
-			--wcps-hover-transition: {$atts['hover_transition']};
-
-
-			--wcps-hover-effect: {$atts['hover_effect']};
-			--wcps-image-hover-effect: {$atts['image_hover_effect']}; 
-  
+		
 			--wcps-image-aspect-ratio: {$atts['image_aspect_ratio']};
 			--wcps-image-border-radius: {$atts['image_border_radius']};
 			--wcps-product-image-width: {$atts['product_image_width']};  
@@ -841,43 +805,20 @@ class PRODDISP_Shortcode {
 			
 			--wcps-product-badge-text-align: {$atts['product_badge_text_align']};   
 			--wcps-product-badge-margin: {$atts['product_badge_margin']};  
-			--wcps-product-badge-position: {$atts['product_badge_position']};  
-			--wcps-product-badge-top: {$atts['product_badge_top']};  
-			--wcps-product-badge-right: {$atts['product_badge_right']};  
-			--wcps-product-badge-left: {$atts['product_badge_left']};  
-			--wcps-product-badge-z-index: {$atts['product_badge_z_index']};  
 			
 
-			--wcps-product-actions-position-left: {$atts['product_actions_position_left']};  
-			--wcps-product-actions-gap: {$atts['product_actions_gap']};  
-			--wcps-product-actions-padding: {$atts['product_actions_padding']};  
-			--wcps-product-actions-direction: {$atts['product_actions_direction']};  
-			--wcps-product-actions-text-align: {$atts['product_actions_text_align']};  
-			--wcps-product-actions-outer-width: {$atts['product_actions_outer_width']};  
-
-
 			--wcps-button-font-size: {$atts['button_font_size']};  
-			--wcps-button-inside-width: {$atts['button_inside_width']};  
 			--wcps-button-padding: {$atts['button_padding']};  
 			--wcps-button-margin: {$atts['button_margin']};  
-			--wcps-button-border: {$atts['button_border']};  
-			--wcps-button-hover-border: {$atts['button_hover_border']};  
 
 			--wcps-button-border-radius: {$atts['button_border_radius']};
             --wcps-button-bg-color: {$atts['button_bg_color']};
             --wcps-button-text-color: {$atts['button_text_color']};
             --wcps-button-hover-bg: {$atts['button_hover_bg']};
             --wcps-button-hover-text-color: {$atts['button_hover_text_color']};
-			--wcps-button-style: {$atts['button_style']};
-            --wcps-button-animation: {$atts['button_animation']}; 
-
-
-			--wcps-product-content-padding: {$atts['product_content_padding']};  
-			--wcps-product-content-margin: {$atts['product_content_margin']};  
-			--wcps-product-content-direction: {$atts['product_content_direction']};  
-			--wcps-product-content-background: {$atts['product_content_background']};  
+			
 			--wcps-text-align: {$atts['text_align']};
-
+  
 			--wcps-product-title: {$atts['product_title']}; 
 			--wcps-product-title-hover-color: {$atts['product_title_hover_color']};  
  			--wcps-title-size: {$atts['title_size']};  

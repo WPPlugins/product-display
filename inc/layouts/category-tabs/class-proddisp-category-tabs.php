@@ -27,12 +27,12 @@ class PRODDISP_Category_Tabs extends PRODDISP_Layout_Base {
     public function render($products) {
 
         // Handle pro layout modes
-        $pro_result = $this->handle_pro_layout_mode('category_tabs_2', 'PRODDISP_PRO_Category_Tabs', 'category-tabs-2-locked-style-2.jpg', $products);
+        $pro_result = $this->handle_pro_layout_mode('category_tabs_2', 'PRODDISP_PRO_Category_Tabs', 'category-tabs-2-locked-style-2.gif', $products);
         if ($pro_result !== false) {
             return $pro_result;
         }
 
-        $pro_result = $this->handle_pro_layout_mode('category_tabs_3', 'PRODDISP_PRO_Category_Tabs', 'category-tabs-3-locked-style-3.jpg', $products);
+        $pro_result = $this->handle_pro_layout_mode('category_tabs_3', 'PRODDISP_PRO_Category_Tabs', 'category-tabs-3-locked-style-3.gif', $products);
         if ($pro_result !== false) {
             return $pro_result;
         }

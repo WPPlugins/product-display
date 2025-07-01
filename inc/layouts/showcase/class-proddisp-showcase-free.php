@@ -23,15 +23,16 @@ class PRODDISP_Showcase extends PRODDISP_Layout_Base {
     }
     public function render($products) {
         // Default to style 1
-        $style = 'showcase-locked.jpg';
+        $style = 'showcase-locked.jpg.gif';
         if (!empty($this->settings['proddisp_layout_mode'])) {
             if ($this->settings['proddisp_layout_mode'] === 'showcase-2') {
-                $style = 'showcase-locked-style-2.jpg';
+                $style = 'showcase-locked-style-2.gif';
             } elseif ($this->settings['proddisp_layout_mode'] === 'showcase-3') {
-                $style = 'showcase-locked-style-3.jpg';
+                $style = 'showcase-locked-style-3.gif';
             }
         }
-        $image_url = PRODDISP_PLUGIN_URL . 'assets/screenshots/' . $style;
+        // $image_url = PRODDISP_PLUGIN_URL . 'assets/screenshots/' . $style;
+        $image_url = 'https://functiondeck.com/wp-content/uploads/2025/06/' . $style;
         echo '<div class="proddisp-locked-layout">';
         echo '<img class="wcps-pro-locked" src="' . esc_url($image_url) . '" alt="Showcase Pro Layout Locked" style="max-width:100%;height:auto;" />';
         echo '<div class="proddisp-locked-message">This layout is available in the Pro version. <span class="wcps-upgrade-pro-btn toast-tag-pro">Upgrade to Pro</span> to unlock!</div>';

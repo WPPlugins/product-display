@@ -229,28 +229,7 @@ abstract class PRODDISP_Layout_Base {
 		return $output;
 	}
 
-	/**
-	 * Format button content based on display mode (legacy method - keep for backward compatibility).
-	 *
-	 * @param string $display_mode Display mode (icon_text, icon_only, text_only).
-	 * @param string $icon Icon class.
-	 * @param string $text Button text.
-	 * @return string Formatted button content.
-	 */
-	protected function format_button_content( $display_mode, $icon, $text ) {
-		$output = '';
-
-		if ( 'icon_text' === $display_mode || 'icon_only' === $display_mode ) {
-			$output .= '<i class="fas ' . esc_attr($icon) . '"></i> ';
-		}
-
-		if ( 'icon_text' === $display_mode || 'text_only' === $display_mode ) {
-			$output .= '<span class="wcps-btn-text">' . $text . '</span>';
-		}
-
-		return $output;
-	}
-
+	
 	/**
 	 * Render product content (title, price, rating, description).
 	 *

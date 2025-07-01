@@ -25,12 +25,12 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 	public function render( $products ) {
 
 		// Handle pro layout modes
-		$pro_result = $this->handle_pro_layout_mode('card-grid-2', 'PRODDISP_PRO_Card', 'card-grid-locked-style-2.jpg', $products);
+		$pro_result = $this->handle_pro_layout_mode('card-grid-2', 'PRODDISP_PRO_Card', 'card-grid-locked-style-2.gif', $products);
 		if ($pro_result !== false) {
 			return $pro_result;
 		}
 
-		$pro_result = $this->handle_pro_layout_mode('card-grid-3', 'PRODDISP_PRO_Card', 'card-grid-locked-style-3.jpg', $products);
+		$pro_result = $this->handle_pro_layout_mode('card-grid-3', 'PRODDISP_PRO_Card', 'card-grid-locked-style-3.gif', $products);
 		if ($pro_result !== false) {
 			return $pro_result;
 		}

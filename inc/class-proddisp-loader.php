@@ -73,6 +73,10 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/slider/class-proddisp-slider.php';  
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/category-tabs/class-proddisp-category-tabs.php'; 
 
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/cta/class-proddisp-cta.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/flip/class-proddisp-flip.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/list/class-proddisp-list.php';
+
 		// Feature classes.
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-compare.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-quickview.php';
@@ -131,7 +135,8 @@ class PRODDISP_Loader {
 	 * @return string HTML output for locked layout.
 	 */
 	public static function render_locked_layout($image_filename) {
-		$image_url = PRODDISP_PLUGIN_URL . 'assets/screenshots/' . $image_filename;
+		// $image_url = PRODDISP_PLUGIN_URL . 'assets/screenshots/' . $image_filename;
+		$image_url = 'https://functiondeck.com/wp-content/uploads/2025/06/' . $image_filename;
 		$output = '<div class="proddisp-locked-layout">';
 		$output .= '<img src="' . esc_url($image_url) . '" alt="Pro Layout Locked" style="max-width:100%;height:auto;" />';
 		$output .= '<div class="proddisp-locked-message">This layout is available in the Pro version. <span class="wcps-upgrade-pro-btn toast-tag-pro" tabindex="0">Upgrade to Pro</span> to unlock!</div>';
