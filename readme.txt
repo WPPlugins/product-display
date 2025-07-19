@@ -4,25 +4,36 @@ Tags: Product layouts, Product showcase, Product Table, Product gallery, Product
 Requires at least: 5.9
 Tested up to: 6.8
 Requires PHP: 7.2
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Create stunning, lightweight, responsive WooCommerce product layouts. Powerful WooCommerce plugin Works with any page builders.
+Create stunning, lightweight, responsive WooCommerce product layouts. Powerful WooCommerce Product Display provides the flexibility you need.
 
 === Description ===
 
-**Product Display** is a powerful WooCommerce plugin that enhances your store by offering multiple product layouts, including **Grid, CTA, List, Card, Flip, Gallery, Showcase, Slider, Category Tabs, Table, and Masonry**. Easily create stylish product showcases with an intuitive interface and customizable settings. Whether you need a structured grid or a dynamic masonry design, this plugin provides the flexibility you need.
+**Product Display** is a powerful and user-friendly plugin designed to help you showcase your WooCommerce products in beautiful, customizable layouts.
 
-### Key Features
+[youtube https://youtu.be/M4T0jubp9h8] 
 
-✅ **Multiple Layouts** – Showcase products in **Grid, Masonry, or Table** formats.  
-✅ **Quick View** – Let customers preview product details without leaving the page.  
-✅ **Compare & Wishlist** – Enable product comparisons and wishlist functionality.  
-✅ **Add to Cart** – Customers can add products directly from the showcase.  
-✅ **Customizable Styles** – Easily adjust appearance, colors, and layout settings.  
-✅ **Shortcode Support** – Embed product showcases anywhere with simple shortcodes.  
-✅ **Responsive & Mobile-Friendly** – Ensures a seamless shopping experience across devices.  
+With just a few clicks, you can display your products in various formats including **Grid, List, Slider, Masonry, Flip, Card, Table, Gallery, CTA, Showcase, and Category Tabs** all fully responsive and mobile-friendly. 
+
+Whether you're building a modern online store or enhancing an existing one, this plugin helps improve customer engagement, browsing experience, and ultimately conversions.
+
+Easily create stylish product showcases with an intuitive interface this plugin provides the flexibility you need.
+
+== Features ==
+
+✅ **Multiple Product Layouts** – Grid, Masonry, Slider, Table, Gallery, Flip, Showcase, and more  
+✅ **Built-in Wishlist** – No third-party plugin required, supports AJAX-based instant saving  
+✅ **Built-in Compare** – Compare selected products easily and visually  
+✅ **Quick View Popup** – View product details in a modal without leaving the page  
+✅ **Add to Cart** – Enable customers to add products directly from the layout  
+✅ **AJAX Product Filters** – Make product search faster and easier  
+✅ **Custom Styling Options** – Adjust colors, typography, padding, and layout  
+✅ **Shortcode Support** – Display product layouts anywhere using shortcodes  
+✅ **Elementor Integration** – Dedicated Elementor widget with live preview in editor  
+✅ **Responsive Design** – 100% mobile-friendly and cross-browser compatible 
 
 Perfect for WooCommerce stores, **Product Display** gives you complete control over how your products are presented, improving user engagement and conversions.
 
@@ -38,7 +49,7 @@ This plugin utilizes the following third-party libraries:
 
 - **Slick.js:** A responsive carousel jQuery plugin ([slick](https://kenwheeler.github.io/slick/))
   - **Purpose:** Used to create responsive product carousels and sliders.
-  - **Source:** The full, unminified source code is available at [https://github.com/kenwheeler/slick](https://github.com/kenwheeler/slick).
+  - **Source:** The full, unminified source code is available at [kenwheeler](https://github.com/kenwheeler/slick).
   - **License:** MIT License
 
 - **toastmaster.js:** A lightweight, versatile modal and toast notification library that works seamlessly with vanilla JavaScript, React, Vue and other frameworks ([toastmaster](https://www.npmjs.com/package/toastmaster))
@@ -60,6 +71,14 @@ If you wish to modify these libraries or use the unminified versions:
 2. **Activate:** Go to the 'Plugins' section in WordPress and activate **Product Display**.  
 3. **Configure:** Navigate to **Admin Dashboard > Product Display** to customize settings.  
 
+== Elementor Support ==
+The Product Display plugin now includes Elementor integration, allowing you to easily add your product showcases to any Elementor-built page using a dedicated widget.
+
+- **Dedicated Elementor Widget**: Find "Product Display" widget in the Product Display category
+- **Showcase Selection**: Choose from all your saved product showcases
+- **Override Settings**: Customize specific settings without modifying the original showcase
+- **Live Preview**: See showcase details in the editor
+- **Responsive Design**: All showcases work perfectly with Elementor's responsive features
 
 == How to Use ==
 
@@ -86,7 +105,17 @@ A: Yes! Product Display is fully compatible with both HPOS (High-Performance Ord
 
 == Changelog ==
 
-For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display/).
+For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display-changelog).
+
+
+### 1.2.1 – 19 July 2025
+- ✨ Elementor pagebuilder support:
+  - Dedicated Elementor widget support with live preview in editor 
+
+- 🐞 Bug Fixing:
+  - Fixed the missing layout issues in showcase template 
+  - Fixed the Ajax and Pagination Issues
+  - Other minor bug fixing 
 
 ### 1.2.0 – 28 June 2025
 - ✨ Update Dashboard:
@@ -104,7 +133,7 @@ For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/p
 - 🛠️ SDK Integration:
   - Added SDK 
 
-### **1.0.0 - 20 June 2025**
+### 1.0.0 - 20 June 2025
 - 🎉 Initial stable release
 
 

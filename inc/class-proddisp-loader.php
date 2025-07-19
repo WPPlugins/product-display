@@ -37,6 +37,9 @@ class PRODDISP_Loader {
 	public function __construct() {
 		$this->includes();
 		$this->init_hooks();
+		
+		// Initialize Elementor integration
+		$this->init_elementor_integration();
 	}
 
 	/**
@@ -209,5 +212,32 @@ class PRODDISP_Loader {
 			'<a href="' . admin_url('admin.php?page=product-display') . '">' . __('Settings', 'product-display') . '</a>',
 		);
 		return array_merge($plugin_links, $links);
+	}
+
+	
+	/**
+	 * Initialize Elementor integration
+	 */
+	public function init_elementor_integration() {
+		// Check if Elementor is installed and active
+		if (!did_action('elementor/loaded')) {
+			// Hook into elementor/loaded to initialize when Elementor is ready
+			add_action('elementor/loaded', array($this, 'init_elementor'));
+			return;
+		}
+		
+		// Elementor is already loaded, initialize immediately
+		$this->init_elementor();
+	}
+
+	/**
+	 * Initialize Elementor integration when Elementor is loaded
+	 */
+	public function init_elementor() {
+		// Include Elementor integration files
+		require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-elementor.php';
+		
+		// Initialize Elementor integration
+		PRODDISP_Elementor::get_instance();
 	}
 }

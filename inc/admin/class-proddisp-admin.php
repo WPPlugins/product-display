@@ -728,7 +728,6 @@ class PRODDISP_Admin {
 			'price_color' => $final_values['price_color'],
 			'star_color' => $final_values['star_color'],
 			'border_style' => $final_values['border_style'],
-			'border_width' => $final_values['border_width'],
 		
 			'image_aspect_ratio' => $final_values['image_aspect_ratio'],
 			
@@ -2398,8 +2397,7 @@ class PRODDISP_Admin {
 
 			// Product Card Style.
 			'border_style' => isset($_POST['border_style']) ? sanitize_text_field(wp_unslash($_POST['border_style'])) : $defaults['border_style'],
-			'border_width' => isset($_POST['border_width']) ? intval($_POST['border_width']) : $defaults['border_width'],
-
+		
 			// Image Settings.
 			'image_aspect_ratio' => isset($_POST['image_aspect_ratio']) ? sanitize_text_field(wp_unslash($_POST['image_aspect_ratio'])) : $defaults['image_aspect_ratio'],
 	
@@ -2819,8 +2817,6 @@ class PRODDISP_Admin {
 		$atts['product_content_padding'] = isset($shortcode_data['proddisp_product_content_padding']) ? intval($shortcode_data['proddisp_product_content_padding']) : $defaults['product_content_padding'];
 		
 		$atts['border_style'] = isset($shortcode_data['proddisp_border_style']) ? $shortcode_data['proddisp_border_style'] : $defaults['border_style'];
-		
-		$atts['border_width'] = isset($shortcode_data['proddisp_border_width']) ? intval($shortcode_data['proddisp_border_width']) : $defaults['border_width'];
 		
 		// Image settings
 		$atts['image_aspect_ratio'] = isset($shortcode_data['proddisp_image_aspect_ratio']) ? $shortcode_data['proddisp_image_aspect_ratio'] : $defaults['image_aspect_ratio'];
@@ -3250,7 +3246,6 @@ class PRODDISP_Admin {
 			'price_color' => $final_values['price_color'],
 			'star_color' => $final_values['star_color'],
 			'border_style' => $final_values['border_style'],
-			'border_width' => $final_values['border_width'],
 			'image_aspect_ratio' => $final_values['image_aspect_ratio'],
 		
 			'image_border_radius' => $final_values['image_border_radius'],
@@ -3313,6 +3308,25 @@ class PRODDISP_Admin {
 				<p class="welcome-description">
 					<?php esc_html_e('Transform your WordPress site with stunning product showcases. Create beautiful, responsive product displays that convert visitors into customers.', 'product-display'); ?>
 				</p>
+				
+				<!-- Video Player Section -->
+				<div class="welcome-video-container">
+					<div class="video-wrapper">
+						<iframe 
+							src="https://www.youtube.com/embed/M4T0jubp9h8?si=lYxg89ZMe0Fr-A9t" 
+							title="Product Display Tutorial" 
+							frameborder="0" 
+							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+							allowfullscreen>
+						</iframe>
+					</div>
+					<div class="video-overlay">
+						<div class="play-button">
+							<span class="play-icon">▶</span>
+						</div>
+					</div>
+				</div>
+				
 				<div class="welcome-actions">
 					<a href="<?php echo esc_url(admin_url('admin.php?page=product-display-create')); ?>" class="button button-primary welcome-btn-primary">
 						<span class="btn-icon">🚀</span>

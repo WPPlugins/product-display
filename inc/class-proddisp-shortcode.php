@@ -228,7 +228,7 @@ class PRODDISP_Shortcode {
 		$style_attr = $this->add_inline_styles($atts, $unique_id);
 
 		// Add data-settings attribute for AJAX
-		// $data_settings = esc_attr(json_encode($atts));
+		$data_settings = esc_attr(json_encode($atts));
 
 		// Render the layout with layout mode class only from layout mode class.
 		$layout_mode_class = sanitize_html_class($atts['proddisp_layout_mode']);
@@ -236,7 +236,7 @@ class PRODDISP_Shortcode {
 		$container_attrs = array(
 			'id' => $unique_id,
 			'class' => 'wcps-container wcps-layout-' . $layout_mode_class,
-			// 'data-settings' => $data_settings,
+			'data-settings' => $data_settings, // Need for ajax pagination 
 		);
 
 		// Convert attributes array to HTML attributes string.
@@ -498,12 +498,17 @@ class PRODDISP_Shortcode {
 	 * @return array WooCommerce product objects.
 	 */
 	private function get_products( $atts ) {
+		// Get current page for pagination
+		$current_page = max(1, get_query_var('paged'));
+		$posts_per_page = intval($atts['limit']);
+		
 		$args = array(
 			'post_type'      => 'product',
-			'posts_per_page' => $atts['limit'],
+			'posts_per_page' => $posts_per_page,
 			'orderby'        => $atts['orderby'],
 			'order'          => $atts['order'],
 			'post_status'    => 'publish',
+			'paged'          => $current_page, // Add pagination support
 		);
 
 		// Initialize tax_query array
@@ -521,7 +526,23 @@ class PRODDISP_Shortcode {
 			}
 
 			if ( ! empty($product_ids) ) {
-				$args['post__in'] = $product_ids;
+				// For specific products, we need to handle pagination manually
+				$total_products = count($product_ids);
+				$offset = ($current_page - 1) * $posts_per_page;
+				
+				// Slice the product IDs array for current page
+				$current_page_ids = array_slice($product_ids, $offset, $posts_per_page);
+				
+				if (!empty($current_page_ids)) {
+					$args['post__in'] = $current_page_ids;
+					$args['orderby'] = 'post__in'; // Maintain the order of IDs
+					// Remove paged from args since we're handling it manually
+					unset($args['paged']);
+				} else {
+					// No products for this page
+					$args['post__in'] = array(0); // This will return no results
+					unset($args['paged']);
+				}
 			}
 		}
 
@@ -624,6 +645,20 @@ class PRODDISP_Shortcode {
 
 		// Run the query.
 		$products_query = new WP_Query($args);
+		
+		// If we're using specific products, manually set pagination properties
+		if ( ! empty($atts['products']) ) {
+			$product_ids = array();
+			if ( is_array($atts['products']) ) {
+				$product_ids = array_map('intval', $atts['products']);
+			} else {
+				$product_ids = array_map('intval', explode(',', $atts['products']));
+			}
+			
+			$total_products = count($product_ids);
+			$products_query->max_num_pages = ceil($total_products / $posts_per_page);
+			$products_query->found_posts = $total_products;
+		}
 
 		if ( ! $products_query->have_posts() ) {
 			return array(
@@ -771,81 +806,132 @@ class PRODDISP_Shortcode {
 	private function add_inline_styles( $atts, $unique_id ) {
 		// Create inline style attribute with CSS variables.
 		// Save 4
+
+		/**
+		 * -------------------- ::Container Style:: --------------------
+		 * Container Color = --wcps-container-background 
+		 * Container Padding = --wcps-container-padding 
+		 * Container Margin = --wcps-container-margin 
+		 * Columns (how many product in horigontal- 2, 3, 4) = --wcps-columns
+		 * Grid Gap = --wcps-grid-gap
+		 * Grid Width = --wcps-grid-width
+		 * 
+		 * -------------------- :: Product Style :: --------------------
+		 * Product Background = --wcps-product-background
+		 * Content Padding (px) = --wcps-product-content-padding
+		 * Product Title Color = --wcps-product-title
+		 * Title Hover Color = --wcps-product-title-hover-color
+		 * Title Font Size (px) = --wcps-title-size
+		 * Title Font Weight = --wcps-title-weight
+		 * Description Text Color = --wcps-description-color
+		 * Description Font Size (px) = --wcps-desc-size
+		 * Price Delete Color = --wcps-price-delete-font-color
+		 * Price Color (Text)= --wcps-price-font-color
+		 * Price Font Size (px) = --wcps-price-font-size
+		 * Price Font Weight = --wcps-price-font-weight
+		 * Star Size = --wcps-star-size
+		 * Rating Star Color = --wcps-star-color
+		 * Text Alignment = --wcps-text-align
+		 * Border Radius (px) = --wcps-border-radius
+		 * Border Style = --wcps-border-style
+		 * -------------------- :: Product Image :: --------------------
+		 * Product Image Width = --wcps-product-image-width
+		 * Product Image Height = --wcps-product-image-height
+		 * Image Aspect Ratio = --wcps-image-aspect-ratio
+		 * Image Border Radius (px) = --wcps-image-border-radius
+		 * -------------------- :: Actions Buttons :: --------------------
+		 * Button Border Radius (px) = --wcps-button-border-radius
+		 * Button Background Color = --wcps-button-bg-color
+		 * Button Text Color = --wcps-button-text-color
+		 * Button Hover Background = --wcps-button-hover-bg
+		 * Button Hover Text Color = --wcps-button-hover-text-color
+		 * Button Font Size = --wcps-button-font-size
+		 * Button Padding = --wcps-button-padding
+		 * Button Margin =  --wcps-button-margin
+		 * -------------------- :: Product Badge :: --------------------
+		 * Badge Background = --wcps-product-badge-background
+		 * Badge Font Color = --wcps-product-badge-font-color
+		 * Badge Font Size = --wcps-product-badge-font-size
+		 * Badge Font Weight = --wcps-product-badge-font-weight
+		 * Badge Text Align = --wcps-product-badge-text-align
+		 * Badge Text Transform = --wcps-product-badge-text-transform
+		 * Badge Border Radius = --wcps-product-badge-border-radius
+		 * Badge Padding = --wcps-product-badge-padding
+		 * Badge Margin = --wcps-product-badge-margin
+		 */
+
+	
+
 		$style_attr = "style=\"
 
+		
+		--wcps-border-width: {$atts['border_width']};
+		
 			--wcps-container-background: {$atts['container_background']}; 
 			--wcps-container-padding: {$atts['container_padding']}; 
 			--wcps-container-margin: {$atts['container_margin']}; 
-          
-
-	
             --wcps-columns: {$atts['columns']};
             --wcps-grid-gap: {$atts['grid_gap']}px; 
             --wcps-grid-width: {$atts['grid_width']}; 
-        
+
+
 			--wcps-product-background: {$atts['product_background']}; 
 			--wcps-product-content-padding: {$atts['product_content_padding']}px;
 
-			--wcps-border-width: {$atts['border_width']};
-            --wcps-border-style: {$atts['border_style']};
+			--wcps-product-title: {$atts['product_title']}; 
+			--wcps-product-title-hover-color: {$atts['product_title_hover_color']};  
+ 			--wcps-title-size: {$atts['title_size']};  
+            --wcps-title-weight: {$atts['title_weight']}; 
+			
+			--wcps-description-color: {$atts['description_color']};
+			--wcps-desc-size: {$atts['desc_size']};
+			--wcps-price-delete-font-color: {$atts['price_delete_color']};
+			--wcps-price-font-color: {$atts['price_color']};
+            --wcps-price-font-size: {$atts['price_size']};
+            --wcps-price-font-weight: {$atts['price_weight']};
+
+			--wcps-star-size: {$atts['star_size']};
+			--wcps-star-color: {$atts['star_color']};
+			--wcps-text-align: {$atts['text_align']};
 			--wcps-border-radius: {$atts['border_radius']};
+            --wcps-border-style: {$atts['border_style']};
 		
-			--wcps-image-aspect-ratio: {$atts['image_aspect_ratio']};
-			--wcps-image-border-radius: {$atts['image_border_radius']};
+
 			--wcps-product-image-width: {$atts['product_image_width']};  
 			--wcps-product-image-height: {$atts['product_image_height']};  
+			--wcps-image-aspect-ratio: {$atts['image_aspect_ratio']};
+			--wcps-image-border-radius: {$atts['image_border_radius']};
 
+
+			--wcps-product-badge-background : {$atts['product_badge_background']};  
+			--wcps-product-badge-font-color : {$atts['product_badge_font_color']};  
 			--wcps-product-badge-font-size : {$atts['product_badge_font_size']};  
 			--wcps-product-badge-font-weight : {$atts['product_badge_font_weight']};  
+			--wcps-product-badge-text-align: {$atts['product_badge_text_align']};   
 			--wcps-product-badge-text-transform : {$atts['product_badge_text_transform']};  
 			--wcps-product-badge-border-radius : {$atts['product_badge_border_radius']};  
 			--wcps-product-badge-padding : {$atts['product_badge_padding']};  
-			--wcps-product-badge-background : {$atts['product_badge_background']};  
-			--wcps-product-badge-font-color : {$atts['product_badge_font_color']};  
-			
-			--wcps-product-badge-text-align: {$atts['product_badge_text_align']};   
 			--wcps-product-badge-margin: {$atts['product_badge_margin']};  
 			
-
-			--wcps-button-font-size: {$atts['button_font_size']};  
-			--wcps-button-padding: {$atts['button_padding']};  
-			--wcps-button-margin: {$atts['button_margin']};  
 
 			--wcps-button-border-radius: {$atts['button_border_radius']};
             --wcps-button-bg-color: {$atts['button_bg_color']};
             --wcps-button-text-color: {$atts['button_text_color']};
             --wcps-button-hover-bg: {$atts['button_hover_bg']};
             --wcps-button-hover-text-color: {$atts['button_hover_text_color']};
+			--wcps-button-font-size: {$atts['button_font_size']};  
+			--wcps-button-padding: {$atts['button_padding']};  
+			--wcps-button-margin: {$atts['button_margin']};  
 			
-			--wcps-text-align: {$atts['text_align']};
-  
-			--wcps-product-title: {$atts['product_title']}; 
-			--wcps-product-title-hover-color: {$atts['product_title_hover_color']};  
- 			--wcps-title-size: {$atts['title_size']};  
-            --wcps-title-weight: {$atts['title_weight']};  
-
-            --wcps-price-font-color: {$atts['price_color']};
-			--wcps-price-delete-font-color: {$atts['price_delete_color']};
-            --wcps-price-font-size: {$atts['price_size']};
-            --wcps-price-font-weight: {$atts['price_weight']};
-
-
-			--wcps-desc-size: {$atts['desc_size']};
-			--wcps-description-color: {$atts['description_color']};
-			
-			--wcps-star-size: {$atts['star_size']};
-			--wcps-star-color: {$atts['star_color']};
-
-    
-			--quickview-display-mode: {$atts['quickview_display_mode']};
-            --wishlist-displaymode: {$atts['wishlist_display_mode']};
-            --addtocart-display-mode: {$atts['addtocart_display_mode']};
-			--compare-display-mode: {$atts['compare_display_mode']};
-
-
         \"";
 
 		return $style_attr;
+
+		//  Reserved variable 
+		/* --quickview-display-mode: {$atts['quickview_display_mode']};
+		--wishlist-displaymode: {$atts['wishlist_display_mode']};
+		--addtocart-display-mode: {$atts['addtocart_display_mode']};
+		--compare-display-mode: {$atts['compare_display_mode']}; */
 
 	}
 
