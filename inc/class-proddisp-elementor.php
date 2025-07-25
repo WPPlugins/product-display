@@ -109,13 +109,13 @@ class PRODDISP_Elementor {
 	 * Enqueue editor scripts
 	 */
 	public function enqueue_editor_scripts() {
-		$js_file = PRODDISP_PLUGIN_DIR . 'inc/elementor/elementor-widget.js';
+		$js_file = PRODDISP_PLUGIN_DIR . 'assets/build/js/wcps-elementor-widget.min.js';
 		
 		// Only enqueue if file exists
 		if (file_exists($js_file)) {
 			wp_enqueue_script(
 				'proddisp-elementor-editor',
-				PRODDISP_PLUGIN_URL . 'inc/elementor/elementor-widget.js',
+				PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-elementor-widget.min.js',
 				array('jquery'),
 				PRODDISP_VERSION,
 				true

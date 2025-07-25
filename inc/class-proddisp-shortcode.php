@@ -54,7 +54,8 @@ class PRODDISP_Shortcode {
 			$atts = array();
 		}
 
-		// Preserve the original ID for later use
+		// Preserve the original attributes (including Elementor overrides)
+		$original_atts = $atts;
 		$original_id = isset($atts['id']) ? $atts['id'] : '';
 
 		// Check if we're using a saved showcase by ID.
@@ -71,6 +72,13 @@ class PRODDISP_Shortcode {
 
 				// Restore the original ID
 				$atts['id'] = $original_id;
+
+				// Apply original attributes as overrides (this preserves Elementor overrides)
+				foreach ($original_atts as $key => $value) {
+					if ($key !== 'id' && !empty($value)) {
+						$atts[$key] = $value;
+					}
+				}
 
 			} else {
 				// Showcase with this ID doesn't exist anymore.
@@ -880,36 +888,36 @@ class PRODDISP_Shortcode {
 
 			--wcps-product-title: {$atts['product_title']}; 
 			--wcps-product-title-hover-color: {$atts['product_title_hover_color']};  
- 			--wcps-title-size: {$atts['title_size']};  
+ 			--wcps-title-size: {$atts['title_size']}px;  
             --wcps-title-weight: {$atts['title_weight']}; 
 			
 			--wcps-description-color: {$atts['description_color']};
-			--wcps-desc-size: {$atts['desc_size']};
+			--wcps-desc-size: {$atts['desc_size']}px;
 			--wcps-price-delete-font-color: {$atts['price_delete_color']};
 			--wcps-price-font-color: {$atts['price_color']};
-            --wcps-price-font-size: {$atts['price_size']};
+            --wcps-price-font-size: {$atts['price_size']}px;
             --wcps-price-font-weight: {$atts['price_weight']};
 
-			--wcps-star-size: {$atts['star_size']};
+			--wcps-star-size: {$atts['star_size']}px;
 			--wcps-star-color: {$atts['star_color']};
 			--wcps-text-align: {$atts['text_align']};
-			--wcps-border-radius: {$atts['border_radius']};
+			--wcps-border-radius: {$atts['border_radius']}px;
             --wcps-border-style: {$atts['border_style']};
 		
 
 			--wcps-product-image-width: {$atts['product_image_width']};  
 			--wcps-product-image-height: {$atts['product_image_height']};  
 			--wcps-image-aspect-ratio: {$atts['image_aspect_ratio']};
-			--wcps-image-border-radius: {$atts['image_border_radius']};
+			--wcps-image-border-radius: {$atts['image_border_radius']}px;
 
 
 			--wcps-product-badge-background : {$atts['product_badge_background']};  
 			--wcps-product-badge-font-color : {$atts['product_badge_font_color']};  
-			--wcps-product-badge-font-size : {$atts['product_badge_font_size']};  
+			--wcps-product-badge-font-size : {$atts['product_badge_font_size']}px;  
 			--wcps-product-badge-font-weight : {$atts['product_badge_font_weight']};  
 			--wcps-product-badge-text-align: {$atts['product_badge_text_align']};   
 			--wcps-product-badge-text-transform : {$atts['product_badge_text_transform']};  
-			--wcps-product-badge-border-radius : {$atts['product_badge_border_radius']};  
+			--wcps-product-badge-border-radius : {$atts['product_badge_border_radius']}px;  
 			--wcps-product-badge-padding : {$atts['product_badge_padding']};  
 			--wcps-product-badge-margin: {$atts['product_badge_margin']};  
 			
@@ -919,7 +927,7 @@ class PRODDISP_Shortcode {
             --wcps-button-text-color: {$atts['button_text_color']};
             --wcps-button-hover-bg: {$atts['button_hover_bg']};
             --wcps-button-hover-text-color: {$atts['button_hover_text_color']};
-			--wcps-button-font-size: {$atts['button_font_size']};  
+			--wcps-button-font-size: {$atts['button_font_size']}px;  
 			--wcps-button-padding: {$atts['button_padding']};  
 			--wcps-button-margin: {$atts['button_margin']};  
 			

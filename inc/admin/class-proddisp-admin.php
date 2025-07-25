@@ -47,6 +47,43 @@ class PRODDISP_Admin {
 		
 		// Register form handler
 		add_action('admin_post_proddisp_create_showcase', array($this, 'handle_create_showcase'));
+		
+		// Enqueue enhanced controls assets
+		add_action('admin_enqueue_scripts', array($this, 'enqueue_enhanced_controls_assets'));
+		
+		// Initialize enhanced controls class
+		PRODDISP_Enhanced_Controls::get_instance();
+	}
+
+	/**
+	 * Enqueue enhanced controls assets
+	 */
+	public function enqueue_enhanced_controls_assets($hook) {
+		// Only load on our admin pages
+		if (strpos($hook, 'product-display') === false) {
+			return;
+		}
+
+		// Enqueue CSS
+		wp_enqueue_style(
+			'wcps-controls-style',
+			PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-controls-style.min.css',
+			array(),
+			PRODDISP_VERSION
+		);
+
+		// Enqueue JavaScript
+		wp_enqueue_script(
+			'wcps-controls',
+			PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-controls.min.js',
+			array('jquery', 'wp-color-picker'),
+			PRODDISP_VERSION,
+			true
+		);
+
+		// Enqueue WordPress color picker
+		wp_enqueue_style('wp-color-picker');
+		wp_enqueue_script('wp-color-picker');
 	}
 
 	/**
@@ -1418,38 +1455,32 @@ class PRODDISP_Admin {
 									<h3 class="wcps-settings-subheading collapsed"><?php esc_html_e('🧱 Container', 'product-display'); ?></h3>
 										<table class="form-table">
 
-											<tr>
-												<th scope="row">
-													<label for="proddisp_container_background"><?php esc_html_e('Container Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_container_background" name="proddisp_container_background" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['container_background']) ? esc_attr($showcase_data['container_background']) : '#ffffff3b'; ?>">
-													<p class="description"><?php esc_html_e('Container color of product layout.', 'product-display'); ?></p>
-												</td>
-											</tr>
-								
-											<tr>
-												<th scope="row">
-													<label for="proddisp_container_padding"><?php esc_html_e('Container Padding', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="number" id="proddisp_container_padding" name="proddisp_container_padding" class="small-text" min="0" max="100"
-														value="<?php echo isset($showcase_data['container_padding']) ? esc_attr($showcase_data['container_padding']) : '25px'; ?>">
-													<p class="description"><?php esc_html_e('Padding inside grid items in pixels.', 'product-display'); ?></p>
-												</td>
-											</tr>
-
-											<tr>
-												<th scope="row">
-													<label for="proddisp_container_margin"><?php esc_html_e('Container Margin', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_container_margin" name="proddisp_container_margin" class="regular-text"
-														value="<?php echo isset($showcase_data['container_margin']) ? esc_attr($showcase_data['container_margin']) : '0px'; ?>">
-													<p class="description"><?php esc_html_e('Margin of the container (e.g., 20px or 20px 30px).', 'product-display'); ?></p>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Container Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'container_background',
+												__('Container Color', 'product-display'),
+												isset($showcase_data['container_background']) ? $showcase_data['container_background'] : '#ffffff3b',
+												__('Container color of product layout.', 'product-display'),
+												true // Enable alpha/opacity
+											);
+											
+											// Enhanced Container Padding Control
+											PRODDISP_Enhanced_Controls::render_dimensions_control(
+												'container_padding',
+												__('Container Padding', 'product-display'),
+												isset($showcase_data['container_padding']) ? $showcase_data['container_padding'] : '25px',
+												__('Padding inside grid items in pixels.', 'product-display')
+											);
+											
+											// Enhanced Container Margin Control
+											PRODDISP_Enhanced_Controls::render_dimensions_control(
+												'container_margin',
+												__('Container Margin', 'product-display'),
+												isset($showcase_data['container_margin']) ? $showcase_data['container_margin'] : '0px',
+												__('Margin of the container.', 'product-display')
+											);
+											?>
 
 											<tr>
 												<th scope="row">
@@ -1491,196 +1522,242 @@ class PRODDISP_Admin {
 									<h3 class="wcps-settings-subheading"><?php esc_html_e('🧊 Product Style', 'product-display'); ?></h3>
 										<table class="form-table">
 
-											<tr>
-												<th scope="row">
-													<label for="proddisp_product_background"><?php esc_html_e('Product Background', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_product_background" name="proddisp_product_background" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['product_background']) ? esc_attr($showcase_data['product_background']) : '#fff'; ?>">
-													<p class="description"><?php esc_html_e('Background color of product items.', 'product-display'); ?></p>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Product Background Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'product_background',
+												__('Product Background', 'product-display'),
+												isset($showcase_data['product_background']) ? $showcase_data['product_background'] : '#fff',
+												__('Background color of product items.', 'product-display'),
+												true // Enable alpha/opacity
+											);
+											?>
 
-											<tr>
-												<th scope="row">
-													<label for="proddisp_product_content_padding"><?php esc_html_e('Content Padding (px)', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="number" id="proddisp_product_content_padding" name="proddisp_product_content_padding" class="small-text" min="0" value="<?php echo isset($showcase_data['product_content_padding']) ? esc_attr($showcase_data['product_content_padding']) : '15'; ?>">
-												</td>
-											</tr>
+											<?php
+											// Enhanced Product Content Padding Control
+											PRODDISP_Enhanced_Controls::render_dimensions_control(
+												'product_content_padding',
+												__('Content Padding', 'product-display'),
+												isset($showcase_data['product_content_padding']) ? $showcase_data['product_content_padding'] : '15px',
+												__('Padding inside product content area.', 'product-display')
+											);
+											?>
 
 										
 								
 											
-											<tr>
-												<th scope="row">
-													<label for="proddisp_product_title"><?php esc_html_e('Product Title Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_product_title" name="proddisp_product_title" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['product_title']) ? esc_attr($showcase_data['product_title']) : '#0170B9'; ?>">
-													<p class="description"><?php esc_html_e('Used for product title color', 'product-display'); ?></p>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Product Title Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'product_title',
+												__('Product Title Color', 'product-display'),
+												isset($showcase_data['product_title']) ? $showcase_data['product_title'] : '#0170B9',
+												__('Used for product title color', 'product-display'),
+												false // No alpha needed for text colors
+											);
+											
+											// Enhanced Title Hover Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'product_title_hover_color',
+												__('Title Hover Color', 'product-display'),
+												isset($showcase_data['product_title_hover_color']) ? $showcase_data['product_title_hover_color'] : '#0170B9',
+												__('Color of product title on hover.', 'product-display'),
+												false // No alpha needed for text colors
+											);
+											?>
 
-											<tr>
-												<th scope="row">
-													<label for="proddisp_product_title_hover_color"><?php esc_html_e('Title Hover Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_product_title_hover_color" name="proddisp_product_title_hover_color" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['product_title_hover_color']) ? esc_attr($showcase_data['product_title_hover_color']) : '#0170B9'; ?>">
-													<p class="description"><?php esc_html_e('Color of product title on hover.', 'product-display'); ?></p>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Title Font Size Control with Slider
+											PRODDISP_Enhanced_Controls::render_number_control(
+												'title_size',
+												__('Title Font Size', 'product-display'),
+												isset($showcase_data['title_size']) ? intval($showcase_data['title_size']) : 16,
+												10, // min
+												36, // max
+												1,  // step
+												__('Font size for product titles.', 'product-display'),
+												'px' // unit
+											);
+											?>
+											<?php
+											// Enhanced Title Font Weight Control
+											$weight_options = array(
+												'normal' => __('Normal', 'product-display'),
+												'500' => __('Medium (500)', 'product-display'),
+												'600' => __('Semi-Bold (600)', 'product-display'),
+												'700' => __('Bold (700)', 'product-display')
+											);
+											$weight_icons = array(
+												'normal' => 'dashicons dashicons-editor-textcolor',
+												'500' => 'dashicons dashicons-editor-bold',
+												'600' => 'dashicons dashicons-editor-bold',
+												'700' => 'dashicons dashicons-editor-bold'
+											);
+											PRODDISP_Enhanced_Controls::render_select_control(
+												'title_weight',
+												__('Title Font Weight', 'product-display'),
+												$weight_options,
+												isset($showcase_data['title_weight']) ? $showcase_data['title_weight'] : '600',
+												__('Font weight for product titles.', 'product-display'),
+												$weight_icons
+											);
+											?>
 
-											<tr>
-												<th scope="row">
-													<label for="proddisp_title_size"><?php esc_html_e('Title Font Size (px)', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="number" id="proddisp_title_size" name="proddisp_title_size" class="small-text" min="10" max="36"
-														value="<?php echo isset($showcase_data['title_size']) ? esc_attr($showcase_data['title_size']) : '16'; ?>">
-												</td>
-											</tr>
-											<tr>
-												<th scope="row">
-													<label for="proddisp_title_weight"><?php esc_html_e('Title Font Weight', 'product-display'); ?></label>
-												</th>
-												<td>
-													<select id="proddisp_title_weight" name="proddisp_title_weight">
-														<option value="normal" <?php selected(isset($showcase_data['title_weight']) ? $showcase_data['title_weight'] : '600', 'normal'); ?>><?php esc_html_e('Normal', 'product-display'); ?></option>
-														<option value="500" <?php selected(isset($showcase_data['title_weight']) ? $showcase_data['title_weight'] : '600', '500'); ?>><?php esc_html_e('Medium (500)', 'product-display'); ?></option>
-														<option value="600" <?php selected(isset($showcase_data['title_weight']) ? $showcase_data['title_weight'] : '600', '600'); ?>><?php esc_html_e('Semi-Bold (600)', 'product-display'); ?></option>
-														<option value="700" <?php selected(isset($showcase_data['title_weight']) ? $showcase_data['title_weight'] : '600', '700'); ?>><?php esc_html_e('Bold (700)', 'product-display'); ?></option>
-													</select>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Description Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'description_color',
+												__('Description Text Color', 'product-display'),
+												isset($showcase_data['description_color']) ? $showcase_data['description_color'] : '#23282d',
+												__('Used for product description color', 'product-display'),
+												false // No alpha needed for text colors
+											);
+											?>
 
-											<tr>
-												<th scope="row">
-													<label for="proddisp_description_color"><?php esc_html_e('Description Text Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_description_color" name="proddisp_description_color" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['description_color']) ? esc_attr($showcase_data['description_color']) : '#23282d'; ?>">
-													<p class="description"><?php esc_html_e('Used for product description color', 'product-display'); ?></p>
-												</td>
-											</tr>
-
-											<tr>
-												<th scope="row">
-													<label for="proddisp_desc_size"><?php esc_html_e('Description Font Size (px)', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="number" id="proddisp_desc_size" name="proddisp_desc_size" class="small-text" min="10" max="24"
-														value="<?php echo isset($showcase_data['desc_size']) ? esc_attr($showcase_data['desc_size']) : '14'; ?>">
-												</td>
-											</tr>
+											<?php
+											// Enhanced Description Font Size Control with Slider
+											PRODDISP_Enhanced_Controls::render_number_control(
+												'desc_size',
+												__('Description Font Size', 'product-display'),
+												isset($showcase_data['desc_size']) ? intval($showcase_data['desc_size']) : 14,
+												10, // min
+												24, // max
+												1,  // step
+												__('Font size for product descriptions.', 'product-display'),
+												'px' // unit
+											);
+											?>
 
 											
-											<tr>
-												<th scope="row">
-													<label for="proddisp_delete_color"><?php esc_html_e('Price Delete Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_delete_color" name="proddisp_delete_color" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['price_delete_color']) ? esc_attr($showcase_data['price_delete_color']) : '#333333'; ?>">
-												</td>
-											</tr>
-											<tr>
-												<th scope="row">
-													<label for="proddisp_price_color"><?php esc_html_e('Price Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_price_color" name="proddisp_price_color" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['price_color']) ? esc_attr($showcase_data['price_color']) : '#0170B9'; ?>">
-												</td>
-											</tr>			
+											<?php
+											// Enhanced Price Delete Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'delete_color',
+												__('Price Delete Color', 'product-display'),
+												isset($showcase_data['price_delete_color']) ? $showcase_data['price_delete_color'] : '#333333',
+												__('Color for strikethrough price text.', 'product-display'),
+												false // No alpha needed for text colors
+											);
+											
+											// Enhanced Price Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'price_color',
+												__('Price Color', 'product-display'),
+												isset($showcase_data['price_color']) ? $showcase_data['price_color'] : '#0170B9',
+												__('Color for product price text.', 'product-display'),
+												false // No alpha needed for text colors
+											);
+											?>			
 										
-											<tr>
-												<th scope="row">
-													<label for="proddisp_price_size"><?php esc_html_e('Price Font Size (px)', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="number" id="proddisp_price_size" name="proddisp_price_size" class="small-text" min="10" max="36"
-														value="<?php echo isset($showcase_data['price_size']) ? esc_attr($showcase_data['price_size']) : '18'; ?>">
-												</td>
-											</tr>
-											<tr>
-												<th scope="row">
-													<label for="proddisp_price_weight"><?php esc_html_e('Price Font Weight', 'product-display'); ?></label>
-												</th>
-												<td>
-													<select id="proddisp_price_weight" name="proddisp_price_weight">
-														<option value="normal" <?php selected(isset($showcase_data['price_weight']) ? $showcase_data['price_weight'] : '700', 'normal'); ?>><?php esc_html_e('Normal', 'product-display'); ?></option>
-														<option value="500" <?php selected(isset($showcase_data['price_weight']) ? $showcase_data['price_weight'] : '700', '500'); ?>><?php esc_html_e('Medium (500)', 'product-display'); ?></option>
-														<option value="600" <?php selected(isset($showcase_data['price_weight']) ? $showcase_data['price_weight'] : '700', '600'); ?>><?php esc_html_e('Semi-Bold (600)', 'product-display'); ?></option>
-														<option value="700" <?php selected(isset($showcase_data['price_weight']) ? $showcase_data['price_weight'] : '700', '700'); ?>><?php esc_html_e('Bold (700)', 'product-display'); ?></option>
-													</select>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Price Font Size Control with Slider
+											PRODDISP_Enhanced_Controls::render_number_control(
+												'price_size',
+												__('Price Font Size', 'product-display'),
+												isset($showcase_data['price_size']) ? intval($showcase_data['price_size']) : 18,
+												10, // min
+												36, // max
+												1,  // step
+												__('Font size for product prices.', 'product-display'),
+												'px' // unit
+											);
+											
+											// Enhanced Price Font Weight Control
+											$price_weight_options = array(
+												'normal' => __('Normal', 'product-display'),
+												'500' => __('Medium (500)', 'product-display'),
+												'600' => __('Semi-Bold (600)', 'product-display'),
+												'700' => __('Bold (700)', 'product-display')
+											);
+											$price_weight_icons = array(
+												'normal' => 'dashicons dashicons-editor-textcolor',
+												'500' => 'dashicons dashicons-editor-bold',
+												'600' => 'dashicons dashicons-editor-bold',
+												'700' => 'dashicons dashicons-editor-bold'
+											);
+											PRODDISP_Enhanced_Controls::render_select_control(
+												'price_weight',
+												__('Price Font Weight', 'product-display'),
+												$price_weight_options,
+												isset($showcase_data['price_weight']) ? $showcase_data['price_weight'] : '700',
+												__('Font weight for product prices.', 'product-display'),
+												$price_weight_icons
+											);
+											?>
 
 											
 
-											<tr>
-												<th scope="row">
-													<label for="proddisp_star_size"><?php esc_html_e('Star Size', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_star_size" name="proddisp_star_size" class="regular-text"
-														value="<?php echo isset($showcase_data['star_size']) ? esc_attr($showcase_data['star_size']) : '14px'; ?>">
-													<p class="description"><?php esc_html_e('Size of rating stars.', 'product-display'); ?></p>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Star Size Control with Slider
+											$star_size_value = isset($showcase_data['star_size']) ? intval(str_replace('px', '', $showcase_data['star_size'])) : 14;
+											PRODDISP_Enhanced_Controls::render_number_control(
+												'star_size',
+												__('Star Size', 'product-display'),
+												$star_size_value,
+												8,  // min
+												24, // max
+												1,  // step
+												__('Size of rating stars.', 'product-display'),
+												'px' // unit
+											);
+											?>
 
-											<tr>
-												<th scope="row">
-													<label for="proddisp_star_color"><?php esc_html_e('Rating Star Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_star_color" name="proddisp_star_color" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['star_color']) ? esc_attr($showcase_data['star_color']) : '#ffc107'; ?>">
-												</td>
-											</tr>
+											<?php
+											// Enhanced Star Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'star_color',
+												__('Rating Star Color', 'product-display'),
+												isset($showcase_data['star_color']) ? $showcase_data['star_color'] : '#ffc107',
+												__('Color for product rating stars.', 'product-display'),
+												false // No alpha needed for star colors
+											);
+											?>
 
-												<tr>
-												<th scope="row">
-													<label for="proddisp_text_align"><?php esc_html_e('Text Alignment', 'product-display'); ?></label>
-												</th>
-												<td>
-													<select id="proddisp_text_align" name="proddisp_text_align">
-														<option value="left" <?php selected(isset($showcase_data['text_align']) ? $showcase_data['text_align'] : 'left', 'left'); ?>><?php esc_html_e('Left', 'product-display'); ?></option>
-														<option value="center" <?php selected(isset($showcase_data['text_align']) ? $showcase_data['text_align'] : 'left', 'center'); ?>><?php esc_html_e('Center', 'product-display'); ?></option>
-														<option value="right" <?php selected(isset($showcase_data['text_align']) ? $showcase_data['text_align'] : 'left', 'right'); ?>><?php esc_html_e('Right', 'product-display'); ?></option>
-													</select>
-												</td>
-											</tr>
+												<?php
+												// Enhanced Text Alignment Control
+												PRODDISP_Enhanced_Controls::render_alignment_control(
+													'text_align',
+													__('Text Alignment', 'product-display'),
+													isset($showcase_data['text_align']) ? $showcase_data['text_align'] : 'left',
+													__('Text alignment for product content.', 'product-display')
+												);
+												?>
 											
-											<tr>
-												<th scope="row">
-													<label for="proddisp_border_radius"><?php esc_html_e('Border Radius (px)', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="number" id="proddisp_border_radius" name="proddisp_border_radius" class="small-text" min="0"
-														value="<?php echo isset($showcase_data['border_radius']) ? esc_attr($showcase_data['border_radius']) : '4'; ?>">
-												</td>
-											</tr>
-											<tr>
-												<th scope="row">
-													<label for="proddisp_border_style"><?php esc_html_e('Border Style', 'product-display'); ?></label>
-												</th>
-												<td>
-													<select id="proddisp_border_style" name="proddisp_border_style">
-														<option value="none" <?php selected(isset($showcase_data['border_style']) ? $showcase_data['border_style'] : 'solid', 'none'); ?>><?php esc_html_e('None', 'product-display'); ?></option>
-														<option value="solid" <?php selected(isset($showcase_data['border_style']) ? $showcase_data['border_style'] : 'solid', 'solid'); ?>><?php esc_html_e('Solid', 'product-display'); ?></option>
-														<option value="dashed" <?php selected(isset($showcase_data['border_style']) ? $showcase_data['border_style'] : 'solid', 'dashed'); ?>><?php esc_html_e('Dashed', 'product-display'); ?></option>
-														<option value="dotted" <?php selected(isset($showcase_data['border_style']) ? $showcase_data['border_style'] : 'solid', 'dotted'); ?>><?php esc_html_e('Dotted', 'product-display'); ?></option>
-													</select>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Border Radius Control with Slider
+											PRODDISP_Enhanced_Controls::render_number_control(
+												'border_radius',
+												__('Border Radius', 'product-display'),
+												isset($showcase_data['border_radius']) ? intval($showcase_data['border_radius']) : 4,
+												0,  // min
+												50, // max
+												1,  // step
+												__('Border radius for product items.', 'product-display'),
+												'px' // unit
+											);
+											
+											// Enhanced Border Style Control
+											$border_style_options = array(
+												'none' => __('None', 'product-display'),
+												'solid' => __('Solid', 'product-display'),
+												'dashed' => __('Dashed', 'product-display'),
+												'dotted' => __('Dotted', 'product-display')
+											);
+											$border_style_icons = array(
+												'none' => 'dashicons dashicons-minus',
+												'solid' => 'dashicons dashicons-minus',
+												'dashed' => 'dashicons dashicons-minus',
+												'dotted' => 'dashicons dashicons-ellipsis'
+											);
+											PRODDISP_Enhanced_Controls::render_select_control(
+												'border_style',
+												__('Border Style', 'product-display'),
+												$border_style_options,
+												isset($showcase_data['border_style']) ? $showcase_data['border_style'] : 'solid',
+												__('Border style for product items.', 'product-display'),
+												$border_style_icons
+											);
+											?>
 								
 								
 											
@@ -1695,9 +1772,17 @@ class PRODDISP_Admin {
 													<label for="proddisp_product_image_width"><?php esc_html_e('Product Image Width', 'product-display'); ?></label>
 												</th>
 												<td>
-													<input type="text" id="proddisp_product_image_width" name="proddisp_product_image_width" class="regular-text"
-														value="<?php echo isset($showcase_data['product_image_width']) ? esc_attr($showcase_data['product_image_width']) : '100%'; ?>">
-													<p class="description"><?php esc_html_e('Width of product images.', 'product-display'); ?></p>
+													<div class="proddisp-text-control">
+														<input type="text" id="proddisp_product_image_width" name="proddisp_product_image_width" class="regular-text"
+															value="<?php echo isset($showcase_data['product_image_width']) ? esc_attr($showcase_data['product_image_width']) : '100%'; ?>"
+															placeholder="100%">
+														<div class="proddisp-unit-presets">
+															<button type="button" class="proddisp-unit-preset" data-value="100%">100%</button>
+															<button type="button" class="proddisp-unit-preset" data-value="auto">Auto</button>
+															<button type="button" class="proddisp-unit-preset" data-value="300px">300px</button>
+														</div>
+													</div>
+													<p class="description"><?php esc_html_e('Width of product images (e.g., 100%, auto, 300px).', 'product-display'); ?></p>
 												</td>
 											</tr>
 
@@ -1706,25 +1791,45 @@ class PRODDISP_Admin {
 													<label for="proddisp_product_image_height"><?php esc_html_e('Product Image Height', 'product-display'); ?></label>
 												</th>
 												<td>
-													<input type="text" id="proddisp_product_image_height" name="proddisp_product_image_height" class="regular-text"
-														value="<?php echo isset($showcase_data['product_image_height']) ? esc_attr($showcase_data['product_image_height']) : 'auto'; ?>">
-													<p class="description"><?php esc_html_e('Height of product images.', 'product-display'); ?></p>
+													<div class="proddisp-text-control">
+														<input type="text" id="proddisp_product_image_height" name="proddisp_product_image_height" class="regular-text"
+															value="<?php echo isset($showcase_data['product_image_height']) ? esc_attr($showcase_data['product_image_height']) : 'auto'; ?>"
+															placeholder="auto">
+														<div class="proddisp-unit-presets">
+															<button type="button" class="proddisp-unit-preset" data-value="auto">Auto</button>
+															<button type="button" class="proddisp-unit-preset" data-value="200px">200px</button>
+															<button type="button" class="proddisp-unit-preset" data-value="300px">300px</button>
+														</div>
+													</div>
+													<p class="description"><?php esc_html_e('Height of product images (e.g., auto, 200px, 300px).', 'product-display'); ?></p>
 												</td>
 											</tr>
-											<tr>
-												<th scope="row">
-													<label for="proddisp_image_aspect_ratio"><?php esc_html_e('Image Aspect Ratio', 'product-display'); ?></label>
-												</th>
-												<td>
-													<select id="proddisp_image_aspect_ratio" name="proddisp_image_aspect_ratio">
-														<option value="(1,1)" <?php selected(isset($showcase_data['image_aspect_ratio']) ? $showcase_data['image_aspect_ratio'] : '(1,1)', '(1,1)'); ?>><?php esc_html_e('1:1 (Square)', 'product-display'); ?></option>
-														<option value="(4,3)" <?php selected(isset($showcase_data['image_aspect_ratio']) ? $showcase_data['image_aspect_ratio'] : '(1,1)', '(4,3)'); ?>><?php esc_html_e('4:3 (Standard)', 'product-display'); ?></option>
-														<option value="(16,9)" <?php selected(isset($showcase_data['image_aspect_ratio']) ? $showcase_data['image_aspect_ratio'] : '(1,1)', '(16,9)'); ?>><?php esc_html_e('16:9 (Widescreen)', 'product-display'); ?></option>
-														<option value="(3,4)" <?php selected(isset($showcase_data['image_aspect_ratio']) ? $showcase_data['image_aspect_ratio'] : '(1,1)', '(3,4)'); ?>><?php esc_html_e('3:4 (Portrait)', 'product-display'); ?></option>
-														<option value="auto" <?php selected(isset($showcase_data['image_aspect_ratio']) ? $showcase_data['image_aspect_ratio'] : '(1,1)', 'auto'); ?>><?php esc_html_e('Auto (Natural)', 'product-display'); ?></option>
-													</select>
-												</td>
-											</tr>
+
+											<?php
+											// Enhanced Image Aspect Ratio Control
+											$aspect_ratio_options = array(
+												'(1,1)' => __('1:1 (Square)', 'product-display'),
+												'(4,3)' => __('4:3 (Standard)', 'product-display'),
+												'(16,9)' => __('16:9 (Widescreen)', 'product-display'),
+												'(3,4)' => __('3:4 (Portrait)', 'product-display'),
+												'auto' => __('Auto (Natural)', 'product-display')
+											);
+											$aspect_ratio_icons = array(
+												'(1,1)' => 'dashicons dashicons-format-gallery',
+												'(4,3)' => 'dashicons dashicons-format-image',
+												'(16,9)' => 'dashicons dashicons-format-video',
+												'(3,4)' => 'dashicons dashicons-format-image',
+												'auto' => 'dashicons dashicons-format-aside'
+											);
+											PRODDISP_Enhanced_Controls::render_select_control(
+												'image_aspect_ratio',
+												__('Image Aspect Ratio', 'product-display'),
+												$aspect_ratio_options,
+												isset($showcase_data['image_aspect_ratio']) ? $showcase_data['image_aspect_ratio'] : '(1,1)',
+												__('Aspect ratio for product images.', 'product-display'),
+												$aspect_ratio_icons
+											);
+											?>
 											
 											<tr>
 												<th scope="row">
@@ -1740,86 +1845,88 @@ class PRODDISP_Admin {
 									<h3 class="wcps-settings-subheading"><?php esc_html_e('🧩 Actions Buttons', 'product-display'); ?></h3>
 										<table class="form-table">
 											
-											<tr>
-												<th scope="row">
-													<label for="proddisp_button_border_radius"><?php esc_html_e('Button Border Radius (px)', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="number" id="proddisp_button_border_radius" name="proddisp_button_border_radius" class="small-text" min="0" max="50"
-														value="<?php echo isset($showcase_data['button_border_radius']) ? esc_attr($showcase_data['button_border_radius']) : '4'; ?>">
-													<p class="description"><?php esc_html_e('Overrides the button style selection if set', 'product-display'); ?></p>
-												</td>
-											</tr>
-											<tr>
-												<th scope="row">
-													<label for="proddisp_button_bg_color"><?php esc_html_e('Button Background Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_button_bg_color" name="proddisp_button_bg_color" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['button_bg_color']) ? esc_attr($showcase_data['button_bg_color']) : '#0170B9'; ?>">
-												</td>
-											</tr>
-											<!-- Update Save 0 -->
-											<tr>
-												<th scope="row">
-													<label for="proddisp_button_text_color"><?php esc_html_e('Button Text Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_button_text_color" name="proddisp_button_text_color" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['button_text_color']) ? esc_attr($showcase_data['button_text_color']) : '#ffffff'; ?>">
-												</td>
-											</tr>
-											<tr>
-												<th scope="row">
-													<label for="proddisp_button_hover_bg"><?php esc_html_e('Button Hover Background', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_button_hover_bg" name="proddisp_button_hover_bg" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['button_hover_bg']) ? esc_attr($showcase_data['button_hover_bg']) : '#015293'; ?>">
-												</td>
-											</tr>
-											<tr>
-												<th scope="row">
-													<label for="proddisp_button_hover_text_color"><?php esc_html_e('Button Hover Text Color', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_button_hover_text_color" name="proddisp_button_hover_text_color" class="wcps-color-picker"
-														value="<?php echo isset($showcase_data['button_hover_text_color']) ? esc_attr($showcase_data['button_hover_text_color']) : '#ffffff'; ?>">
-												</td>
-											</tr>
-											<!-- Button Settings -->
-											<tr>
-												<th scope="row">
-													<label for="proddisp_button_font_size"><?php esc_html_e('Button Font Size', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_button_font_size" name="proddisp_button_font_size" class="regular-text"
-														value="<?php echo isset($showcase_data['button_font_size']) ? esc_attr($showcase_data['button_font_size']) : '14px'; ?>">
-													<p class="description"><?php esc_html_e('Font size of buttons.', 'product-display'); ?></p>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Button Border Radius Control with Slider
+											PRODDISP_Enhanced_Controls::render_number_control(
+												'button_border_radius',
+												__('Button Border Radius', 'product-display'),
+												isset($showcase_data['button_border_radius']) ? intval($showcase_data['button_border_radius']) : 4,
+												0,  // min
+												50, // max
+												1,  // step
+												__('Border radius for action buttons.', 'product-display'),
+												'px' // unit
+											);
+											?>
+											<?php
+											// Enhanced Button Background Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'button_bg_color',
+												__('Button Background Color', 'product-display'),
+												isset($showcase_data['button_bg_color']) ? $showcase_data['button_bg_color'] : '#0170B9',
+												__('Background color for buttons.', 'product-display'),
+												true // Enable alpha for background colors
+											);
+											
+											// Enhanced Button Text Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'button_text_color',
+												__('Button Text Color', 'product-display'),
+												isset($showcase_data['button_text_color']) ? $showcase_data['button_text_color'] : '#ffffff',
+												__('Text color for buttons.', 'product-display'),
+												false // No alpha needed for text colors
+											);
+											
+											// Enhanced Button Hover Background Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'button_hover_bg',
+												__('Button Hover Background', 'product-display'),
+												isset($showcase_data['button_hover_bg']) ? $showcase_data['button_hover_bg'] : '#015293',
+												__('Background color for buttons on hover.', 'product-display'),
+												true // Enable alpha for background colors
+											);
+											
+											// Enhanced Button Hover Text Color Control
+											PRODDISP_Enhanced_Controls::render_color_control(
+												'button_hover_text_color',
+												__('Button Hover Text Color', 'product-display'),
+												isset($showcase_data['button_hover_text_color']) ? $showcase_data['button_hover_text_color'] : '#ffffff',
+												__('Text color for buttons on hover.', 'product-display'),
+												false // No alpha needed for text colors
+											);
+											?>
+											<?php
+											// Enhanced Button Font Size Control with Slider
+											$button_font_size_value = isset($showcase_data['button_font_size']) ? intval(str_replace('px', '', $showcase_data['button_font_size'])) : 14;
+											PRODDISP_Enhanced_Controls::render_number_control(
+												'button_font_size',
+												__('Button Font Size', 'product-display'),
+												$button_font_size_value,
+												10, // min
+												24, // max
+												1,  // step
+												__('Font size of action buttons.', 'product-display'),
+												'px' // unit
+											);
+											?>
 
-											<tr>
-												<th scope="row">
-													<label for="proddisp_button_padding"><?php esc_html_e('Button Padding', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_button_padding" name="proddisp_button_padding" class="regular-text"
-														value="<?php echo isset($showcase_data['button_padding']) ? esc_attr($showcase_data['button_padding']) : '8px 12px'; ?>">
-													<p class="description"><?php esc_html_e('Padding of buttons.', 'product-display'); ?></p>
-												</td>
-											</tr>
-
-											<tr>
-												<th scope="row">
-													<label for="proddisp_button_margin"><?php esc_html_e('Button Margin', 'product-display'); ?></label>
-												</th>
-												<td>
-													<input type="text" id="proddisp_button_margin" name="proddisp_button_margin" class="regular-text"
-														value="<?php echo isset($showcase_data['button_margin']) ? esc_attr($showcase_data['button_margin']) : '0px'; ?>">
-													<p class="description"><?php esc_html_e('Margin of buttons.', 'product-display'); ?></p>
-												</td>
-											</tr>
+											<?php
+											// Enhanced Button Padding Control
+											PRODDISP_Enhanced_Controls::render_dimensions_control(
+												'button_padding',
+												__('Button Padding', 'product-display'),
+												isset($showcase_data['button_padding']) ? $showcase_data['button_padding'] : '8px 12px',
+												__('Padding of buttons.', 'product-display')
+											);
+											
+											// Enhanced Button Margin Control
+											PRODDISP_Enhanced_Controls::render_dimensions_control(
+												'button_margin',
+												__('Button Margin', 'product-display'),
+												isset($showcase_data['button_margin']) ? $showcase_data['button_margin'] : '0px',
+												__('Margin of buttons.', 'product-display')
+											);
+											?>
 
 											
 										</table>
@@ -1831,115 +1938,139 @@ class PRODDISP_Admin {
 												<td>
 													<table class="form-table">
 														
-														<tr>
-															<th scope="row">
-																<label for="proddisp_product_badge_background"><?php esc_html_e('Badge Background', 'product-display'); ?></label>
-															</th>
-															<td>
-																<input type="text" id="proddisp_product_badge_background" name="proddisp_product_badge_background" class="wcps-color-picker"
-																	value="<?php echo isset($showcase_data['product_badge_background']) ? esc_attr($showcase_data['product_badge_background']) : 'rgb(54, 182, 217)'; ?>">
-																<p class="description"><?php esc_html_e('Background color of product badges.', 'product-display'); ?></p>
-															</td>
-														</tr>
-
-														<tr>
-															<th scope="row">
-																<label for="proddisp_product_badge_font_color"><?php esc_html_e('Badge Font Color', 'product-display'); ?></label>
-															</th>
-															<td>
-																<input type="text" id="proddisp_product_badge_font_color" name="proddisp_product_badge_font_color" class="wcps-color-picker"
-																	value="<?php echo isset($showcase_data['product_badge_font_color']) ? esc_attr($showcase_data['product_badge_font_color']) : '#ffffff'; ?>">
-																<p class="description"><?php esc_html_e('Font color of product badges.', 'product-display'); ?></p>
-															</td>
-														</tr>
-													
-														<tr>
-															<th scope="row">
-																<label for="proddisp_product_badge_font_size"><?php esc_html_e('Badge Font Size', 'product-display'); ?></label>
-															</th>
-															<td>
-																<input type="text" id="proddisp_product_badge_font_size" name="proddisp_product_badge_font_size" class="regular-text"
-																	value="<?php echo isset($showcase_data['product_badge_font_size']) ? esc_attr($showcase_data['product_badge_font_size']) : '12px'; ?>">
-																<p class="description"><?php esc_html_e('Font size of product badges.', 'product-display'); ?></p>
-															</td>
-														</tr>
-
-														<tr>
-															<th scope="row">
-																<label for="proddisp_product_badge_font_weight"><?php esc_html_e('Badge Font Weight', 'product-display'); ?></label>
-															</th>
-															<td>
-																<select id="proddisp_product_badge_font_weight" name="proddisp_product_badge_font_weight" class="regular-text">
-																	<option value="400" <?php selected(isset($showcase_data['product_badge_font_weight']) ? $showcase_data['product_badge_font_weight'] : '600', '400'); ?>><?php esc_html_e('Normal', 'product-display'); ?></option>
-																	<option value="600" <?php selected(isset($showcase_data['product_badge_font_weight']) ? $showcase_data['product_badge_font_weight'] : '600', '600'); ?>><?php esc_html_e('Semi Bold', 'product-display'); ?></option>
-																	<option value="700" <?php selected(isset($showcase_data['product_badge_font_weight']) ? $showcase_data['product_badge_font_weight'] : '600', '700'); ?>><?php esc_html_e('Bold', 'product-display'); ?></option>
-																</select>
-																<p class="description"><?php esc_html_e('Font weight of product badges.', 'product-display'); ?></p>
-															</td>
-														</tr>
-
-														<tr>
-															<th scope="row">
-																<label for="proddisp_product_badge_text_align"><?php esc_html_e('Badge Text Align', 'product-display'); ?></label>
-															</th>
-															<td>
-																<select id="proddisp_product_badge_text_align" name="proddisp_product_badge_text_align" class="regular-text">
-																	<option value="left" <?php selected(isset($showcase_data['product_badge_text_align']) ? $showcase_data['product_badge_text_align'] : 'center', 'left'); ?>><?php esc_html_e('Left', 'product-display'); ?></option>
-																	<option value="center" <?php selected(isset($showcase_data['product_badge_text_align']) ? $showcase_data['product_badge_text_align'] : 'center', 'center'); ?>><?php esc_html_e('Center', 'product-display'); ?></option>
-																	<option value="right" <?php selected(isset($showcase_data['product_badge_text_align']) ? $showcase_data['product_badge_text_align'] : 'center', 'right'); ?>><?php esc_html_e('Right', 'product-display'); ?></option>
-																</select>
-																<p class="description"><?php esc_html_e('Text alignment of product badges.', 'product-display'); ?></p>
-															</td>
-														</tr>
-
-
-														<tr>
-															<th scope="row">
-																<label for="proddisp_product_badge_text_transform"><?php esc_html_e('Badge Text Transform', 'product-display'); ?></label>
-															</th>
-															<td>
-																<select id="proddisp_product_badge_text_transform" name="proddisp_product_badge_text_transform" class="regular-text">
-																	<option value="none" <?php selected(isset($showcase_data['product_badge_text_transform']) ? $showcase_data['product_badge_text_transform'] : 'capitalize', 'none'); ?>><?php esc_html_e('None', 'product-display'); ?></option>
-																	<option value="uppercase" <?php selected(isset($showcase_data['product_badge_text_transform']) ? $showcase_data['product_badge_text_transform'] : 'capitalize', 'uppercase'); ?>><?php esc_html_e('Uppercase', 'product-display'); ?></option>
-																	<option value="capitalize" <?php selected(isset($showcase_data['product_badge_text_transform']) ? $showcase_data['product_badge_text_transform'] : 'capitalize', 'capitalize'); ?>><?php esc_html_e('Capitalize', 'product-display'); ?></option>
-																	<option value="lowercase" <?php selected(isset($showcase_data['product_badge_text_transform']) ? $showcase_data['product_badge_text_transform'] : 'capitalize', 'lowercase'); ?>><?php esc_html_e('Lowercase', 'product-display'); ?></option>
-																</select>
-																<p class="description"><?php esc_html_e('Text transform of product badges.', 'product-display'); ?></p>
-															</td>
-														</tr>
-
-														<tr>
-															<th scope="row">
-																<label for="proddisp_product_badge_border_radius"><?php esc_html_e('Badge Border Radius', 'product-display'); ?></label>
-															</th>
-															<td>
-																<input type="text" id="proddisp_product_badge_border_radius" name="proddisp_product_badge_border_radius" class="regular-text"
-																	value="<?php echo isset($showcase_data['product_badge_border_radius']) ? esc_attr($showcase_data['product_badge_border_radius']) : '20px'; ?>">
-																<p class="description"><?php esc_html_e('Border radius of product badges.', 'product-display'); ?></p>
-															</td>
-														</tr>
-
-														<tr>
-															<th scope="row">
-																<label for="proddisp_product_badge_padding"><?php esc_html_e('Badge Padding', 'product-display'); ?></label>
-															</th>
-															<td>
-																<input type="text" id="proddisp_product_badge_padding" name="proddisp_product_badge_padding" class="regular-text"
-																	value="<?php echo isset($showcase_data['product_badge_padding']) ? esc_attr($showcase_data['product_badge_padding']) : '5px'; ?>">
-																<p class="description"><?php esc_html_e('Padding of product badges.', 'product-display'); ?></p>
-															</td>
-														</tr>
+														<?php
+														// Enhanced Badge Background Color Control
+														echo '<tr><td colspan="2">';
+														PRODDISP_Enhanced_Controls::render_color_control(
+															'product_badge_background',
+															__('Badge Background', 'product-display'),
+															isset($showcase_data['product_badge_background']) ? $showcase_data['product_badge_background'] : 'rgb(54, 182, 217)',
+															__('Background color of product badges.', 'product-display'),
+															true // Enable alpha for background colors
+														);
+														echo '</td></tr>';
 														
-														<tr>
-															<th scope="row">
-																<label for="proddisp_product_badge_margin"><?php esc_html_e('Badge Margin', 'product-display'); ?></label>
-															</th>
-															<td>
-																<input type="text" id="proddisp_product_badge_margin" name="proddisp_product_badge_margin" class="regular-text"
-																	value="<?php echo isset($showcase_data['product_badge_margin']) ? esc_attr($showcase_data['product_badge_margin']) : '0px'; ?>">
-																<p class="description"><?php esc_html_e('Margin of product badges.', 'product-display'); ?></p>
-															</td>
-														</tr>
+														// Enhanced Badge Font Color Control
+														echo '<tr><td colspan="2">';
+														PRODDISP_Enhanced_Controls::render_color_control(
+															'product_badge_font_color',
+															__('Badge Font Color', 'product-display'),
+															isset($showcase_data['product_badge_font_color']) ? $showcase_data['product_badge_font_color'] : '#ffffff',
+															__('Font color of product badges.', 'product-display'),
+															false // No alpha needed for text colors
+														);
+														echo '</td></tr>';
+														?>
+													
+														<?php
+														// Enhanced Badge Font Size Control with Slider
+														echo '<tr><td colspan="2">';
+														$badge_font_size_value = isset($showcase_data['product_badge_font_size']) ? intval(str_replace('px', '', $showcase_data['product_badge_font_size'])) : 12;
+														PRODDISP_Enhanced_Controls::render_number_control(
+															'product_badge_font_size',
+															__('Badge Font Size', 'product-display'),
+															$badge_font_size_value,
+															8,  // min
+															20, // max
+															1,  // step
+															__('Font size of product badges.', 'product-display'),
+															'px' // unit
+														);
+														echo '</td></tr>';
+														
+														// Enhanced Badge Font Weight Control
+														echo '<tr><td colspan="2">';
+														$badge_weight_options = array(
+															'400' => __('Normal', 'product-display'),
+															'600' => __('Semi Bold', 'product-display'),
+															'700' => __('Bold', 'product-display')
+														);
+														$badge_weight_icons = array(
+															'400' => 'dashicons dashicons-editor-textcolor',
+															'600' => 'dashicons dashicons-editor-bold',
+															'700' => 'dashicons dashicons-editor-bold'
+														);
+														PRODDISP_Enhanced_Controls::render_select_control(
+															'product_badge_font_weight',
+															__('Badge Font Weight', 'product-display'),
+															$badge_weight_options,
+															isset($showcase_data['product_badge_font_weight']) ? $showcase_data['product_badge_font_weight'] : '600',
+															__('Font weight of product badges.', 'product-display'),
+															$badge_weight_icons
+														);
+														echo '</td></tr>';
+														
+														// Enhanced Badge Text Align Control
+														echo '<tr><td colspan="2">';
+														PRODDISP_Enhanced_Controls::render_alignment_control(
+															'product_badge_text_align',
+															__('Badge Text Align', 'product-display'),
+															isset($showcase_data['product_badge_text_align']) ? $showcase_data['product_badge_text_align'] : 'center',
+															__('Text alignment of product badges.', 'product-display')
+														);
+														echo '</td></tr>';
+														
+														// Enhanced Badge Text Transform Control
+														echo '<tr><td colspan="2">';
+														$text_transform_options = array(
+															'none' => __('None', 'product-display'),
+															'uppercase' => __('Uppercase', 'product-display'),
+															'capitalize' => __('Capitalize', 'product-display'),
+															'lowercase' => __('Lowercase', 'product-display')
+														);
+														$text_transform_icons = array(
+															'none' => 'dashicons dashicons-editor-textcolor',
+															'uppercase' => 'dashicons dashicons-arrow-up-alt',
+															'capitalize' => 'dashicons dashicons-editor-textcolor',
+															'lowercase' => 'dashicons dashicons-arrow-down-alt'
+														);
+														PRODDISP_Enhanced_Controls::render_select_control(
+															'product_badge_text_transform',
+															__('Badge Text Transform', 'product-display'),
+															$text_transform_options,
+															isset($showcase_data['product_badge_text_transform']) ? $showcase_data['product_badge_text_transform'] : 'capitalize',
+															__('Text transform of product badges.', 'product-display'),
+															$text_transform_icons
+														);
+														echo '</td></tr>';
+														
+														// Enhanced Badge Border Radius Control with Slider
+														echo '<tr><td colspan="2">';
+														$badge_border_radius_value = isset($showcase_data['product_badge_border_radius']) ? intval(str_replace('px', '', $showcase_data['product_badge_border_radius'])) : 20;
+														PRODDISP_Enhanced_Controls::render_number_control(
+															'product_badge_border_radius',
+															__('Badge Border Radius', 'product-display'),
+															$badge_border_radius_value,
+															0,  // min
+															50, // max
+															1,  // step
+															__('Border radius of product badges.', 'product-display'),
+															'px' // unit
+														);
+														echo '</td></tr>';
+														?>
+
+														<?php
+														// Enhanced Badge Padding Control
+														echo '<tr><td colspan="2">';
+														PRODDISP_Enhanced_Controls::render_dimensions_control(
+															'product_badge_padding',
+															__('Badge Padding', 'product-display'),
+															isset($showcase_data['product_badge_padding']) ? $showcase_data['product_badge_padding'] : '5px',
+															__('Padding of product badges.', 'product-display')
+														);
+														echo '</td></tr>';
+														
+														// Enhanced Badge Margin Control
+														echo '<tr><td colspan="2">';
+														PRODDISP_Enhanced_Controls::render_dimensions_control(
+															'product_badge_margin',
+															__('Badge Margin', 'product-display'),
+															isset($showcase_data['product_badge_margin']) ? $showcase_data['product_badge_margin'] : '0px',
+															__('Margin of product badges.', 'product-display')
+														);
+														echo '</td></tr>';
+														?>
 
 														
 													</table>
@@ -2943,20 +3074,20 @@ class PRODDISP_Admin {
 	// Layout add 06
 	private function get_layout_icon($layout_type) {
 		$icon_map = array(
-			'grid' => 'dashicons-grid-view',
-			'cta' => 'dashicons-megaphone',
-			'list' => 'dashicons-list-view',
-			'card_grid' => 'dashicons-screenoptions',
-			'flip' => 'dashicons-screenoptions',
-			'masonry_grid' => 'dashicons-excerpt-view',
-			'gallery' => 'dashicons-format-gallery',
-			'showcase' => 'dashicons-star-filled',
-			'slider' => 'dashicons-slides',
-			'table' => 'dashicons-editor-table',
-			'category_tabs' => 'dashicons-index-card',
+			'grid' => 'dashicons dashicons-grid-view',
+			'cta' => 'dashicons dashicons-megaphone',
+			'list' => 'dashicons dashicons-list-view',
+			'card_grid' => 'dashicons dashicons-screenoptions',
+			'flip' => 'dashicons dashicons-screenoptions',
+			'masonry_grid' => 'dashicons dashicons-excerpt-view',
+			'gallery' => 'dashicons dashicons-format-gallery',
+			'showcase' => 'dashicons dashicons-star-filled',
+			'slider' => 'dashicons dashicons-slides',
+			'table' => 'dashicons dashicons-editor-table',
+			'category_tabs' => 'dashicons dashicons-index-card',
 		);
 		
-		return isset($icon_map[$layout_type]) ? $icon_map[$layout_type] : 'dashicons-layout';
+		return isset($icon_map[$layout_type]) ? $icon_map[$layout_type] : 'dashicons dashicons-layout';
 	}
 
 	/**
@@ -2966,69 +3097,69 @@ class PRODDISP_Admin {
 		$mode_icon_map = array(
 			// Layout add 04
 			'grid' => array(
-				'basic-grid' => 'dashicons-grid-view',
-				'basic-grid-2' => 'dashicons-grid-view',
-				'basic-grid-3' => 'dashicons-grid-view',
+				'basic-grid' => 'dashicons dashicons-grid-view',
+				'basic-grid-2' => 'dashicons dashicons-grid-view',
+				'basic-grid-3' => 'dashicons dashicons-grid-view',
 			),
 			'cta' => array(
-				'cta-layout' => 'dashicons-megaphone',
-				'cta-layout-2' => 'dashicons-megaphone',
-				'cta-layout-3' => 'dashicons-megaphone',
+				'cta-layout' => 'dashicons dashicons-megaphone',
+				'cta-layout-2' => 'dashicons dashicons-megaphone',
+				'cta-layout-3' => 'dashicons dashicons-megaphone',
 			),
 			'list' => array(
-				'list-layout' => 'dashicons-list-view',
-				'list-layout-2' => 'dashicons-list-view',
-				'list-layout-3' => 'dashicons-list-view',
+				'list-layout' => 'dashicons dashicons-list-view',
+				'list-layout-2' => 'dashicons dashicons-list-view',
+				'list-layout-3' => 'dashicons dashicons-list-view',
 			),
 			'card_grid' => array(
-				'card-grid' => 'dashicons-screenoptions',
-				'card-grid-2' => 'dashicons-screenoptions',
-				'card-grid-3' => 'dashicons-screenoptions',
+				'card-grid' => 'dashicons dashicons-screenoptions',
+				'card-grid-2' => 'dashicons dashicons-screenoptions',
+				'card-grid-3' => 'dashicons dashicons-screenoptions',
 			),
 			'flip' => array(
-				'flip-layout' => 'dashicons-screenoptions',
-				'flip-layout-2' => 'dashicons-screenoptions',
-				'flip-layout-3' => 'dashicons-screenoptions',
-				'flip-layout-4' => 'dashicons-screenoptions',
-				'flip-layout-5' => 'dashicons-screenoptions',
+				'flip-layout' => 'dashicons dashicons-screenoptions',
+				'flip-layout-2' => 'dashicons dashicons-screenoptions',
+				'flip-layout-3' => 'dashicons dashicons-screenoptions',
+				'flip-layout-4' => 'dashicons dashicons-screenoptions',
+				'flip-layout-5' => 'dashicons dashicons-screenoptions',
 			),
 			'masonry_grid' => array(
-				'masonry-grid' => 'dashicons-excerpt-view',
-				'masonry-grid-2' => 'dashicons-excerpt-view',
-				'masonry-grid-3' => 'dashicons-excerpt-view',
+				'masonry-grid' => 'dashicons dashicons-excerpt-view',
+				'masonry-grid-2' => 'dashicons dashicons-excerpt-view',
+				'masonry-grid-3' => 'dashicons dashicons-excerpt-view',
 			),
 			'gallery' => array(
-				'gallery' => 'dashicons-format-gallery',
-				'gallery-2' => 'dashicons-format-gallery',
-				'gallery-3' => 'dashicons-format-gallery',
-				'polaroid-style' => 'dashicons-camera',
-				'lightbox-gallery' => 'dashicons-lightbulb',
+				'gallery' => 'dashicons dashicons-format-gallery',
+				'gallery-2' => 'dashicons dashicons-format-gallery',
+				'gallery-3' => 'dashicons dashicons-format-gallery',
+				'polaroid-style' => 'dashicons dashicons-camera',
+				'lightbox-gallery' => 'dashicons dashicons-lightbulb',
 			),
 			'showcase' => array(
-				'showcase' => 'dashicons-star-filled',
-				'showcase-2' => 'dashicons-star-filled',
-				'showcase-3' => 'dashicons-star-filled',
-				'highlight-showcase' => 'dashicons-visibility',
+				'showcase' => 'dashicons dashicons-star-filled',
+				'showcase-2' => 'dashicons dashicons-star-filled',
+				'showcase-3' => 'dashicons dashicons-star-filled',
+				'highlight-showcase' => 'dashicons dashicons-visibility',
 			),
 			'slider' => array(
-				'slider' => 'dashicons-slides',
-				'slider-2' => 'dashicons-slides',
-				'slider-3' => 'dashicons-slides',
-				'carousel-slider' => 'dashicons-controls-forward',
-				'fade-slider' => 'dashicons-image-flip-horizontal',
-				'vertical-slider' => 'dashicons-sort',
+				'slider' => 'dashicons dashicons-slides',
+				'slider-2' => 'dashicons dashicons-slides',
+				'slider-3' => 'dashicons dashicons-slides',
+				'carousel-slider' => 'dashicons dashicons-controls-forward',
+				'fade-slider' => 'dashicons dashicons-image-flip-horizontal',
+				'vertical-slider' => 'dashicons dashicons-sort',
 			),
 			'table' => array(
-				'table' => 'dashicons-editor-table',
-				'table-2' => 'dashicons-editor-table',
-				'table-3' => 'dashicons-editor-table',
-				'comparison-table' => 'dashicons-chart-bar',
+				'table' => 'dashicons dashicons-editor-table',
+				'table-2' => 'dashicons dashicons-editor-table',
+				'table-3' => 'dashicons dashicons-editor-table',
+				'comparison-table' => 'dashicons dashicons-chart-bar',
 			),
 			'category_tabs' => array(
-				'category_tabs' => 'dashicons-menu-alt',
-				'category_tabs_2' => 'dashicons-menu-alt',
-				'category_tabs_3' => 'dashicons-menu-alt',
-				'vertical-tabs' => 'dashicons-editor-justify',
+				'category_tabs' => 'dashicons dashicons-menu-alt',
+				'category_tabs_2' => 'dashicons dashicons-menu-alt',
+				'category_tabs_3' => 'dashicons dashicons-menu-alt',
+				'vertical-tabs' => 'dashicons dashicons-editor-justify',
 			),
 		);
 		
@@ -3036,7 +3167,7 @@ class PRODDISP_Admin {
 			return $mode_icon_map[$layout_type][$mode_key];
 		}
 		
-		return 'dashicons-layout';
+		return 'dashicons dashicons-layout';
 	}
 
 	/**
@@ -3291,339 +3422,10 @@ class PRODDISP_Admin {
 	 * Render the Get Started page
 	 */
 	public function render_get_started_page() {
-		if (!current_user_can('manage_options')) {
-			wp_die(__('You do not have sufficient permissions to access this page.', 'product-display'));
+		$template_file = PRODDISP_PLUGIN_PATH . 'inc/templates/get-started.php';
+		if (file_exists($template_file)) {
+			include $template_file;
 		}
-		
-		// Get showcase count
-		$showcases = get_option('proddisp_saved_showcases', array());
-		$total_showcases = count($showcases);
-		?>
-		<div class="wrap wcps-admin-get-started">
-			
-			<!-- Welcome Section -->
-			<div class="wcps-welcome-section">
-				<div class="welcome-icon">🎉</div>
-				<h2 class="welcome-title"><?php esc_html_e('Welcome to Product Display!', 'product-display'); ?></h2>
-				<p class="welcome-description">
-					<?php esc_html_e('Transform your WordPress site with stunning product showcases. Create beautiful, responsive product displays that convert visitors into customers.', 'product-display'); ?>
-				</p>
-				
-				<!-- Video Player Section -->
-				<div class="welcome-video-container">
-					<div class="video-wrapper">
-						<iframe 
-							src="https://www.youtube.com/embed/M4T0jubp9h8?si=lYxg89ZMe0Fr-A9t" 
-							title="Product Display Tutorial" 
-							frameborder="0" 
-							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-							allowfullscreen>
-						</iframe>
-					</div>
-					<div class="video-overlay">
-						<div class="play-button">
-							<span class="play-icon">▶</span>
-						</div>
-					</div>
-				</div>
-				
-				<div class="welcome-actions">
-					<a href="<?php echo esc_url(admin_url('admin.php?page=product-display-create')); ?>" class="button button-primary welcome-btn-primary">
-						<span class="btn-icon">🚀</span>
-						<?php esc_html_e('Create Your First Showcase', 'product-display'); ?>
-					</a>
-					<a href="<?php echo esc_url(admin_url('admin.php?page=product-display')); ?>" class="button welcome-btn-secondary">
-						<span class="btn-icon">📋</span>
-						<?php esc_html_e('View All Showcases', 'product-display'); ?>
-					</a>
-				</div>
-			</div>
-
-			<!-- Quick Stats -->
-			<div class="wcps-stats-grid">
-				<div class="stat-card">
-					<div class="stat-icon">📊</div>
-					<div class="stat-number"><?php echo esc_html($total_showcases); ?></div>
-					<div class="stat-label"><?php esc_html_e('Total Showcases', 'product-display'); ?></div>
-				</div>
-				<div class="stat-card">
-					<div class="stat-icon stat-icon-success">🎨</div>
-					<div class="stat-number"><?php esc_html_e('8+', 'product-display'); ?></div>
-					<div class="stat-label"><?php esc_html_e('Layout Types', 'product-display'); ?></div>
-				</div>
-				<div class="stat-card">
-					<div class="stat-icon stat-icon-warning">⚡</div>
-					<div class="stat-number"><?php esc_html_e('100%', 'product-display'); ?></div>
-					<div class="stat-label"><?php esc_html_e('Responsive', 'product-display'); ?></div>
-				</div>
-				<div class="stat-card">
-					<div class="stat-icon stat-icon-danger">🛡️</div>
-					<div class="stat-number"><?php esc_html_e('24/7', 'product-display'); ?></div>
-					<div class="stat-label"><?php esc_html_e('Support', 'product-display'); ?></div>
-				</div>
-			</div>
-
-			<!-- FAQ Section -->
-			<div class="wcps-faq-section">
-				<h2 class="section-title">
-					<span class="title-icon">❓</span>
-					<?php esc_html_e('Frequently Asked Questions', 'product-display'); ?>
-				</h2>
-				
-				<div class="faq-container">
-					<div class="faq-item">
-						<button class="faq-toggle" type="button">
-							<span><?php esc_html_e('How do I create my first product showcase?', 'product-display'); ?></span>
-							<span class="faq-icon">+</span>
-						</button>
-						<div class="faq-content">
-							<p><?php esc_html_e('Creating a showcase is easy! Click "Create Showcase" in the menu, choose your preferred layout (Grid, Slider, Masonry, etc.), select a style, and customize your settings. You can preview your showcase in real-time and save it when you\'re satisfied.', 'product-display'); ?></p>
-						</div>
-					</div>
-
-					<div class="faq-item">
-						<button class="faq-toggle" type="button">
-							<span><?php esc_html_e('What layouts are available?', 'product-display'); ?></span>
-							<span class="faq-icon">+</span>
-						</button>
-						<div class="faq-content">
-							<p><?php esc_html_e('We offer 8+ different layout types including Grid, Slider, Masonry, List, Table, Gallery, Flip, and Category Tabs. Each layout has multiple style variations to match your website\'s design perfectly.', 'product-display'); ?></p>
-						</div>
-					</div>
-
-					<div class="faq-item">
-						<button class="faq-toggle" type="button">
-							<span><?php esc_html_e('How do I add the showcase to my pages?', 'product-display'); ?></span>
-							<span class="faq-icon">+</span>
-						</button>
-						<div class="faq-content">
-							<p><?php esc_html_e('After creating your showcase, you\'ll get a shortcode. Simply copy this shortcode and paste it into any page, post, or widget where you want to display your products. The shortcode will automatically render your beautiful showcase.', 'product-display'); ?></p>
-						</div>
-					</div>
-
-					<div class="faq-item">
-						<button class="faq-toggle" type="button">
-							<span><?php esc_html_e('Can I customize the appearance?', 'product-display'); ?></span>
-							<span class="faq-icon">+</span>
-						</button>
-						<div class="faq-content">
-							<p><?php esc_html_e('Absolutely! You can customize colors, fonts, spacing, animations, hover effects, and much more. Our intuitive interface allows you to see changes in real-time as you adjust settings.', 'product-display'); ?></p>
-						</div>
-					</div>
-
-					<div class="faq-item">
-						<button class="faq-toggle" type="button">
-							<span><?php esc_html_e('Is it mobile responsive?', 'product-display'); ?></span>
-							<span class="faq-icon">+</span>
-						</button>
-						<div class="faq-content">
-							<p><?php esc_html_e('Yes! All our showcases are fully responsive and will look great on desktop, tablet, and mobile devices. The layout automatically adjusts to provide the best user experience across all screen sizes.', 'product-display'); ?></p>
-						</div>
-					</div>
-
-					<div class="faq-item">
-						<button class="faq-toggle" type="button">
-							<span><?php esc_html_e('How do I use the Wishlist feature?', 'product-display'); ?></span>
-							<span class="faq-icon">+</span>
-						</button>
-						<div class="faq-content">
-							<div class="wishlist-info">
-								<p><strong><?php esc_html_e('Wishlist functionality works in two ways:', 'product-display'); ?></strong></p>
-								
-								<h4><?php esc_html_e('1. Wishlist Buttons in Showcases', 'product-display'); ?></h4>
-								<p><?php esc_html_e('When creating a showcase, enable the "Show Wishlist Button" option. Users can click the heart icon to add/remove products from their wishlist. The wishlist data is stored per user (logged-in users) or in cookies (guests).', 'product-display'); ?></p>
-								
-								<h4><?php esc_html_e('2. Dedicated Wishlist Page', 'product-display'); ?></h4>
-								<p><?php esc_html_e('Create a new page and add this shortcode to display all wishlist items:', 'product-display'); ?></p>
-								<div class="code-block">
-									<code><?php esc_html_e('[product_wishlist title="My Wishlist"]', 'product-display'); ?></code>
-								</div>
-								
-								<h4><?php esc_html_e('Shortcode Options:', 'product-display'); ?></h4>
-								<ul class="feature-list">
-									<li><code>title</code> - <?php esc_html_e('Custom title for the wishlist page (default: "My Wishlist")', 'product-display'); ?></li>
-								</ul>
-								
-								<h4><?php esc_html_e('Features:', 'product-display'); ?></h4>
-								<ul class="feature-list">
-									<li>✅ <?php esc_html_e('Add/remove products with one click', 'product-display'); ?></li>
-									<li>✅ <?php esc_html_e('View all wishlist items on dedicated page', 'product-display'); ?></li>
-									<li>✅ <?php esc_html_e('Add wishlist items directly to cart', 'product-display'); ?></li>
-									<li>✅ <?php esc_html_e('Persistent storage (user accounts or cookies)', 'product-display'); ?></li>
-									<li>✅ <?php esc_html_e('Stock status indicators', 'product-display'); ?></li>
-									<li>✅ <?php esc_html_e('Responsive design', 'product-display'); ?></li>
-								</ul>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<!-- Support & Policy Cards -->
-			<div class="wcps-cards-grid">
-				<!-- Premium Support Card -->
-				<div class="support-card card-success">
-					<div class="card-icon">🎯</div>
-					<h3 class="card-title"><?php esc_html_e('Premium Support', 'product-display'); ?></h3>
-					<p class="card-description">
-						<?php esc_html_e('Get expert help when you need it most. Our dedicated support team is here to assist you with any questions or issues you may have.', 'product-display'); ?>
-					</p>
-					<ul class="card-features">
-						<li>
-							<span class="feature-icon">✅</span>
-							<?php esc_html_e('Priority support response', 'product-display'); ?>
-						</li>
-						<li>
-							<span class="feature-icon">✅</span>
-							<?php esc_html_e('Custom development assistance', 'product-display'); ?>
-						</li>
-						<li>
-							<span class="feature-icon">✅</span>
-							<?php esc_html_e('Installation & setup help', 'product-display'); ?>
-						</li>
-						<li>
-							<span class="feature-icon">✅</span>
-							<?php esc_html_e('Bug fixes & troubleshooting', 'product-display'); ?>
-						</li>
-					</ul>
-					<!-- <a href="<?php echo esc_url(admin_url('admin.php?page=product-display-contact')); ?>" class="card-button" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e('Contact Support', 'product-display'); ?>
-					</a> -->
-					<a href="https://wordpress.org/support/plugin/product-display/" class="card-button" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e('Contact Support', 'product-display'); ?>
-					</a>
-					<!-- <p>
-						<?php echo esc_html__('You can also create a support ticket on the WordPress.org forum:', 'product-display'); ?>
-						<a href="https://wordpress.org/support/plugin/product-display/" target="_blank" rel="noopener noreferrer">
-							<?php esc_html_e('Visit Support Forum', 'product-display'); ?>
-						</a> -->
-					</p>
-
-
-				</div>
-
-				<!-- Refund Policy Card -->
-				<div class="support-card card-purple">
-					<div class="card-icon">💰</div>
-					<h3 class="card-title"><?php esc_html_e('14-Day Money Back Guarantee', 'product-display'); ?></h3>
-					<p class="card-description">
-						<?php esc_html_e('We\'re confident you\'ll love our plugin. If you\'re not satisfied, we offer a full refund within 14 days of purchase.', 'product-display'); ?>
-					</p>
-					<ul class="card-features">
-						<li>
-							<span class="feature-icon">✅</span>
-							<?php esc_html_e('No questions asked refund', 'product-display'); ?>
-						</li>
-						<li>
-							<span class="feature-icon">✅</span>
-							<?php esc_html_e('Full purchase price returned', 'product-display'); ?>
-						</li>
-						<li>
-							<span class="feature-icon">✅</span>
-							<?php esc_html_e('Quick processing time', 'product-display'); ?>
-						</li>
-						<li>
-							<span class="feature-icon">✅</span>
-							<?php esc_html_e('No hidden fees', 'product-display'); ?>
-						</li>
-					</ul>
-					<a href="<?php echo esc_url(admin_url('admin.php?page=product-display-contact')); ?>" class="card-button" target="_blank" rel="noopener noreferrer">
-						<?php esc_html_e('Learn More', 'product-display'); ?>
-					</a>
-				</div>
-			</div>
-
-			<!-- Getting Started Steps -->
-			<div class="wcps-steps-section">
-				<h2 class="section-title">
-					<span class="title-icon">🚀</span>
-					<?php esc_html_e('Quick Start Guide', 'product-display'); ?>
-				</h2>
-				
-				<div class="steps-grid">
-					<div class="step-item">
-						<div class="step-number step-primary">1</div>
-						<h4 class="step-title"><?php esc_html_e('Create Showcase', 'product-display'); ?></h4>
-						<p class="step-description"><?php esc_html_e('Choose your layout and style to get started with your first product showcase.', 'product-display'); ?></p>
-					</div>
-					
-					<div class="step-item">
-						<div class="step-number step-success">2</div>
-						<h4 class="step-title"><?php esc_html_e('Customize Design', 'product-display'); ?></h4>
-						<p class="step-description"><?php esc_html_e('Adjust colors, fonts, spacing, and other settings to match your brand.', 'product-display'); ?></p>
-					</div>
-					
-					<div class="step-item">
-						<div class="step-number step-warning">3</div>
-						<h4 class="step-title"><?php esc_html_e('Preview & Test', 'product-display'); ?></h4>
-						<p class="step-description"><?php esc_html_e('See your showcase in action and test all functionality before publishing.', 'product-display'); ?></p>
-					</div>
-					
-					<div class="step-item">
-						<div class="step-number step-danger">4</div>
-						<h4 class="step-title"><?php esc_html_e('Publish & Share', 'product-display'); ?></h4>
-						<p class="step-description"><?php esc_html_e('Copy the shortcode and add it to your pages to display your showcase.', 'product-display'); ?></p>
-					</div>
-				</div>
-			</div>
-
-			<!-- Shortcodes Section -->
-			<div class="wcps-shortcodes-section">
-				<h2 class="section-title">
-					<span class="title-icon">📝</span>
-					<?php esc_html_e('Available Shortcodes', 'product-display'); ?>
-				</h2>
-				
-				<div class="shortcodes-grid">
-					<!-- Product Showcase Shortcode -->
-					<div class="shortcode-item">
-						<h4 class="shortcode-title">
-							<span class="shortcode-icon">🎨</span>
-							<?php esc_html_e('Product Showcase', 'product-display'); ?>
-						</h4>
-						<p class="shortcode-description"><?php esc_html_e('Display your product showcases anywhere on your site using the generated shortcode from your showcase settings.', 'product-display'); ?></p>
-						<div class="code-block">
-							<code><?php esc_html_e('[product_showcase id="1"]', 'product-display'); ?></code>
-						</div>
-						<p class="shortcode-usage"><strong><?php esc_html_e('Usage:', 'product-display'); ?></strong> <?php esc_html_e('Replace "1" with your showcase ID. You can find this in the Product Display admin area.', 'product-display'); ?></p>
-					</div>
-
-					<!-- Wishlist Shortcode -->
-					<div class="shortcode-item">
-						<h4 class="shortcode-title">
-							<span class="shortcode-icon">❤️</span>
-							<?php esc_html_e('Wishlist Page', 'product-display'); ?>
-						</h4>
-						<p class="shortcode-description"><?php esc_html_e('Create a dedicated page to display all wishlist items. Users can view, manage, and add items to cart from their wishlist.', 'product-display'); ?></p>
-						<div class="code-block code-success">
-							<code><?php esc_html_e('[product_wishlist title="My Wishlist"]', 'product-display'); ?></code>
-						</div>
-						<div class="shortcode-params">
-							<div class="param-item">
-								<strong class="param-name"><?php esc_html_e('title', 'product-display'); ?></strong><br>
-								<span class="param-description"><?php esc_html_e('Custom page title (optional)', 'product-display'); ?></span>
-							</div>
-						</div>
-						<p class="shortcode-usage"><strong><?php esc_html_e('Setup:', 'product-display'); ?></strong> <?php esc_html_e('Create a new page, add this shortcode, and publish. Users can access their wishlist items here.', 'product-display'); ?></p>
-					</div>
-
-					<!-- Quick Setup Guide -->
-					<div class="shortcode-item setup-tips">
-						<h4 class="shortcode-title">
-							<span class="shortcode-icon">⚡</span>
-							<?php esc_html_e('Quick Setup Tips', 'product-display'); ?>
-						</h4>
-						<ul class="setup-list">
-							<li><?php esc_html_e('Create a "Wishlist" page and add', 'product-display'); ?> <code><?php esc_html_e('[product_wishlist]', 'product-display'); ?></code></li>
-							<li><?php esc_html_e('Add showcase shortcodes to any page, post, or widget area', 'product-display'); ?></li>
-							<li><?php esc_html_e('Enable wishlist buttons in your showcase settings for user interaction', 'product-display'); ?></li>
-							<li><?php esc_html_e('Wishlist data persists for logged-in users and guests (cookies)', 'product-display'); ?></li>
-						</ul>
-					</div>
-				</div>
-			</div>
-		</div>
-		<?php
 	}
 
 

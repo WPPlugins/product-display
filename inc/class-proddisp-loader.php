@@ -54,6 +54,7 @@ class PRODDISP_Loader {
 
 		// Admin classes.
 		if ( is_admin() ) {
+			require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-enhanced-controls.php';
 			require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-admin.php';
 		}
 

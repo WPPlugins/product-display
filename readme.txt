@@ -1,41 +1,86 @@
-=== Product Display ===
+=== Product Display for WooCommerce ===
 Contributors: bilkisdev
 Tags: Product layouts, Product showcase, Product Table, Product gallery, Product List
 Requires at least: 5.9
 Tested up to: 6.8
 Requires PHP: 7.2
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-Create stunning, lightweight, responsive WooCommerce product layouts. Powerful WooCommerce Product Display provides the flexibility you need.
+Create stunning WooCommerce **Product layouts** and interactive **Product showcases** using Grid, Slider, List, Card, Gallery, Table, and more. Fully responsive, AJAX-powered, Elementor-ready.
 
 === Description ===
 
-**Product Display** is a powerful and user-friendly plugin designed to help you showcase your WooCommerce products in beautiful, customizable layouts.
+**Product Display** is a powerful and lightweight plugin that gives you full control over your WooCommerce product presentation. With a rich collection of customizable **Product layouts**, **Product tables**, interactive **Product galleries**, and highly engaging **Product lists**, you can display products your way beautifully and efficiently.
 
 [youtube https://youtu.be/M4T0jubp9h8] 
 
-With just a few clicks, you can display your products in various formats including **Grid, List, Slider, Masonry, Flip, Card, Table, Gallery, CTA, Showcase, and Category Tabs** all fully responsive and mobile-friendly. 
+Whether you want a minimalist **Product showcase**, dynamic **Product list**, elegant **Product gallery**, or functional **Product table**, this plugin helps you do it all no coding required. Perfect for beginners and pros alike.
 
-Whether you're building a modern online store or enhancing an existing one, this plugin helps improve customer engagement, browsing experience, and ultimately conversions.
+With just a few clicks, you can display your products in various formats including **Grid, List, Slider, Masonry, Flip, Card, Table, Gallery, CTA, Showcase, and Category Tabs** all fully responsive and mobile-friendly. 
 
 Easily create stylish product showcases with an intuitive interface this plugin provides the flexibility you need.
 
-== Features ==
+== 🔥 Highlight Features ==
 
-✅ **Multiple Product Layouts** – Grid, Masonry, Slider, Table, Gallery, Flip, Showcase, and more  
-✅ **Built-in Wishlist** – No third-party plugin required, supports AJAX-based instant saving  
-✅ **Built-in Compare** – Compare selected products easily and visually  
-✅ **Quick View Popup** – View product details in a modal without leaving the page  
-✅ **Add to Cart** – Enable customers to add products directly from the layout  
-✅ **AJAX Product Filters** – Make product search faster and easier  
-✅ **Custom Styling Options** – Adjust colors, typography, padding, and layout  
-✅ **Shortcode Support** – Display product layouts anywhere using shortcodes  
-✅ **Elementor Integration** – Dedicated Elementor widget with live preview in editor  
-✅ **Responsive Design** – 100% mobile-friendly and cross-browser compatible 
+✅ **Multiple Product Layouts & Modes**  
+Choose from Grid, Masonry, List, Slider, Table, Flip, Showcase, Gallery, CTA, and Card. Each main layout includes 3–5 additional layout modes. Easily create tailored **Product layouts** to suit your store’s identity.
 
-Perfect for WooCommerce stores, **Product Display** gives you complete control over how your products are presented, improving user engagement and conversions.
+✅ **Call-to-Action Layout (CTA)**  
+Create high-converting **Product showcases** with bold CTA designs that draw attention and drive sales.
+
+✅ **Wishlist Built-in**  
+No extra plugins needed! A fully functional wishlist page and buttons are included works via AJAX for instant save.
+
+✅ **Compare Products Visually**  
+Enable a visual **Product table** to compare selected items side by side in beautiful **Product layouts**.
+
+✅ **Quick View Popup**  
+Let customers preview product details instantly using a modal popup no page reloads.
+
+✅ **AJAX Loading + Pagination**  
+Enable seamless browsing with AJAX-powered **Product list** and **Product gallery** navigation.
+
+✅ **Live Product Filters**  
+Add AJAX filters by category, tag, price, and more making your **Product list** instantly searchable.
+
+✅ **Shortcode Support**  
+Place your **Product showcases**, **Product galleries**, or **Product tables** anywhere via shortcodes.
+
+✅ **Advanced Design Sidebar**  
+Customize typography, spacing, buttons, colors, shadows, and more directly from the design panel. Modify all **Product layouts** easily.
+
+✅ **Fully Responsive Design**  
+All **Product displays** adapt beautifully on all devices, ensuring your **Product gallery** or **Product list** looks amazing on mobile, tablet, or desktop.
+
+== 💎 Supported Product Layouts ==
+
+Each layout includes multiple display modes for total flexibility:
+
+- 🟩 **Grid** – Basic and elegant **Product layouts**  
+- 📋 **List** – Clean and readable **Product list** style  
+- 💳 **Card** – Informative card-style **Product showcase**  
+- 🔁 **Flip** – Fun and interactive flipping **Product layouts**  
+- 🧱 **Masonry Grid** – Dynamic, Pinterest-style **Product galleries**  
+- 🖼️ **Gallery** – Beautiful **Product gallery** presentations  
+- 💼 **Showcase** – Focused **Product showcases** for featured items  
+- 🎠 **Slider** – Interactive carousel **Product list** or **Product table**  
+- 📊 **Table** – Functional **Product table** layouts for comparisons  
+- 🎯 **CTA (Call to Action)** – Conversion-driven **Product layouts**
+
+Whether you're creating a new **Product showcase**, improving an old **Product list**, or redesigning a **Product gallery**, you'll find the perfect layout here.
+
+== 🎨 Elementor Integration ==
+
+**Product Display** includes a powerful Elementor widget:
+
+- Dedicated "Product Display" widget category  
+- Select any saved **Product layout** or **Product showcase**  
+- Customize column count, product limit, order, and filters  
+- Live preview in the Elementor editor
+
+Design your **Product gallery** or **Product table** visually and with ease.
 
 
 == External Libraries ==
@@ -67,18 +112,11 @@ If you wish to modify these libraries or use the unminified versions:
 
 == Installation ==
 
-1. **Download & Upload:** Upload the plugin files to the `/wp-content/plugins/product-display` directory.  
-2. **Activate:** Go to the 'Plugins' section in WordPress and activate **Product Display**.  
-3. **Configure:** Navigate to **Admin Dashboard > Product Display** to customize settings.  
+1. Upload the plugin folder to `/wp-content/plugins/product-display`  
+2. Activate via **Plugins** menu in WordPress  
+3. Go to **Dashboard > Product Display** to configure your settings  
+4. Use Elementor or shortcodes to insert your desired **Product showcase**, **Product table**, or **Product gallery** 
 
-== Elementor Support ==
-The Product Display plugin now includes Elementor integration, allowing you to easily add your product showcases to any Elementor-built page using a dedicated widget.
-
-- **Dedicated Elementor Widget**: Find "Product Display" widget in the Product Display category
-- **Showcase Selection**: Choose from all your saved product showcases
-- **Override Settings**: Customize specific settings without modifying the original showcase
-- **Live Preview**: See showcase details in the editor
-- **Responsive Design**: All showcases work perfectly with Elementor's responsive features
 
 == How to Use ==
 
@@ -86,6 +124,15 @@ The Product Display plugin now includes Elementor integration, allowing you to e
 2. **Choose a Layout**: Select **Grid, Masonry, or Table**.  
 3. **Customize**: Adjust settings to match your store’s design.  
 4. **Use Shortcodes**: Insert `[product_display layout="grid"]` (or masonry/table) in posts or pages. 
+
+== 💡 Use Cases ==
+
+- Create feature-rich **Product tables** for bulk ordering  
+- Build stylish **Product galleries** for seasonal promotions  
+- Showcase featured or best-selling products in modern **Product layouts**  
+- Drive attention to bundles with call-to-action **Product showcases**  
+- Present a minimal **Product list** for quick scanning and purchases  
+- Use sliders to create interactive, engaging **Product layouts**
 
 == Frequently Asked Questions ==
 
@@ -107,6 +154,12 @@ A: Yes! Product Display is fully compatible with both HPOS (High-Performance Ord
 
 For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display-changelog).
 
+
+### 1.2.2 – 25 July 2025
+  ✨ Customization option optimize 
+- 🐞 Bug Fixing:
+  - Elementor widget settings fields  
+  - Fixed refresh layout creating error issues 
 
 ### 1.2.1 – 19 July 2025
 - ✨ Elementor pagebuilder support:

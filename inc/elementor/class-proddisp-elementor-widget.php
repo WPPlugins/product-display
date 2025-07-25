@@ -146,7 +146,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		$this->start_controls_section(
 			'override_section',
 			array(
-				'label' => __('Override Settings', 'product-display'),
+				'label' => __('Settings', 'product-display'),
 				'tab' => Controls_Manager::TAB_CONTENT,
 				'condition' => array(
 					'showcase_id!' => '',
