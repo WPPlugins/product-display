@@ -3,11 +3,11 @@
  * Plugin Name: Product Display
  * Plugin URI: https://wordpress.org/plugins/product-display
  * Description: Advanced product display with multiple layouts including Grid, Table with customization options.
- * Version: 1.2.2
+ * Version: 1.2.3
  * Requires at least: 5.9
  * Requires PHP: 7.2
- * Author: bilkisdev
- * Author URI: https://profiles.wordpress.org/bilkisdev
+ * Author: wpazleen
+ * Author URI: https://profiles.wordpress.org/wpazleen
  * Text Domain: product-display
  * Domain Path: /languages/
  * License: GPL v2 or later
@@ -20,7 +20,7 @@ if ( ! defined('ABSPATH') ) {
 }
 
 // Define plugin constants.
-define('PRODDISP_VERSION', '1.2.2');
+define('PRODDISP_VERSION', '1.2.3');
 define('PRODDISP_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_URL', plugin_dir_url(__FILE__));
