@@ -83,7 +83,7 @@ abstract class PRODDISP_Layout_Base {
 	protected function render_add_to_cart_button( $product ) {
 
 		// Get icon and display mode settings.
-		$addtocart_icon = isset($this->settings['addtocart_icon']) ? $this->settings['addtocart_icon'] : 'fa-shopping-cart';
+		$addtocart_icon = isset($this->settings['addtocart_icon']) ? $this->settings['addtocart_icon'] : 'fas fa-shopping-cart';
 		$addtocart_display = isset($this->settings['addtocart_display_mode']) ? $this->settings['addtocart_display_mode'] : 'icon_text';
 
 		$icon_class_load = $this->settings['addtocart_display_mode'] === 'icon_only' ? 'wcps-addtocart-icon-only' : '';
@@ -147,17 +147,25 @@ abstract class PRODDISP_Layout_Base {
 	 * @since 1.0.0
 	 */
 	protected function render_wishlist_button( $product ) {
-		// Get wishlist instance.
-		$wishlist = PRODDISP_Wishlist::get_instance();
+		// Check if wishlist class exists
+		if ( ! class_exists('PRODDISP_Wishlist') ) {
+			// Return basic wishlist button without functionality
+			$button_class = 'wcps-wishlist';
+			$button_text = esc_html__('Add to Wishlist', 'product-display');
+			$in_wishlist = false;
+		} else {
+			// Get wishlist instance.
+			$wishlist = PRODDISP_Wishlist::get_instance();
 
-		// Check if product is in wishlist.
-		$in_wishlist = $wishlist->is_in_wishlist($product->get_id());
+			// Check if product is in wishlist.
+			$in_wishlist = $wishlist->is_in_wishlist($product->get_id());
 
-		// Set button classes and text based on wishlist status.
-		$button_class = $in_wishlist ? 'wcps-wishlist in-wishlist' : 'wcps-wishlist';
-		$button_text = $in_wishlist ?
-			esc_html__('Remove from Wishlist', 'product-display') :
-			esc_html__('Add to Wishlist', 'product-display');
+			// Set button classes and text based on wishlist status.
+			$button_class = $in_wishlist ? 'wcps-wishlist in-wishlist' : 'wcps-wishlist';
+			$button_text = $in_wishlist ?
+				esc_html__('Remove from Wishlist', 'product-display') :
+				esc_html__('Add to Wishlist', 'product-display');
+		}
 
 		// Get icon and display mode settings.
 		$wishlist_icon = isset($this->settings['wishlist_icon']) ? $this->settings['wishlist_icon'] : 'fa-heart';
@@ -218,7 +226,15 @@ abstract class PRODDISP_Layout_Base {
 		} else {
 			// For icon_text and icon_only modes, use the CTA structure
 			if ( 'icon_text' === $display_mode || 'icon_only' === $display_mode ) {
-				$output .= '<span class="wcps-btn-icon"><i class="fas ' . esc_attr($icon) . '"></i></span>';
+				// Clean up icon class - remove duplicate 'fas' if it exists
+				$clean_icon = $icon;
+				if ( strpos($icon, 'fas ') === 0 ) {
+					// Icon already has 'fas' prefix, use as is
+					$output .= '<span class="wcps-btn-icon"><i class="' . esc_attr($clean_icon) . '"></i></span>';
+				} else {
+					// Icon doesn't have 'fas' prefix, add it
+					$output .= '<span class="wcps-btn-icon"><i class="fas ' . esc_attr($clean_icon) . '"></i></span>';
+				}
 			}
 
 			if ( 'icon_text' === $display_mode ) {
@@ -241,19 +257,30 @@ abstract class PRODDISP_Layout_Base {
 
 		// Title.
 		if ( 'yes' === $this->settings['show_title'] ) {
-			$output .= '<h3 class="wcps-product-title">
+			$output .= '<h2 class="wcps-product-title" itemprop="name">
                 <a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a>
-            </h3>';
+            </h2>';
 		}
 
 		// Price.
 		if ( 'yes' === $this->settings['show_price'] ) {
-			$output .= '<div class="wcps-product-price">' . $product->get_price_html() . '</div>';
+			$output .= '<div class="wcps-product-price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">';
+			$output .= '<meta itemprop="price" content="' . esc_attr($product->get_price()) . '">';
+			$output .= '<meta itemprop="priceCurrency" content="' . esc_attr(get_woocommerce_currency()) . '">';
+			$output .= '<meta itemprop="availability" content="' . ($product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock') . '">';
+			$output .= $product->get_price_html();
+			$output .= '</div>';
 		}
 
 		// Rating.
-		if ( 'yes' === $this->settings['show_rating'] && wc_review_ratings_enabled() ) {
-			$output .= '<div class="wcps-product-rating">' . wc_get_rating_html($product->get_average_rating()) . '</div>';
+		if ( 'yes' === $this->settings['show_rating'] && wc_review_ratings_enabled() && $product->get_rating_count() > 0 ) {
+			$output .= '<div class="wcps-product-rating" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">';
+			$output .= '<meta itemprop="ratingValue" content="' . esc_attr($product->get_average_rating()) . '">';
+			$output .= '<meta itemprop="reviewCount" content="' . esc_attr($product->get_rating_count()) . '">';
+			$output .= '<meta itemprop="bestRating" content="5">';
+			$output .= '<meta itemprop="worstRating" content="1">';
+			$output .= wc_get_rating_html($product->get_average_rating());
+			$output .= '</div>';
 		}
 
 		// Description.
@@ -265,7 +292,7 @@ abstract class PRODDISP_Layout_Base {
 
 			if ( ! empty($excerpt) ) {
 				$excerpt = wp_trim_words($excerpt, $this->settings['excerpt_length'], '...');
-				$output .= '<div class="wcps-product-description"><p class="wcps-product-description-content">' . wp_kses_post($excerpt) . '</p></div>';
+				$output .= '<div class="wcps-product-description" itemprop="description"><p class="wcps-product-description-content">' . wp_kses_post($excerpt) . '</p></div>';
 			}
 		}
 

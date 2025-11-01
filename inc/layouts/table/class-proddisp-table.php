@@ -209,16 +209,32 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 	 * @return string HTML for the product row.
 	 */
 	private function render_product_row( $product ) {
-		$output = '<tr class="wcps-product-row" data-product-id="' . esc_attr($product->get_id()) . '">';
+		$output = '<tr class="wcps-product-row" data-product-id="' . esc_attr($product->get_id()) . '" itemscope itemtype="https://schema.org/Product">';
+		
+		// Add structured data
+		$output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
+		$output .= '<meta itemprop="url" content="' . esc_url(get_permalink($product->get_id())) . '">';
+		if ($product->get_sku()) {
+			$output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
+		}
 
 		// Product image.
 		$output .= '<td class="wcps-product-image-col">';
 		$output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">';
 
 		if ( $product->get_image_id() ) {
-			$output .= wp_get_attachment_image($product->get_image_id(), 'thumbnail');
+			$alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
+			if (empty($alt_text)) {
+				$alt_text = $product->get_name();
+			}
+			$output .= wp_get_attachment_image($product->get_image_id(), 'thumbnail', false, array(
+				'alt' => esc_attr($alt_text),
+				'loading' => 'lazy'
+			));
 		} else {
-			$output .= wc_placeholder_img('thumbnail');
+			$output .= wc_placeholder_img('thumbnail', array(
+				'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display'))
+			));
 		}
 
 		$output .= '</a>';
@@ -227,13 +243,13 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 		// Product title.
 		if (isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes') {
 			$output .= '<td class="wcps-product-title-col">';
-			$output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a>';
+			$output .= '<h2 class="wcps-product-title" itemprop="name"><a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a></h2>';
 			// Description (optional)
 			if (isset($this->settings['show_description']) && $this->settings['show_description'] === 'yes') {
 				$short_description = $product->get_short_description();
 				if (!empty($short_description)) {
 					$excerpt = wp_trim_words($short_description, $this->settings['excerpt_length'], '...');
-					$output .= '<div class="wcps-product-excerpt">' . wp_kses_post($excerpt) . '</div>';
+					$output .= '<div class="wcps-product-excerpt" itemprop="description">' . wp_kses_post($excerpt) . '</div>';
 				}
 			}
 			$output .= '</td>';
@@ -241,7 +257,10 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 
 		// Price.
 		if ( 'yes' === $this->settings['show_price'] ) {
-			$output .= '<td class="wcps-product-price-col">';
+			$output .= '<td class="wcps-product-price-col" itemprop="offers" itemscope itemtype="https://schema.org/Offer">';
+			$output .= '<meta itemprop="price" content="' . esc_attr($product->get_price()) . '">';
+			$output .= '<meta itemprop="priceCurrency" content="' . esc_attr(get_woocommerce_currency()) . '">';
+			$output .= '<meta itemprop="availability" content="' . ($product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock') . '">';
 			$output .= $product->get_price_html();
 			$output .= '</td>';
 		}
@@ -252,7 +271,13 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 			$rating = $product->get_average_rating();
 
 			if ( $rating > 0 ) {
+				$output .= '<div itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">';
+				$output .= '<meta itemprop="ratingValue" content="' . esc_attr($rating) . '">';
+				$output .= '<meta itemprop="reviewCount" content="' . esc_attr($product->get_rating_count()) . '">';
+				$output .= '<meta itemprop="bestRating" content="5">';
+				$output .= '<meta itemprop="worstRating" content="1">';
 				$output .= wc_get_rating_html($rating);
+				$output .= '</div>';
 			} else {
 				$output .= '<div class="star-rating">' . esc_html__(' ☆ ☆ ☆ ☆ ☆', 'product-display') . '</div>';
 			}

@@ -46,23 +46,23 @@ class PRODDISP_Slider extends PRODDISP_Layout_Base {
         $slider_id = 'wcps-slider-' . rand(1000, 9999);
         
         $slider_options = array(
-            'slidesToShow'   => absint($this->settings['columns']),
+            'slidesToShow'   => absint($this->settings['columns'] ?? 4),
             'slidesToScroll' => 1,
-            'autoplay'       => $this->settings['autoplay'] === 'yes',
-            'autoplaySpeed'  => absint($this->settings['slide_speed']),
-            'arrows'         => $this->settings['arrows'] === 'yes',
-            'dots'           => $this->settings['dots'] === 'yes',
+            'autoplay'       => ($this->settings['autoplay'] ?? 'no') === 'yes',
+            'autoplaySpeed'  => absint($this->settings['slide_speed'] ?? 3000),
+            'arrows'         => ($this->settings['arrows'] ?? 'yes') === 'yes',
+            'dots'           => ($this->settings['dots'] ?? 'yes') === 'yes',
             'responsive'     => array(
                 array(
                     'breakpoint' => 1024,
                     'settings'   => array(
-                        'slidesToShow' => min(absint($this->settings['columns']), 3),
+                        'slidesToShow' => min(absint($this->settings['columns'] ?? 4), 3),
                     ),
                 ),
                 array(
                     'breakpoint' => 768,
                     'settings'   => array(
-                        'slidesToShow' => min(absint($this->settings['columns']), 2),
+                        'slidesToShow' => min(absint($this->settings['columns'] ?? 4), 2),
                     ),
                 ),
                 array(
@@ -99,23 +99,42 @@ class PRODDISP_Slider extends PRODDISP_Layout_Base {
      * @return string HTML for the product
      */
     private function render_product($product) {
-        $output = '<div class="wcps-slider-item">';
+        $output = '<div class="wcps-slider-item" itemscope itemtype="https://schema.org/Product">';
         $output .= '<div class="wcps-product">';
+        
+        // Add structured data
+        $output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
+        $output .= '<meta itemprop="url" content="' . esc_url(get_permalink($product->get_id())) . '">';
+        if ($product->get_sku()) {
+            $output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
+        }
         
         // Product image
         $output .= '<div class="wcps-product-image">';
         $output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">';
         
         if ($product->get_image_id()) {
-            $output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'], false, array('class' => 'wcps-image', 'style' => 'width: 100%; height: auto; display: block; transition: transform 0.3s ease;'));
+            $alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
+            if (empty($alt_text)) {
+                $alt_text = $product->get_name();
+            }
+            $output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'] ?? 'woocommerce_thumbnail', false, array(
+                'class' => 'wcps-image', 
+                'style' => 'width: 100%; height: auto; display: block; transition: transform 0.3s ease;',
+                'loading' => 'lazy',
+                'alt' => esc_attr($alt_text)
+            ));
         } else {
-            $output .= wc_placeholder_img($this->settings['image_size']);
+            $output .= wc_placeholder_img($this->settings['image_size'] ?? 'woocommerce_thumbnail', array(
+                'class' => 'wcps-image',
+                'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display'))
+            ));
         }
         
         $output .= '</a>';
         
         // Show action buttons if position is hover
-        if ($this->settings['action_position'] === 'hover') {
+        if (($this->settings['action_position'] ?? 'below') === 'hover') {
             $output .= $this->render_product_actions($product);
         }
         
@@ -125,7 +144,7 @@ class PRODDISP_Slider extends PRODDISP_Layout_Base {
         $output .= $this->render_product_content($product);
         
         // Show action buttons if position is below
-        if ($this->settings['action_position'] === 'below') {
+        if (($this->settings['action_position'] ?? 'below') === 'below') {
             $output .= $this->render_product_actions($product);
         }
         

@@ -42,6 +42,7 @@ class PRODDISP_Elementor {
 		add_action('elementor/editor/after_enqueue_scripts', array($this, 'enqueue_editor_scripts'));
 		add_action('elementor/preview/enqueue_styles', array($this, 'enqueue_preview_assets'));
 		add_action('wp_ajax_proddisp_get_showcase_info', array($this, 'ajax_get_showcase_info'));
+		add_action('elementor/controls/register', array($this, 'register_icon_picker_control'));
 	}
 
 	/**
@@ -106,6 +107,24 @@ class PRODDISP_Elementor {
 	}
 
 	/**
+	 * Register custom icon picker control for Elementor
+	 */
+	public function register_icon_picker_control($controls_manager) {
+		require_once PRODDISP_PLUGIN_DIR . 'inc/elementor/class-proddisp-icon-picker-control.php';
+		
+		if (class_exists('PRODDISP_Icon_Picker_Control')) {
+			$control_instance = new PRODDISP_Icon_Picker_Control();
+			
+			// Try both registration methods for compatibility
+			if (method_exists($controls_manager, 'register')) {
+				$controls_manager->register($control_instance);
+			} elseif (method_exists($controls_manager, 'register_control')) {
+				$controls_manager->register_control($control_instance->get_type(), $control_instance);
+			}
+		}
+	}
+
+	/**
 	 * Enqueue editor scripts
 	 */
 	public function enqueue_editor_scripts() {
@@ -123,12 +142,74 @@ class PRODDISP_Elementor {
 
 			wp_localize_script('proddisp-elementor-editor', 'proddisp_elementor', array(
 				'nonce' => wp_create_nonce('proddisp_elementor_nonce'),
+				'fontAwesome' => array(
+					'version' => '6.4.0',
+					'loaded' => true,
+					'icons' => PRODDISP_Assets::get_instance()->get_fontawesome_icons_public()
+				)
 			));
 		} else {
 			if (defined('WP_DEBUG') && WP_DEBUG) {
 				error_log('Product Display: Elementor widget JS file not found: ' . $js_file);
 			}
 		}
+
+		// Enqueue FontAwesome for Elementor editor
+		wp_enqueue_style('wcps-font-awesome');
+		
+		// Add custom CSS for icon previews in Elementor
+		wp_add_inline_style('wcps-font-awesome', '
+			.proddisp-icon-preview {
+				background: #f8f9fa;
+				padding: 10px;
+				border-radius: 4px;
+				margin-top: 8px;
+				border-left: 3px solid #71d7f7;
+			}
+			.proddisp-icon-preview strong {
+				display: block;
+				margin-bottom: 6px;
+				color: #495157;
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.5px;
+			}
+			.proddisp-icon-preview .icon-display {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				color: #71d7f7;
+				font-weight: 500;
+			}
+			.proddisp-icon-preview .icon-display i {
+				font-size: 16px;
+				width: 20px;
+				text-align: center;
+			}
+		');
+
+		// Add JavaScript for icon preview updates
+		wp_add_inline_script('proddisp-elementor-editor', '
+			jQuery(document).ready(function($) {
+				// Update icon previews when select values change
+				function updateIconPreview(controlName, iconClass) {
+					var $preview = $(".proddisp-icon-preview[data-icon-control=\"" + controlName + "\"] .icon-display");
+					if ($preview.length && iconClass) {
+						$preview.html("<i class=\"" + iconClass + "\"></i> " + iconClass);
+					}
+				}
+
+				// Listen for control changes
+				$(document).on("change", "[data-setting]", function() {
+					var controlName = $(this).data("setting");
+					var iconClass = $(this).val();
+					
+					if (controlName && controlName.indexOf("_icon") !== -1) {
+						updateIconPreview(controlName, iconClass);
+					}
+				});
+			});
+		');
 	}
 
 	/**

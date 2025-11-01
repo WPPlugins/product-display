@@ -22,20 +22,18 @@ class PRODDISP_Showcase extends PRODDISP_Layout_Base {
         parent::__construct($settings);
     }
     public function render($products) {
-        // Default to style 1
-        $style = 'showcase-locked.jpg.gif';
-        if (!empty($this->settings['proddisp_layout_mode'])) {
-            if ($this->settings['proddisp_layout_mode'] === 'showcase-2') {
-                $style = 'showcase-locked-style-2.gif';
-            } elseif ($this->settings['proddisp_layout_mode'] === 'showcase-3') {
-                $style = 'showcase-locked-style-3.gif';
-            }
+        // Handle pro layout modes using the base class method
+        $pro_result = $this->handle_pro_layout_mode('showcase-2', 'PRODDISP_PRO_Showcase', 'showcase-locked-style-2.gif', $products);
+        if ($pro_result !== false) {
+            return $pro_result;
         }
-        // $image_url = PRODDISP_PLUGIN_URL . 'assets/screenshots/' . $style;
-        $image_url = 'https://functiondeck.com/wp-content/uploads/2025/06/' . $style;
-        echo '<div class="proddisp-locked-layout">';
-        echo '<img class="wcps-pro-locked" src="' . esc_url($image_url) . '" alt="Showcase Pro Layout Locked" style="max-width:100%;height:auto;" />';
-        echo '<div class="proddisp-locked-message">This layout is available in the Pro version. <span class="wcps-upgrade-pro-btn toast-tag-pro">Upgrade to Pro</span> to unlock!</div>';
-        echo '</div>';
+
+        $pro_result = $this->handle_pro_layout_mode('showcase-3', 'PRODDISP_PRO_Showcase', 'showcase-locked-style-3.gif', $products);
+        if ($pro_result !== false) {
+            return $pro_result;
+        }
+
+        // Default showcase layout (style 1) is also pro - show locked layout
+        return $this->render_locked_layout('showcase-locked.jpg.gif');
     }
 } 

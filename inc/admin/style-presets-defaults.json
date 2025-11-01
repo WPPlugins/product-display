@@ -88,20 +88,21 @@
         "hover_transition": 0.3,
         "show_compare": "yes",
         "compare_display_mode": "icon_text",
-        "compare_icon": "fa-chart-bar",
+        "compare_icon": "fas fa-chart-bar",
         "show_wishlist": "yes",
         "wishlist_display_mode": "icon_text",
-        "wishlist_icon": "fa-heart",
+        "wishlist_icon": "fas fa-heart",
         "show_quickview": "yes",
         "quickview_display_mode": "icon_text",
-        "quickview_icon": "fa-eye",
+        "quickview_icon": "fas fa-eye",
         "show_addtocart": "yes",
         "addtocart_display_mode": "icon_text",
-        "addtocart_icon": "fa-shopping-cart",
+        "addtocart_icon": "fas fa-shopping-cart",
         "action_position": "hover",
         "enable_ajax": "no",
         "enable_filters": "no",
-        "enable_pagination": "no"
+        "enable_pagination": "no",
+        "pagination_per_page": 4
     },
     "presets": {
         "basic-grid": {

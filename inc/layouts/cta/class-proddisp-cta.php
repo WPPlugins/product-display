@@ -55,14 +55,32 @@ class PRODDISP_CTA extends PRODDISP_Layout_Base {
 	private function render_product( $product ) {
 		$product_id = $product->get_id();
 		$permalink = get_permalink($product_id);
-		$image = $product->get_image('woocommerce_single', [ 'class' => 'wcps-cta-image' ]);
+		
+		// SEO optimized image with proper alt text
+		$alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
+		if (empty($alt_text)) {
+			$alt_text = $product->get_name();
+		}
+		$image = $product->get_image('woocommerce_single', [ 
+			'class' => 'wcps-cta-image',
+			'alt' => esc_attr($alt_text),
+			'loading' => 'lazy'
+		]);
+		
 		$title = $product->get_name();
 		$rating_html = wc_get_rating_html($product->get_average_rating(), $product->get_rating_count());
 		$price_html = $product->get_price_html();
 		$add_to_cart = $this->render_add_to_cart_button($product);
 		$actions = $this->render_product_actions($product);
 
-		$output = '<div class="wcps-cta-item">';
+		$output = '<div class="wcps-cta-item" itemscope itemtype="https://schema.org/Product">';
+		
+		// Add structured data
+		$output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
+		$output .= '<meta itemprop="url" content="' . esc_url($permalink) . '">';
+		if ($product->get_sku()) {
+			$output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
+		}
 		$output .= '<div class="wcps-cta-inner">';
 		// Left: Image and actions
 		$output .= '<div class="wcps-cta-left">';
@@ -71,11 +89,22 @@ class PRODDISP_CTA extends PRODDISP_Layout_Base {
 		$output .= '</div>';
 		// Right: Details
 		$output .= '<div class="wcps-cta-right">';
-		$output .= '<h3 class="wcps-cta-title"><a href="' . esc_url($permalink) . '">' . esc_html($title) . '</a></h3>';
-		if ( $rating_html ) {
-			$output .= '<div class="wcps-cta-rating">' . $rating_html . '</div>';
+		$output .= '<h2 class="wcps-cta-title" itemprop="name"><a href="' . esc_url($permalink) . '">' . esc_html($title) . '</a></h2>';
+		if ( $rating_html && $product->get_rating_count() > 0 ) {
+			$output .= '<div class="wcps-cta-rating" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">';
+			$output .= '<meta itemprop="ratingValue" content="' . esc_attr($product->get_average_rating()) . '">';
+			$output .= '<meta itemprop="reviewCount" content="' . esc_attr($product->get_rating_count()) . '">';
+			$output .= '<meta itemprop="bestRating" content="5">';
+			$output .= '<meta itemprop="worstRating" content="1">';
+			$output .= $rating_html;
+			$output .= '</div>';
 		}
-		$output .= '<div class="wcps-cta-price">' . $price_html . '</div>';
+		$output .= '<div class="wcps-cta-price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">';
+		$output .= '<meta itemprop="price" content="' . esc_attr($product->get_price()) . '">';
+		$output .= '<meta itemprop="priceCurrency" content="' . esc_attr(get_woocommerce_currency()) . '">';
+		$output .= '<meta itemprop="availability" content="' . ($product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock') . '">';
+		$output .= $price_html;
+		$output .= '</div>';
 		$output .= '<div class="wcps-cta-add-to-cart">' . $add_to_cart . '</div>';
 		$output .= '</div>';
 		$output .= '</div>';

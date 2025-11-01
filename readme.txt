@@ -4,7 +4,7 @@ Tags: Product layouts, Product showcase, Product Table, Product gallery, Product
 Requires at least: 5.9
 Tested up to: 6.8
 Requires PHP: 7.2
-Stable tag: 1.2.3
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -155,11 +155,17 @@ A: Yes! Product Display is fully compatible with both HPOS (High-Performance Ord
 For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display-changelog).
 
 
+### 2.0.0 – 25 July 2025
+- ✨ Fully revamped using React
+- ✨ Introduce 18 new Caption layouts
+
 ### 1.2.3 – 31 Oct 2025
-- ✨ Maintenance release 
+- ✨ Maintenance release
 
 ### 1.2.2 – 25 July 2025
-  ✨ Customization option optimize 
+- ✨ Customization option optimize 
+- 🐞 Bug Fixing:
+  - Elementor widget settings fields  
   - Fixed refresh layout creating error issues 
 
 ### 1.2.1 – 19 July 2025

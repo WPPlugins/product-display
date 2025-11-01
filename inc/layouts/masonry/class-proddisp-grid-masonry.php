@@ -117,17 +117,35 @@ class PRODDISP_Masonry extends PRODDISP_Layout_Base {
         $data_attrs = 'data-width="' . esc_attr($size_pattern['width']) . '" ';
         $data_attrs .= 'data-height="' . esc_attr($size_pattern['height']) . '"';
 
-        $output = '<div class="wcps-masonry-item ' . esc_attr($width_class) . ' ' . esc_attr($height_class) . '" ' . $data_attrs . '>';
+        $output = '<div class="wcps-masonry-item ' . esc_attr($width_class) . ' ' . esc_attr($height_class) . '" ' . $data_attrs . ' itemscope itemtype="https://schema.org/Product">';
         $output .= '<div class="wcps-product">';
+        
+        // Add structured data
+        $output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
+        $output .= '<meta itemprop="url" content="' . esc_url(get_permalink($product->get_id())) . '">';
+        if ($product->get_sku()) {
+            $output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
+        }
 
         // Product image with aspect ratio controlled by CSS
         $output .= '<div class="wcps-product-image" style="padding-bottom:' . (($size_pattern['height'] / $size_pattern['width']) * 75) . '%;">';
         $output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">';
 
         if ( $product->get_image_id() ) {
-            $output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'], false, array( 'class' => 'wcps-image' ));
+            $alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
+            if (empty($alt_text)) {
+                $alt_text = $product->get_name();
+            }
+            $output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'] ?? 'woocommerce_thumbnail', false, array( 
+                'class' => 'wcps-image',
+                'loading' => 'lazy',
+                'alt' => esc_attr($alt_text)
+            ));
         } else {
-            $output .= wc_placeholder_img($this->settings['image_size']);
+            $output .= wc_placeholder_img($this->settings['image_size'] ?? 'woocommerce_thumbnail', array(
+                'class' => 'wcps-image',
+                'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display'))
+            ));
         }
 
         $output .= '</a>';
@@ -144,17 +162,26 @@ class PRODDISP_Masonry extends PRODDISP_Layout_Base {
 
         // Product title
         if (isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes') {
-            $output .= '<h3 class="wcps-product-title"><a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a></h3>';
+            $output .= '<h2 class="wcps-product-title" itemprop="name"><a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a></h2>';
         }
 
         // Product price
         if (isset($this->settings['show_price']) && $this->settings['show_price'] === 'yes') {
-            $output .= '<div class="wcps-product-price">' . $product->get_price_html() . '</div>';
+            $output .= '<div class="wcps-product-price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">';
+            $output .= '<meta itemprop="price" content="' . esc_attr($product->get_price()) . '">';
+            $output .= '<meta itemprop="priceCurrency" content="' . esc_attr(get_woocommerce_currency()) . '">';
+            $output .= '<meta itemprop="availability" content="' . ($product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock') . '">';
+            $output .= $product->get_price_html();
+            $output .= '</div>';
         }
 
         // Product rating
         if (isset($this->settings['show_rating']) && $this->settings['show_rating'] === 'yes' && $product->get_rating_count() > 0) {
-            $output .= '<div class="wcps-product-rating">';
+            $output .= '<div class="wcps-product-rating" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">';
+            $output .= '<meta itemprop="ratingValue" content="' . esc_attr($product->get_average_rating()) . '">';
+            $output .= '<meta itemprop="reviewCount" content="' . esc_attr($product->get_rating_count()) . '">';
+            $output .= '<meta itemprop="bestRating" content="5">';
+            $output .= '<meta itemprop="worstRating" content="1">';
             $output .= wc_get_rating_html($product->get_average_rating(), $product->get_rating_count());
             $output .= '</div>';
         }
@@ -164,7 +191,7 @@ class PRODDISP_Masonry extends PRODDISP_Layout_Base {
             $short_description = $product->get_short_description();
             if (!empty($short_description)) {
                 $word_count = ($size_pattern['width'] * $size_pattern['height'] > 1.5) ? 20 : 12;
-                $output .= '<div class="wcps-product-description">' . wp_trim_words($short_description, $word_count, '...') . '</div>';
+                $output .= '<div class="wcps-product-description" itemprop="description">' . wp_trim_words($short_description, $word_count, '...') . '</div>';
             }
         }
 

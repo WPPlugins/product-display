@@ -37,9 +37,7 @@ class PRODDISP_Loader {
 	public function __construct() {
 		$this->includes();
 		$this->init_hooks();
-		
-		// Initialize Elementor integration
-		$this->init_elementor_integration();
+		$this->register_query_vars();
 	}
 
 	/**
@@ -48,49 +46,105 @@ class PRODDISP_Loader {
 	 * This method includes all the required classes and files for the plugin to function.
 	 */
 	private function includes() {
-		// Core classes.
+		// Always include assets class
 		require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-assets.php';
-		require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-shortcode.php';
-
-		// Admin classes.
-		if ( is_admin() ) {
-			require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-enhanced-controls.php';
-			require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-admin.php';
-		}
-
-		// Layout classes.
+		
+		// Include base layout class
 		require_once PRODDISP_PLUGIN_DIR . 'inc/base/class-proddisp-layout-base.php';
-
+		
+		// Include layout classes
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/grid/class-proddisp-grid.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/card/class-proddisp-grid-card.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/list/class-proddisp-list.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/masonry/class-proddisp-grid-masonry.php';
-
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/slider/class-proddisp-slider.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/table/class-proddisp-table.php';
-
-		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/gallery/class-proddisp-gallery.php'; 
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/flip/class-proddisp-flip.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/gallery/class-proddisp-gallery.php';
 		
 		if ( $this->is_pro_active() ) {
 			require_once PRODDISP_PRO_PLUGIN_DIR . 'inc/layouts/showcase/class-proddisp-pro-showcase.php';
 		} else {
 			require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/showcase/class-proddisp-showcase-free.php';
 		}
-		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/slider/class-proddisp-slider.php';  
-		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/category-tabs/class-proddisp-category-tabs.php'; 
 
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/category-tabs/class-proddisp-category-tabs.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/cta/class-proddisp-cta.php';
-		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/flip/class-proddisp-flip.php';
-		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/list/class-proddisp-list.php';
-
-		// Feature classes.
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/caption/class-proddisp-caption.php';
+		
+		// Include shortcode class
+		require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-shortcode.php';
+		
+		// Include feature classes
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-compare.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-quickview.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-wishlist.php';
+		
+		if ( is_admin() ) {
+			require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-admin.php';
+		}
+
+		// Include Elementor integration if Elementor is active
+		if ( $this->is_elementor_active() ) {
+			require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-elementor.php';
+		}
+
+		// Include Gutenberg integration if Gutenberg is active
+		if ( $this->is_gutenberg_active() ) {
+			require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-gutenberg.php';
+		}
+
 	}
 
 	/**
-	 * Check if the Pro version is active.
-	 *
-	 * @return bool True if Pro version is active, false otherwise.
+	 * Initialize hooks.
+	 */
+	private function init_hooks() {
+		
+		// Initialize shortcode
+		PRODDISP_Shortcode::get_instance();
+		
+		// Initialize features
+		PRODDISP_Compare::get_instance();
+		PRODDISP_Quickview::get_instance();
+		PRODDISP_Wishlist::get_instance();
+		
+		// Initialize admin if in admin area.
+		if ( is_admin() ) {
+			PRODDISP_Admin::get_instance();
+		}
+
+		// Initialize Elementor integration if Elementor is active
+		if ( $this->is_elementor_active() ) {
+			PRODDISP_Elementor::get_instance();
+		}
+
+		// Initialize Gutenberg integration if Gutenberg is active
+		if ( $this->is_gutenberg_active() ) {
+			PRODDISP_Gutenberg::get_instance();
+		}
+
+		// Initialize Gutenberg integration if Gutenberg is active
+		if ( $this->is_gutenberg_active() ) {
+			PRODDISP_Gutenberg::get_instance();
+		}
+
+		// Add plugin action links.
+		add_filter('plugin_action_links_' . PRODDISP_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ));
+	}
+
+	/**
+	 * Add plugin action links.
+	 */
+	public function add_plugin_action_links( $links ) {
+		$plugin_links = array(
+			'<a href="' . admin_url('admin.php?page=product-display') . '">' . __('Settings', 'product-display') . '</a>',
+		);
+		return array_merge($plugin_links, $links);
+	}
+
+	/**
+	 * Check if Pro version is active.
 	 */
 	public static function is_pro_active() {
 		// First check if the pro plugin file exists
@@ -122,25 +176,14 @@ class PRODDISP_Loader {
 	}
 
 	/**
-	 * Check if user has premium license.
-	 * Use this in PRO plugin to check if user can access premium features.
-	 * 
-	 * @return bool True if user has valid premium license, false otherwise.
-	 */
-	public function has_premium_license(): bool {
-		return pd_fs()->can_use_premium_code__premium_only();
-	}
-
-
-	/**
-	 * Render locked pro layout.
+	 * Render locked layout for pro features.
 	 *
 	 * @param string $image_filename The locked layout image filename.
 	 * @return string HTML output for locked layout.
 	 */
 	public static function render_locked_layout($image_filename) {
-		// $image_url = PRODDISP_PLUGIN_URL . 'assets/screenshots/' . $image_filename;
-		$image_url = 'https://functiondeck.com/wp-content/uploads/2025/06/' . $image_filename;
+		// Use external URL for locked layout images like the old version
+		$image_url = 'https://wpazleen.com/wp-content/uploads/2025/product-display/' . $image_filename;
 		$output = '<div class="proddisp-locked-layout">';
 		$output .= '<img src="' . esc_url($image_url) . '" alt="Pro Layout Locked" style="max-width:100%;height:auto;" />';
 		$output .= '<div class="proddisp-locked-message">This layout is available in the Pro version. <span class="wcps-upgrade-pro-btn toast-tag-pro" tabindex="0">Upgrade to Pro</span> to unlock!</div>';
@@ -149,9 +192,9 @@ class PRODDISP_Loader {
 	}
 
 	/**
-	 * Load pro layout class using Composer autoloading.
+	 * Load pro layout class and render.
 	 *
-	 * @param string $layout_class The pro layout class name.
+	 * @param string $layout_class Pro layout class name.
 	 * @param array $settings Layout settings.
 	 * @param array $products Products array.
 	 * @return string HTML output from pro layout.
@@ -182,63 +225,48 @@ class PRODDISP_Loader {
 	}
 
 	/**
-	 * Initialize hooks.
+	 * Register custom query vars for pagination.
 	 */
-	private function init_hooks() {
-		// Initialize assets.
-		PRODDISP_Assets::get_instance();
+	private function register_query_vars() {
+		add_filter('query_vars', array($this, 'add_query_vars'));
+	}
 
-		// Initialize shortcode.
-		PRODDISP_Shortcode::get_instance();
+	/**
+	 * Add custom query vars.
+	 *
+	 * @param array $vars Existing query vars.
+	 * @return array Modified query vars.
+	 */
+	public function add_query_vars($vars) {
+		$vars[] = 'wcps_page';
+		return $vars;
+	}
 
-		// Initialize admin if in admin area.
-		if ( is_admin() ) {
-			PRODDISP_Admin::get_instance();
+	/**
+	 * Check if Elementor is active and loaded.
+	 */
+	private function is_elementor_active() {
+		// Check if Elementor plugin is active
+		include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
+		
+		if ( ! \is_plugin_active( 'elementor/elementor.php' ) ) {
+			return false;
 		}
 
-		// Initialize features.
-		PRODDISP_Compare::get_instance();
-		PRODDISP_Wishlist::get_instance();
-		PRODDISP_Quickview::get_instance();
-
-		// Add plugin action links.
-		add_filter('plugin_action_links_' . PRODDISP_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ));
+		// Check if Elementor is loaded
+		return did_action( 'elementor/loaded' ) || class_exists( '\Elementor\Plugin' );
 	}
 
 	/**
-	 * Add plugin action links.
+	 * Check if Gutenberg is active and available.
 	 */
-	public function add_plugin_action_links( $links ) {
-		$plugin_links = array(
-			'<a href="' . admin_url('admin.php?page=product-display') . '">' . __('Settings', 'product-display') . '</a>',
-		);
-		return array_merge($plugin_links, $links);
-	}
-
-	
-	/**
-	 * Initialize Elementor integration
-	 */
-	public function init_elementor_integration() {
-		// Check if Elementor is installed and active
-		if (!did_action('elementor/loaded')) {
-			// Hook into elementor/loaded to initialize when Elementor is ready
-			add_action('elementor/loaded', array($this, 'init_elementor'));
-			return;
+	private function is_gutenberg_active() {
+		// Check if block editor is available (WordPress 5.0+)
+		if ( ! function_exists( 'register_block_type' ) ) {
+			return false;
 		}
-		
-		// Elementor is already loaded, initialize immediately
-		$this->init_elementor();
-	}
 
-	/**
-	 * Initialize Elementor integration when Elementor is loaded
-	 */
-	public function init_elementor() {
-		// Include Elementor integration files
-		require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-elementor.php';
-		
-		// Initialize Elementor integration
-		PRODDISP_Elementor::get_instance();
+		// Check if Gutenberg plugin is active or WordPress has built-in block editor
+		return function_exists( 'gutenberg_init' ) || version_compare( get_bloginfo( 'version' ), '5.0', '>=' );
 	}
 }

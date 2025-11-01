@@ -36,11 +36,11 @@ class PRODDISP_Shortcode {
 	 */
 	public function __construct() {
 		add_shortcode('product_display', array( $this, 'render_shortcode' ));
-
+		
+		// Add AJAX handlers for pagination and filtering
 		add_action('wp_ajax_proddisp_load_products', array( $this, 'ajax_load_products' ));
 		add_action('wp_ajax_nopriv_proddisp_load_products', array( $this, 'ajax_load_products' ));
 	}
-
 
 	/**
 	 * Render the product showcase shortcode.
@@ -54,7 +54,7 @@ class PRODDISP_Shortcode {
 			$atts = array();
 		}
 
-		// Preserve the original attributes (including Elementor overrides)
+		// Preserve the original attributes
 		$original_atts = $atts;
 		$original_id = isset($atts['id']) ? $atts['id'] : '';
 
@@ -73,7 +73,7 @@ class PRODDISP_Shortcode {
 				// Restore the original ID
 				$atts['id'] = $original_id;
 
-				// Apply original attributes as overrides (this preserves Elementor overrides)
+				// Apply original attributes as overrides
 				foreach ($original_atts as $key => $value) {
 					if ($key !== 'id' && !empty($value)) {
 						$atts[$key] = $value;
@@ -82,139 +82,164 @@ class PRODDISP_Shortcode {
 
 			} else {
 				// Showcase with this ID doesn't exist anymore.
-				return '<p>' . sprintf(__('Showcase ID "%s" not found. Its maybe deleted.', 'product-display'), esc_html($atts['id'])) . '</p>';
+				return '<p>' . sprintf(__('Showcase ID "%s" not found. It may have been deleted.', 'product-display'), esc_html($atts['id'])) . '</p>';
 			}
 		}
 
 		// Enqueue required assets.
 		PRODDISP_Assets::get_instance()->enqueue_frontend_assets();
-		PRODDISP_Assets::get_instance()->enqueue_feature_assets();
 
-		// Parse attributes. 
-		// Update Save 2
+		// Parse attributes with defaults
 		$atts = shortcode_atts(array(
 			'id' 			  => '',
 			'layout'          => 'grid',
 			'proddisp_layout_mode' => 'basic-grid',
-			
-			
+			'product_source'  => 'manual',
 			'products'        => '',
 			'category'        => '',
-
 			'tag'             => '',
 			'brand'           => '',
 			'attribute'       => '',
 			'attribute_terms' => '',
-
-			'product_source'  => 'manual',
-			'limit'           => 4,
+			'limit'           => 8,
 			'columns'         => 4,
 			'orderby'         => 'date',
 			'order'           => 'DESC',
-
-			'show_compare'    => 'yes',
-			'compare_display_mode'    => 'icon_text',
-			'compare_icon'    => 'fa-chart-bar',
-
-			'show_wishlist'   => 'yes',
-			'wishlist_display_mode'   => 'icon_text',
-			'wishlist_icon'   => 'fa-heart',
-
-			'show_quickview'  => 'yes',
-			'quickview_display_mode'  => 'icon_text',
-			'quickview_icon'  => 'fa-eye',
-
-			'show_addtocart'  => 'yes',
-			'addtocart_display_mode'  => 'icon_text',
-			'addtocart_icon'  => 'fa-shopping-cart',
-
-			'action_position' => '',  // hover or below.
-			// Layout specific attributes.
 			'image_size'      => 'woocommerce_thumbnail',
 			'show_title'      => 'yes',
 			'show_price'      => 'yes',
 			'show_rating'     => 'yes',
 			'show_description' => 'no',
-			'excerpt_length'  => 20,
-			// Slider specific.
-			'autoplay'        => 'yes',
-			'arrows'          => 'yes',
-			'dots'            => 'yes',
-			'slide_speed'     => 3000,
-			// Design options.
-			'product_title'   => '#0170B9',
-			'price_delete_color'      => '#333333',
-			'border_radius'   => '4',
-		
-
-			'description_color' => '',
-			'price_color' => '',
-			'star_color' => '',
-			'border_style' => '',
-			'border_width' => '',
-			'image_aspect_ratio' => '',
-		
-			'image_border_radius' => '',
+			'excerpt_length'  => 15,
+			'show_addtocart'  => 'yes',
+			'show_compare'    => 'no',
+			'show_quickview'  => 'no',
+			'show_wishlist'   => 'no',
+			'action_position' => 'hover',
+			'addtocart_display_mode' => 'icon_text',
+			'addtocart_icon' => '',
+			'compare_display_mode' => 'icon_only',
+			'compare_icon' => '',
+			'quickview_display_mode' => 'icon_only',
+			'quickview_icon' => '',
+			'wishlist_display_mode' => 'icon_only',
+			'wishlist_icon' => '',
+			// Container style attributes
+			'container_background' => '',
+			'container_padding' => '',
+			'container_margin' => '',
+			// Grid attributes
+			'grid_gap' => '',
+			'grid_width' => '',
+			// Product style attributes
+			'product_background' => '',
+			'product_content_padding' => '',
+			'product_title' => '',
+			'product_title_hover_color' => '',
 			'title_size' => '',
 			'title_weight' => '',
+			'description_color' => '',
+			'desc_size' => '',
+			'price_delete_color' => '',
+			'price_color' => '',
 			'price_size' => '',
 			'price_weight' => '',
-			'desc_size' => '',
+			'star_size' => '',
+			'star_color' => '',
 			'text_align' => '',
+			// Border attributes
+			'border_radius' => '',
+			'border_style' => '',
+			'border_width' => '',
+			'border_color' => '',
+			// Image attributes
+			'product_image_width' => '',
+			'product_image_height' => '',
+			'image_aspect_ratio' => '',
+			'image_border_radius' => '',
+			// Badge attributes
+			'product_badge_background' => '',
+			'product_badge_font_color' => '',
+			'product_badge_font_size' => '',
+			'product_badge_font_weight' => '',
+			'product_badge_text_align' => '',
+			'product_badge_text_transform' => '',
+			'product_badge_border_radius' => '',
+			'product_badge_padding' => '',
+			'product_badge_margin' => '',
+			// Button attributes
 			'button_border_radius' => '',
-			'button_bg_color' => '#0170B9',
+			'button_bg_color' => '',
 			'button_text_color' => '',
 			'button_hover_bg' => '',
 			'button_hover_text_color' => '',
-
-	
-			// AJAX and filtering options.
-			'enable_ajax'     => 'no',
-			'enable_filters'  => 'no',
+			'button_font_size' => '',
+			'button_padding' => '',
+			'button_margin' => '',
+			'button_border' => '',
+			'button_hover_border' => '',
+			'button_animation' => '',
+			// Product layout attributes
+			'product_width' => '',
+			'product_flex' => '',
+			'product_content_background' => '',
+			'product_content_margin' => '',
+			'product_content_direction' => '',
+			// Effects attributes
+			'box_shadow' => '',
+			'image_hover_effect' => '',
+			'hover_effect' => '',
+			'hover_transition' => '',
+			// AJAX and filtering options
+			'enable_ajax' => 'no',
+			'enable_filters' => 'no',
 			'enable_pagination' => 'no',
-
-			// New fields with default values from wcps-styles.scss
-			'container_background' => '#ffffff3b',
-			'container_padding' => '25px',
-			'container_margin' => '0px',
-			'grid_gap' => '20px',
-			'grid_width' => '100%',
-			'product_background' => '#fff',
-			'product_content_padding'  => '15',
-
-			'product_image_width' => '100%',
-			'product_image_height' => 'auto',
-			'product_badge_font_size' => '12px',
-			'product_badge_font_weight' => 'normal',
-			'product_badge_text_transform' => 'none',
-			'product_badge_border_radius' => '20px',
-			'product_badge_padding' => '5px',
-			'product_badge_background' => 'rgb(54, 182, 217)',
-			'product_badge_font_color' => '#ffffff',
-			'product_badge_text_align' => 'center',
-			'product_badge_margin' => '0',
-			
-
-			'button_font_size' => '14px',
-			'button_padding' => '10px 20px',
-			'button_margin' => '0',
-		
-			
-			'product_title_hover_color' => '#0170B9',
-			'star_size' => '14px',
-
+			'pagination_per_page' => 4,
+			// Slider specific attributes
+			'autoplay' => 'yes',
+			'arrows' => 'yes',
+			'dots' => 'yes',
+			'slide_speed' => 3000,
 		), $atts, 'product_display');
 
-		// Get products.
-		
-		$products_data = $this->get_products($atts);
-		$products = $products_data['products'];
-    	$products_query = $products_data['query'];
-
-		if ( empty($products) ) {
-			return '<p>' . __('No products found.', 'product-display') . '</p>';
+		// Handle URL parameters for non-AJAX filtering
+		if ( 'no' === $atts['enable_ajax'] && 'yes' === $atts['enable_filters'] ) {
+			// Check for category filter in URL
+			if ( isset($_GET['wcps_category']) && !empty($_GET['wcps_category']) ) {
+				$atts['category'] = sanitize_text_field($_GET['wcps_category']);
+			}
+			
+			// Check for tag filter in URL
+			if ( isset($_GET['wcps_tag']) && !empty($_GET['wcps_tag']) ) {
+				$atts['tag'] = sanitize_text_field($_GET['wcps_tag']);
+			}
+			
+			// Check for brand filter in URL
+			if ( isset($_GET['wcps_brand']) && !empty($_GET['wcps_brand']) ) {
+				$atts['brand'] = sanitize_text_field($_GET['wcps_brand']);
+			}
 		}
 
+		// Handle pagination - check multiple sources for current page
+		$current_page = $this->get_current_page();
+		
+		if ( 'yes' === $atts['enable_pagination'] ) {
+			// Use pagination_per_page for query when pagination is enabled
+			$original_limit = $atts['limit'];
+			$atts['limit'] = intval($atts['pagination_per_page']);
+			$atts['paged'] = $current_page;
+		}
+
+		// Get products.
+		$products_data = $this->get_products($atts);
+		$products = $products_data['products'];
+		$query = $products_data['query'];
+
+		if ( empty($products) ) {
+			return '<p class="wcps-no-products">' . esc_html__('No products found.', 'product-display') . '</p>';
+		}
+
+		// Get layout class
 		$layout_class = $this->get_layout_class($atts['layout'], $atts['proddisp_layout_mode']);
 
 		if ( ! $layout_class ) {
@@ -224,63 +249,700 @@ class PRODDISP_Shortcode {
 		// Get layout instance.
 		$layout = new $layout_class($atts);
 
-		// Slider specific assets.
-		if ( 'slider' === $atts['layout'] ) {
-			PRODDISP_Assets::get_instance()->enqueue_slider_assets();
-		}
-
-		// Generate unique ID for this shortcode instance.
-		$unique_id = 'proddisp_' . $atts['id'];
-
-		// Add custom inline styles.
-		$style_attr = $this->add_inline_styles($atts, $unique_id);
-
-		// Add data-settings attribute for AJAX
-		$data_settings = esc_attr(json_encode($atts));
-
-		// Render the layout with layout mode class only from layout mode class.
+		// Generate unique ID for this showcase instance
+		$showcase_id = 'wcps-' . (!empty($atts['id']) ? $atts['id'] : uniqid());
 		$layout_mode_class = sanitize_html_class($atts['proddisp_layout_mode']);
 
-		$container_attrs = array(
-			'id' => $unique_id,
-			'class' => 'wcps-container wcps-layout-' . $layout_mode_class,
-			'data-settings' => $data_settings, // Need for ajax pagination 
-		);
+		// Start output buffering
+		ob_start();
 
-		// Convert attributes array to HTML attributes string.
-		$container_attr_str = $this->array_to_attributes($container_attrs) . ' ' . $style_attr;
+		// Generate CSS variables from attributes
+		$css_variables = $this->generate_css_variables($atts);
+		$style_attr = !empty($css_variables) ? ' style="' . esc_attr($css_variables) . '"' : '';
 
-		$output = '<div ' . $container_attr_str . '>';
 
-		// Add filters if enabled.
+
+		// Add wrapper with unique ID and CSS variables
+		echo '<div id="' . esc_attr($showcase_id) . '" class="wcps-container wcps-layout-' . esc_attr($layout_mode_class) . '"' . $style_attr . '>';
+
+		// Debug: Add some debug info (remove this in production)
+		if (current_user_can('manage_options') && isset($_GET['debug_wcps'])) {
+			echo '<div style="background: #f0f0f0; padding: 10px; margin: 10px 0; border: 1px solid #ccc;">';
+			echo '<strong>Debug Info:</strong><br>';
+			echo 'enable_filters: ' . $atts['enable_filters'] . '<br>';
+			echo 'enable_pagination: ' . $atts['enable_pagination'] . '<br>';
+			echo 'pagination_per_page: ' . $atts['pagination_per_page'] . '<br>';
+			echo 'limit: ' . $atts['limit'] . '<br>';
+			echo 'current_page: ' . $current_page . '<br>';
+			echo 'max_num_pages: ' . (isset($query) ? $query->max_num_pages : 'N/A') . '<br>';
+			echo 'found_posts: ' . (isset($query) ? $query->found_posts : 'N/A') . '<br>';
+			echo 'products_count: ' . count($products) . '<br>';
+			echo 'query_args: ' . print_r($query->query_vars ?? [], true) . '<br>';
+			echo '</div>';
+		}
+
+		// Add filters if enabled
 		if ( 'yes' === $atts['enable_filters'] ) {
-			$output .= $this->render_filters($atts);
+			echo $this->render_filters($products, $atts);
+		}
+		
+		// Temporary: Force show filters for testing (remove this)
+		if (current_user_can('manage_options') && isset($_GET['force_filters'])) {
+			echo '<div style="background: yellow; padding: 5px;">FORCED FILTERS:</div>';
+			echo $this->render_filters($products, $atts);
 		}
 
-		// Main content container with products.
-		$output .= '<div class="wcps-products-container">';
-		$output .= $layout->render($products);
-		$output .= '</div>'; // end .wcps-products-container.
+		// Render the layout
+		echo $layout->render($products);
 
-		// Add pagination if enabled.
-		if ( 'yes' === $atts['enable_pagination'] ) {
-			$output .= $this->render_pagination($products_query, $atts);
+		// Add pagination if enabled
+		if ( 'yes' === $atts['enable_pagination'] && isset($query) && $query->max_num_pages > 1 ) {
+			echo $this->render_pagination($query, $current_page);
+		}
+		
+		// Temporary: Force show pagination for testing (remove this)
+		if (current_user_can('manage_options') && isset($_GET['force_pagination'])) {
+			echo '<div style="background: yellow; padding: 5px;">FORCED PAGINATION:</div>';
+			echo $this->render_pagination($query, $current_page);
 		}
 
-		$output .= '</div>'; // end .wcps-container.
+		echo '</div>';
 
-		// Add script for AJAX if enabled.
+		// Add AJAX script if enabled
 		if ( 'yes' === $atts['enable_ajax'] ) {
-			$output .= $this->add_ajax_script($unique_id, $atts);
+			echo $this->add_ajax_script($showcase_id, $atts);
+		} else {
+			// Add basic pagination script for non-AJAX mode
+			echo $this->add_basic_pagination_script($showcase_id);
 		}
 
+		return ob_get_clean();
+	}
+
+	/**
+	 * Get current page number from various sources.
+	 *
+	 * @return int Current page number.
+	 */
+	private function get_current_page() {
+		$current_page = 1;
+		
+		// Check for custom pagination parameter first (most reliable for shortcodes)
+		if (isset($_GET['wcps_page']) && intval($_GET['wcps_page']) > 0) {
+			$current_page = intval($_GET['wcps_page']);
+		}
+		// Check for page query var (works on static pages)
+		elseif (get_query_var('page') && intval(get_query_var('page')) > 0) {
+			$current_page = get_query_var('page');
+		}
+		// Check for paged query var (works on archive pages)
+		elseif (get_query_var('paged') && intval(get_query_var('paged')) > 0) {
+			$current_page = get_query_var('paged');
+		}
+		
+		return max(1, intval($current_page));
+	}
+
+	/**
+	 * Render pagination controls.
+	 *
+	 * @param WP_Query $query The query object.
+	 * @param int $current_page Current page number.
+	 * @return string Pagination HTML.
+	 */
+	private function render_pagination($query, $current_page) {
+		if ( $query->max_num_pages <= 1 ) {
+			return '';
+		}
+
+		// Get current URL without pagination parameters
+		global $wp;
+		$current_url = home_url($wp->request);
+		
+		// Get current query string and remove pagination parameters
+		$query_string = $_SERVER['QUERY_STRING'] ?? '';
+		parse_str($query_string, $query_params);
+		
+		// Remove pagination parameters
+		unset($query_params['paged'], $query_params['page'], $query_params['wcps_page']);
+		
+		// Rebuild query string
+		$clean_query_string = http_build_query($query_params);
+		
+		// Build base URL
+		$base_url = $current_url;
+		if (!empty($clean_query_string)) {
+			$base_url .= '?' . $clean_query_string;
+		}
+		
+		// Determine pagination parameter
+		$paged_param = 'wcps_page';
+		
+		// Build pagination format
+		$separator = empty($clean_query_string) ? '?' : '&';
+		$format = $separator . $paged_param . '=%#%';
+
+		$pagination = paginate_links(array(
+			'base' => $base_url . '%_%',
+			'format' => $format,
+			'current' => max(1, $current_page),
+			'total' => $query->max_num_pages,
+			'prev_text' => '&larr; ' . __('Previous', 'product-display'),
+			'next_text' => __('Next', 'product-display') . ' &rarr;',
+			'type' => 'list',
+			'end_size' => 3,
+			'mid_size' => 3,
+		));
+
+		if ( $pagination ) {
+			return '<div class="wcps-pagination">' . $pagination . '</div>';
+		}
+
+		return '';
+	}
+
+	/**
+	 * Render filter controls.
+	 *
+	 * @param array $products Array of WooCommerce product objects.
+	 * @param array $atts Shortcode attributes.
+	 * @return string Filter HTML.
+	 */
+	private function render_filters($products, $atts) {
+		$categories = array();
+		
+		// Get all available product categories instead of just from current products
+		// This ensures filters work properly with pagination
+		$all_categories = get_terms(array(
+			'taxonomy' => 'product_cat',
+			'hide_empty' => true,
+			'orderby' => 'name',
+			'order' => 'ASC'
+		));
+		
+		if (!is_wp_error($all_categories) && !empty($all_categories)) {
+			foreach ($all_categories as $category) {
+				$categories[$category->slug] = $category->name;
+			}
+		}
+		
+		// Fallback: if no categories found via get_terms, collect from current products
+		if (empty($categories)) {
+			foreach ($products as $product) {
+				$product_categories = wp_get_post_terms($product->get_id(), 'product_cat');
+				foreach ($product_categories as $category) {
+					if (!isset($categories[$category->slug])) {
+						$categories[$category->slug] = $category->name;
+					}
+				}
+			}
+		}
+		
+		// No categories found
+		if (empty($categories)) {
+			return '';
+		}
+		
+		// Get current filter from URL (for non-AJAX mode) or from attributes
+		$current_filter = '';
+		if ( 'no' === $atts['enable_ajax'] && isset($_GET['wcps_category']) ) {
+			$current_filter = sanitize_text_field($_GET['wcps_category']);
+		} elseif ( !empty($atts['category']) ) {
+			$current_filter = $atts['category'];
+		}
+		
+		// Build filter navigation
+		$output = '<div class="wcps-filters" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px;">';
+		
+		// "All" filter - active if no current filter
+		$all_active_class = empty($current_filter) ? 'active' : '';
+		$all_style = empty($current_filter) ? 
+			'padding: 8px 16px; background-color: #4a6cf7; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; text-decoration: none;' :
+			'padding: 8px 16px; background-color: #f5f5f5; color: #333333; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; text-decoration: none;';
+		
+		$output .= '<a href="#" class="wcps-filter ' . $all_active_class . '" data-filter-type="category" data-filter-value="" style="' . $all_style . '">' . esc_html__('All', 'product-display') . '</a>';
+		
+		foreach ($categories as $slug => $name) {
+			// Check if this category is currently active
+			$is_active = ($current_filter === $slug);
+			$active_class = $is_active ? 'active' : '';
+			$style = $is_active ? 
+				'padding: 8px 16px; background-color: #4a6cf7; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; text-decoration: none;' :
+				'padding: 8px 16px; background-color: #f5f5f5; color: #333333; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; text-decoration: none;';
+			
+			$output .= '<a href="#" class="wcps-filter ' . $active_class . '" data-filter-type="category" data-filter-value="' . esc_attr($slug) . '" style="' . $style . '">' . esc_html($name) . '</a>';
+		}
+		
+		$output .= '</div>';
+		
 		return $output;
 	}
 
 	/**
-	 * Convert saved settings array to shortcode attributes format.
+	 * Generate CSS variables from shortcode attributes
 	 *
-	 * @param array $settings The saved settings.
+	 * @param array $atts Shortcode attributes.
+	 * @return string CSS variables as inline style string.
+	 */
+	private function generate_css_variables($atts) {
+		$css_vars = array();
+
+		// Container variables
+		if (!empty($atts['container_background'])) {
+			$css_vars[] = '--wcps-container-background: ' . sanitize_hex_color($atts['container_background']);
+		}
+		if (!empty($atts['container_padding'])) {
+			$css_vars[] = '--wcps-container-padding: ' . sanitize_text_field($atts['container_padding']);
+		}
+		if (!empty($atts['container_margin'])) {
+			$css_vars[] = '--wcps-container-margin: ' . sanitize_text_field($atts['container_margin']);
+		}
+
+		// Grid variables
+		if (!empty($atts['columns'])) {
+			$css_vars[] = '--wcps-columns: ' . intval($atts['columns']);
+		}
+		if (!empty($atts['grid_gap'])) {
+			$css_vars[] = '--wcps-grid-gap: ' . intval($atts['grid_gap']) . 'px';
+		}
+		if (!empty($atts['grid_width'])) {
+			$css_vars[] = '--wcps-grid-width: ' . sanitize_text_field($atts['grid_width']);
+		}
+
+		// Product variables
+		if (!empty($atts['product_background'])) {
+			$css_vars[] = '--wcps-product-background: ' . sanitize_hex_color($atts['product_background']);
+		}
+		if (!empty($atts['product_content_padding'])) {
+			$css_vars[] = '--wcps-product-content-padding: ' . intval($atts['product_content_padding']) . 'px';
+		}
+
+		// Title variables
+		if (!empty($atts['product_title'])) {
+			$css_vars[] = '--wcps-product-title: ' . sanitize_hex_color($atts['product_title']);
+		}
+		if (!empty($atts['product_title_hover_color'])) {
+			$css_vars[] = '--wcps-product-title-hover-color: ' . sanitize_hex_color($atts['product_title_hover_color']);
+		}
+		if (!empty($atts['title_size'])) {
+			$css_vars[] = '--wcps-title-size: ' . intval($atts['title_size']) . 'px';
+		}
+		if (!empty($atts['title_weight'])) {
+			$css_vars[] = '--wcps-title-weight: ' . sanitize_text_field($atts['title_weight']);
+		}
+
+		// Description variables
+		if (!empty($atts['description_color'])) {
+			$css_vars[] = '--wcps-description-color: ' . sanitize_hex_color($atts['description_color']);
+		}
+		if (!empty($atts['desc_size'])) {
+			$css_vars[] = '--wcps-desc-size: ' . intval($atts['desc_size']) . 'px';
+		}
+
+		// Price variables
+		if (!empty($atts['price_delete_color'])) {
+			$css_vars[] = '--wcps-price-delete-font-color: ' . sanitize_hex_color($atts['price_delete_color']);
+		}
+		if (!empty($atts['price_color'])) {
+			$css_vars[] = '--wcps-price-font-color: ' . sanitize_hex_color($atts['price_color']);
+		}
+		if (!empty($atts['price_size'])) {
+			$css_vars[] = '--wcps-price-font-size: ' . intval($atts['price_size']) . 'px';
+		}
+		if (!empty($atts['price_weight'])) {
+			$css_vars[] = '--wcps-price-font-weight: ' . sanitize_text_field($atts['price_weight']);
+		}
+
+		// Star rating variables
+		if (!empty($atts['star_size'])) {
+			$css_vars[] = '--wcps-star-size: ' . intval($atts['star_size']) . 'px';
+		}
+		if (!empty($atts['star_color'])) {
+			$css_vars[] = '--wcps-star-color: ' . sanitize_hex_color($atts['star_color']);
+		}
+
+		// Text alignment
+		if (!empty($atts['text_align'])) {
+			$css_vars[] = '--wcps-text-align: ' . sanitize_text_field($atts['text_align']);
+		}
+
+		// Border variables
+		if (!empty($atts['border_radius'])) {
+			$css_vars[] = '--wcps-border-radius: ' . intval($atts['border_radius']) . 'px';
+		}
+		if (!empty($atts['border_style'])) {
+			$css_vars[] = '--wcps-border-style: ' . sanitize_text_field($atts['border_style']);
+		}
+		if (!empty($atts['border_width'])) {
+			$css_vars[] = '--wcps-border-width: ' . intval($atts['border_width']) . 'px';
+		}
+
+		// Image variables
+		if (!empty($atts['product_image_width'])) {
+			$css_vars[] = '--wcps-product-image-width: ' . sanitize_text_field($atts['product_image_width']);
+		}
+		if (!empty($atts['product_image_height'])) {
+			$css_vars[] = '--wcps-product-image-height: ' . sanitize_text_field($atts['product_image_height']);
+		}
+		if (!empty($atts['image_aspect_ratio'])) {
+			$css_vars[] = '--wcps-image-aspect-ratio: ' . sanitize_text_field($atts['image_aspect_ratio']);
+		}
+		if (!empty($atts['image_border_radius'])) {
+			$css_vars[] = '--wcps-image-border-radius: ' . intval($atts['image_border_radius']) . 'px';
+		}
+
+		// Badge variables
+		if (!empty($atts['product_badge_background'])) {
+			$css_vars[] = '--wcps-product-badge-background: ' . sanitize_text_field($atts['product_badge_background']);
+		}
+		if (!empty($atts['product_badge_font_color'])) {
+			$css_vars[] = '--wcps-product-badge-font-color: ' . sanitize_hex_color($atts['product_badge_font_color']);
+		}
+		if (!empty($atts['product_badge_font_size'])) {
+			$css_vars[] = '--wcps-product-badge-font-size: ' . intval($atts['product_badge_font_size']) . 'px';
+		}
+		if (!empty($atts['product_badge_font_weight'])) {
+			$css_vars[] = '--wcps-product-badge-font-weight: ' . sanitize_text_field($atts['product_badge_font_weight']);
+		}
+		if (!empty($atts['product_badge_text_align'])) {
+			$css_vars[] = '--wcps-product-badge-text-align: ' . sanitize_text_field($atts['product_badge_text_align']);
+		}
+		if (!empty($atts['product_badge_text_transform'])) {
+			$css_vars[] = '--wcps-product-badge-text-transform: ' . sanitize_text_field($atts['product_badge_text_transform']);
+		}
+		if (!empty($atts['product_badge_border_radius'])) {
+			$css_vars[] = '--wcps-product-badge-border-radius: ' . intval($atts['product_badge_border_radius']) . 'px';
+		}
+		if (!empty($atts['product_badge_padding'])) {
+			$css_vars[] = '--wcps-product-badge-padding: ' . sanitize_text_field($atts['product_badge_padding']);
+		}
+		if (!empty($atts['product_badge_margin'])) {
+			$css_vars[] = '--wcps-product-badge-margin: ' . sanitize_text_field($atts['product_badge_margin']);
+		}
+
+		// Button variables
+		if (!empty($atts['button_border_radius'])) {
+			$css_vars[] = '--wcps-button-border-radius: ' . intval($atts['button_border_radius']) . 'px';
+		}
+		if (!empty($atts['button_bg_color'])) {
+			$css_vars[] = '--wcps-button-bg-color: ' . sanitize_hex_color($atts['button_bg_color']);
+		}
+		if (!empty($atts['button_text_color'])) {
+			$css_vars[] = '--wcps-button-text-color: ' . sanitize_hex_color($atts['button_text_color']);
+		}
+		if (!empty($atts['button_hover_bg'])) {
+			$css_vars[] = '--wcps-button-hover-bg: ' . sanitize_hex_color($atts['button_hover_bg']);
+		}
+		if (!empty($atts['button_hover_text_color'])) {
+			$css_vars[] = '--wcps-button-hover-text-color: ' . sanitize_hex_color($atts['button_hover_text_color']);
+		}
+		if (!empty($atts['button_font_size'])) {
+			$css_vars[] = '--wcps-button-font-size: ' . intval($atts['button_font_size']) . 'px';
+		}
+		if (!empty($atts['button_padding'])) {
+			$css_vars[] = '--wcps-button-padding: ' . sanitize_text_field($atts['button_padding']);
+		}
+		if (!empty($atts['button_margin'])) {
+			$css_vars[] = '--wcps-button-margin: ' . sanitize_text_field($atts['button_margin']);
+		}
+		if (!empty($atts['button_border'])) {
+			$css_vars[] = '--wcps-button-border: ' . sanitize_text_field($atts['button_border']);
+		}
+		if (!empty($atts['button_hover_border'])) {
+			$css_vars[] = '--wcps-button-hover-border: ' . sanitize_text_field($atts['button_hover_border']);
+		}
+		if (!empty($atts['button_animation'])) {
+			$css_vars[] = '--wcps-button-animation: ' . sanitize_text_field($atts['button_animation']);
+		}
+
+		// Product layout variables
+		if (!empty($atts['product_width'])) {
+			$css_vars[] = '--wcps-product-width: ' . sanitize_text_field($atts['product_width']);
+		}
+		if (!empty($atts['product_flex'])) {
+			$css_vars[] = '--wcps-product-flex: ' . sanitize_text_field($atts['product_flex']);
+		}
+		if (!empty($atts['product_content_background'])) {
+			$css_vars[] = '--wcps-product-content-background: ' . sanitize_hex_color($atts['product_content_background']);
+		}
+		if (!empty($atts['product_content_margin'])) {
+			$css_vars[] = '--wcps-product-content-margin: ' . sanitize_text_field($atts['product_content_margin']);
+		}
+		if (!empty($atts['product_content_direction'])) {
+			$css_vars[] = '--wcps-product-content-direction: ' . sanitize_text_field($atts['product_content_direction']);
+		}
+
+		// Effects variables
+		if (!empty($atts['box_shadow'])) {
+			$css_vars[] = '--wcps-box-shadow: ' . sanitize_text_field($atts['box_shadow']);
+		}
+		if (!empty($atts['image_hover_effect'])) {
+			$css_vars[] = '--wcps-image-hover-effect: ' . sanitize_text_field($atts['image_hover_effect']);
+		}
+		if (!empty($atts['hover_effect'])) {
+			$css_vars[] = '--wcps-hover-effect: ' . sanitize_text_field($atts['hover_effect']);
+		}
+		if (!empty($atts['hover_transition'])) {
+			$css_vars[] = '--wcps-hover-transition: ' . floatval($atts['hover_transition']) . 's';
+		}
+
+		// Border color variable (was missing)
+		if (!empty($atts['border_color'])) {
+			$css_vars[] = '--wcps-border-color: ' . sanitize_hex_color($atts['border_color']);
+		}
+
+		// Action icon variables
+		if (!empty($atts['compare_icon'])) {
+			$css_vars[] = '--wcps-compare-icon: ' . sanitize_text_field($atts['compare_icon']);
+		}
+		if (!empty($atts['wishlist_icon'])) {
+			$css_vars[] = '--wcps-wishlist-icon: ' . sanitize_text_field($atts['wishlist_icon']);
+		}
+		if (!empty($atts['quickview_icon'])) {
+			$css_vars[] = '--wcps-quickview-icon: ' . sanitize_text_field($atts['quickview_icon']);
+		}
+		if (!empty($atts['addtocart_icon'])) {
+			$css_vars[] = '--wcps-addtocart-icon: ' . sanitize_text_field($atts['addtocart_icon']);
+		}
+
+		return !empty($css_vars) ? implode('; ', $css_vars) : '';
+	}
+
+	/**
+	 * Get products based on shortcode attributes.
+	 *
+	 * @param array $atts Shortcode attributes.
+	 * @return array Array with products and query info.
+	 */
+	private function get_products( $atts ) {
+		$args = array(
+			'post_type'      => 'product',
+			'posts_per_page' => intval($atts['limit']),
+			'orderby'        => $atts['orderby'],
+			'order'          => $atts['order'],
+			'post_status'    => 'publish',
+		);
+
+		// Add pagination if specified
+		if ( isset($atts['paged']) && $atts['paged'] > 1 ) {
+			$args['paged'] = intval($atts['paged']);
+		}
+
+		// Filter by specific products if provided.
+		if ( ! empty($atts['products']) ) {
+			$product_ids = array_map('intval', explode(',', $atts['products']));
+			if ( ! empty($product_ids) ) {
+				$args['post__in'] = $product_ids;
+				$args['orderby'] = 'post__in';
+			}
+		}
+		// Filter by category if provided.
+		elseif ( ! empty($atts['category']) ) {
+			$category_ids = array_map('intval', explode(',', $atts['category']));
+			if ( ! empty($category_ids) ) {
+				$args['tax_query'] = array(
+					array(
+						'taxonomy' => 'product_cat',
+						'field'    => 'term_id',
+						'terms'    => $category_ids,
+					),
+				);
+			}
+		}
+		// Filter by tag if provided
+		elseif ( ! empty($atts['tag']) ) {
+			$tag_ids = array_map('intval', explode(',', $atts['tag']));
+			if ( ! empty($tag_ids) ) {
+				$args['tax_query'] = array(
+					array(
+						'taxonomy' => 'product_tag',
+						'field'    => 'term_id',
+						'terms'    => $tag_ids,
+					),
+				);
+			}
+		}
+
+		// Execute query
+		$query = new WP_Query($args);
+		$products = array();
+
+		if ( $query->have_posts() ) {
+			while ( $query->have_posts() ) {
+				$query->the_post();
+				$product = wc_get_product(get_the_ID());
+				if ( $product ) {
+					$products[] = $product;
+				}
+			}
+			wp_reset_postdata();
+		}
+
+		// If no products found and no specific filters applied, get sample products for preview
+		if ( empty($products) && empty($atts['products']) && empty($atts['category']) && empty($atts['tag']) ) {
+			$sample_args = array(
+				'post_type'      => 'product',
+				'posts_per_page' => intval($atts['limit']), // Use the current limit (which might be pagination_per_page)
+				'orderby'        => 'date', // Use date instead of rand for consistent pagination
+				'order'          => 'DESC',
+				'post_status'    => 'publish',
+			);
+
+			// Add pagination if specified
+			if ( isset($atts['paged']) && $atts['paged'] > 1 ) {
+				$sample_args['paged'] = intval($atts['paged']);
+			}
+
+			$sample_query = new WP_Query($sample_args);
+			if ( $sample_query->have_posts() ) {
+				while ( $sample_query->have_posts() ) {
+					$sample_query->the_post();
+					$product = wc_get_product(get_the_ID());
+					if ( $product ) {
+						$products[] = $product;
+					}
+				}
+				wp_reset_postdata();
+				// Use sample query for pagination
+				$query = $sample_query;
+			}
+		}
+
+		return array(
+			'products' => $products,
+			'query' => $query,
+		);
+	}
+
+	/**
+	 * Get the appropriate layout class based on layout type and mode.
+	 *
+	 * @param string $layout_type The selected layout type.
+	 * @param string $layout_mode The selected layout mode.
+	 * @return string|false The class name or false if invalid.
+	 */
+	private function get_layout_class( $layout_type, $layout_mode = 'basic' ) {
+		// Define available modes for each layout type.
+		$layout_classes = array(
+			'grid' => array(
+				'basic-grid'   => 'PRODDISP_Grid',
+				'basic-grid-2' => 'PRODDISP_Grid',
+				'basic-grid-3' => 'PRODDISP_Grid',
+				'default'      => 'PRODDISP_Grid'
+			),
+			'card_grid' => array(
+				'card-grid'    => 'PRODDISP_Card',
+				'card-grid-2'  => 'PRODDISP_Card',
+				'card-grid-3'  => 'PRODDISP_Card',
+				'default'      => 'PRODDISP_Card'
+			),
+			'slider' => array(
+				'slider'       => 'PRODDISP_Slider',
+				'slider-2'     => 'PRODDISP_Slider',
+				'slider-3'     => 'PRODDISP_Slider',
+				'default'      => 'PRODDISP_Slider'
+			),
+			'masonry_grid' => array(
+				'masonry-grid'   => 'PRODDISP_Masonry',
+				'masonry-grid-2' => 'PRODDISP_Masonry',
+				'masonry-grid-3' => 'PRODDISP_Masonry',
+				'default'        => 'PRODDISP_Masonry'
+			),
+			'gallery' => array(
+				'gallery'   => 'PRODDISP_Gallery',
+				'gallery-2' => 'PRODDISP_Gallery',
+				'gallery-3' => 'PRODDISP_Gallery',
+				'default'   => 'PRODDISP_Gallery'
+			),
+			'flip' => array(
+				'flip-layout'   => 'PRODDISP_Flip',
+				'flip-layout-2' => 'PRODDISP_Flip',
+				'flip-layout-3' => 'PRODDISP_Flip',
+				'flip-layout-4' => 'PRODDISP_Flip',
+				'flip-layout-5' => 'PRODDISP_Flip',
+				'default'       => 'PRODDISP_Flip'
+			),
+			'table' => array(
+				'table'   => 'PRODDISP_Table',
+				'table-2' => 'PRODDISP_Table',
+				'table-3' => 'PRODDISP_Table',
+				'default' => 'PRODDISP_Table'
+			),
+			/* 'showcase' => array(
+				'showcase'   => 'PRODDISP_Showcase',
+				'showcase-2' => 'PRODDISP_Showcase',
+				'showcase-3' => 'PRODDISP_Showcase',
+				'default'    => 'PRODDISP_Showcase'
+			), */
+			'showcase' => array(
+				'showcase'         => $this->get_showcase_class(),
+				'showcase-2'       => $this->get_showcase_class(),
+				'showcase-3'       => $this->get_showcase_class(),
+				'default'          => $this->get_showcase_class()
+			),
+			'category_tabs' => array(
+				'category_tabs'   => 'PRODDISP_Category_Tabs',
+				'category_tabs_2' => 'PRODDISP_Category_Tabs',
+				'category_tabs_3' => 'PRODDISP_Category_Tabs',
+				'default'         => 'PRODDISP_Category_Tabs'
+			),
+			'list' => array(
+				'list-layout'   => 'PRODDISP_List',
+				'list-layout-2' => 'PRODDISP_List',
+				'list-layout-3' => 'PRODDISP_List',
+				'default'       => 'PRODDISP_List'
+			),
+			'cta' => array(
+				'cta-layout'   => 'PRODDISP_CTA',
+				'cta-layout-2' => 'PRODDISP_CTA',
+				'cta-layout-3' => 'PRODDISP_CTA',
+				'default'      => 'PRODDISP_CTA'
+			),
+			'caption' => array(
+				'blinds-vertical'        => 'PRODDISP_Caption',
+				'blocks-zoom-top-left'   => 'PRODDISP_Caption',
+				// Pro 
+				'book-open-horizontal'   => 'PRODDISP_Caption',
+				'border-reveal-top-left' => 'PRODDISP_Caption',
+				'bounce-out-right'       => 'PRODDISP_Caption',
+				'circle-top-left'        => 'PRODDISP_Caption',
+				'cube-left'              => 'PRODDISP_Caption',
+				'swiper-slide'           => 'PRODDISP_Caption',
+				'liquid-morph'           => 'PRODDISP_Caption',
+				'neon-glow'              => 'PRODDISP_Caption',
+				'origami-fold'           => 'PRODDISP_Caption',
+				'particle-burst'         => 'PRODDISP_Caption',
+				'hologram'               => 'PRODDISP_Caption',
+				'glass-shatter'          => 'PRODDISP_Caption',
+				'magnetic-pull'          => 'PRODDISP_Caption',
+				'quantum-tunnel'         => 'PRODDISP_Caption',
+				'fire-ignition'          => 'PRODDISP_Caption',
+				'matrix-rain'            => 'PRODDISP_Caption',
+				'default'                => 'PRODDISP_Caption'
+			),
+		);
+
+		// Check if the layout type exists.
+		if ( ! isset($layout_classes[ $layout_type ]) ) {
+			return false;
+		}
+
+		// Extract mode from layout_mode.
+		$mode = $layout_mode;
+
+		// Check if the specific mode exists for this layout type.
+		if ( isset($layout_classes[ $layout_type ][ $mode ]) ) {
+			return $layout_classes[ $layout_type ][ $mode ];
+		}
+
+		// If the specific mode doesn't exist, return the default for this layout type.
+		return $layout_classes[ $layout_type ]['default'];
+	}
+
+	/**
+	 * Convert saved settings to shortcode attributes format.
+	 *
+	 * @param array $settings Saved showcase settings.
 	 * @return array Formatted shortcode attributes.
 	 */
 	private function convert_saved_settings_to_atts( $settings ) {
@@ -295,94 +957,85 @@ class PRODDISP_Shortcode {
 			'columns' => 'columns',
 			'orderby' => 'orderby',
 			'order' => 'order',
-
-			'show_compare'    => 'show_compare',
-			'compare_display_mode'    => 'compare_display_mode',
-			'compare_icon'    => 'compare_icon',
-			'show_wishlist'   => 'show_wishlist',
-			'wishlist_display_mode'   => 'wishlist_display_mode',
-			'wishlist_icon'   => 'wishlist_icon',
-			'show_quickview'  => 'show_quickview',
-			'quickview_display_mode'  => 'quickview_display_mode',
-			'quickview_icon'  => 'quickview_icon',
-			'show_addtocart'  => 'show_addtocart',
-			'addtocart_display_mode'  => 'addtocart_display_mode',
-			'addtocart_icon'  => 'addtocart_icon',
-
+			'show_compare' => 'show_compare',
+			'compare_display_mode' => 'compare_display_mode',
+			'compare_icon' => 'compare_icon',
+			'show_wishlist' => 'show_wishlist',
+			'wishlist_display_mode' => 'wishlist_display_mode',
+			'wishlist_icon' => 'wishlist_icon',
+			'show_quickview' => 'show_quickview',
+			'quickview_display_mode' => 'quickview_display_mode',
+			'quickview_icon' => 'quickview_icon',
+			'show_addtocart' => 'show_addtocart',
+			'addtocart_display_mode' => 'addtocart_display_mode',
+			'addtocart_icon' => 'addtocart_icon',
 			'action_position' => 'action_position',
-
 			'image_size' => 'image_size',
 			'show_title' => 'show_title',
 			'show_price' => 'show_price',
 			'show_rating' => 'show_rating',
 			'show_description' => 'show_description',
 			'excerpt_length' => 'excerpt_length',
-
 			'autoplay' => 'autoplay',
 			'arrows' => 'arrows',
 			'dots' => 'dots',
 			'slide_speed' => 'slide_speed',
-
+			// AJAX and pagination settings
+			'enable_ajax' => 'enable_ajax',
+			'enable_filters' => 'enable_filters',
+			'enable_pagination' => 'enable_pagination',
+			'pagination_per_page' => 'pagination_per_page',
+			// Container style attributes
+			'container_background' => 'container_background',
+			'container_padding' => 'container_padding',
+			'container_margin' => 'container_margin',
+			// Grid attributes
+			'grid_gap' => 'grid_gap',
+			'grid_width' => 'grid_width',
+			// Product style attributes
+			'product_background' => 'product_background',
+			'product_content_padding' => 'product_content_padding',
 			'product_title' => 'product_title',
-			'price_delete_color' => 'price_delete_color',
-			'border_radius' => 'border_radius',
-			
-			'description_color' => 'description_color',
-			'price_color' => 'price_color',
-			'star_color' => 'star_color',
-			'box_shadow' => 'box_shadow',
-			'border_style' => 'border_style',
-			'border_width' => 'border_width',
-			'image_aspect_ratio' => 'image_aspect_ratio',
-		
-			'image_border_radius' => 'image_border_radius',
+			'product_title_hover_color' => 'product_title_hover_color',
 			'title_size' => 'title_size',
 			'title_weight' => 'title_weight',
+			'description_color' => 'description_color',
+			'desc_size' => 'desc_size',
+			'price_delete_color' => 'price_delete_color',
+			'price_color' => 'price_color',
 			'price_size' => 'price_size',
 			'price_weight' => 'price_weight',
-			'desc_size' => 'desc_size',
+			'star_size' => 'star_size',
+			'star_color' => 'star_color',
 			'text_align' => 'text_align',
+			// Border attributes
+			'border_radius' => 'border_radius',
+			'border_style' => 'border_style',
+			'border_width' => 'border_width',
+			// Image attributes
+			'product_image_width' => 'product_image_width',
+			'product_image_height' => 'product_image_height',
+			'image_aspect_ratio' => 'image_aspect_ratio',
+			'image_border_radius' => 'image_border_radius',
+			// Badge attributes
+			'product_badge_background' => 'product_badge_background',
+			'product_badge_font_color' => 'product_badge_font_color',
+			'product_badge_font_size' => 'product_badge_font_size',
+			'product_badge_font_weight' => 'product_badge_font_weight',
+			'product_badge_text_align' => 'product_badge_text_align',
+			'product_badge_text_transform' => 'product_badge_text_transform',
+			'product_badge_border_radius' => 'product_badge_border_radius',
+			'product_badge_padding' => 'product_badge_padding',
+			'product_badge_margin' => 'product_badge_margin',
+			// Button attributes
 			'button_border_radius' => 'button_border_radius',
 			'button_bg_color' => 'button_bg_color',
 			'button_text_color' => 'button_text_color',
 			'button_hover_bg' => 'button_hover_bg',
 			'button_hover_text_color' => 'button_hover_text_color',
-
-			// Add missing AJAX-related settings.
-			'enable_ajax' => 'enable_ajax',
-			'enable_filters' => 'enable_filters',
-			'enable_pagination' => 'enable_pagination',
-
-			// New 
-			'container_background' => 'container_background',
-			'container_padding' => 'container_padding',
-			'container_margin' => 'container_margin',
-			'grid_gap' => 'grid_gap',
-			'grid_width' => 'grid_width',
-			
-			'product_background' => 'product_background',
-			'product_content_padding' => 'product_content_padding',
-
-			'product_image_width' => 'product_image_width',
-			'product_image_height' => 'product_image_height',
-			'product_badge_font_size' => 'product_badge_font_size',
-			'product_badge_font_weight' => 'product_badge_font_weight',
-			'product_badge_text_transform' => 'product_badge_text_transform',
-			'product_badge_border_radius' => 'product_badge_border_radius',
-			'product_badge_padding' => 'product_badge_padding',
-			'product_badge_background' => 'product_badge_background',
-			'product_badge_font_color' => 'product_badge_font_color',
-			'product_badge_text_align' => 'product_badge_text_align',
-			'product_badge_margin' => 'product_badge_margin',
-			
 			'button_font_size' => 'button_font_size',
 			'button_padding' => 'button_padding',
 			'button_margin' => 'button_margin',
-
-			'product_title_hover_color' => 'product_title_hover_color',
-			'star_size' => 'star_size',
-
-
 		);
 
 		foreach ( $mapping as $form_field => $att_name ) {
@@ -392,55 +1045,43 @@ class PRODDISP_Shortcode {
 		}
 
 		// Get the product_source to determine which fields to prioritize
-		$product_source = isset($settings['product_source']) ? $settings['product_source'] : 'manual';
+		$product_source = isset($settings['product_source']) ? $settings['product_source'] : 'specific';
 
-		// Handle array fields based on product_source priority, but keep fallbacks
+		// Handle array fields based on product_source priority
 		
 		// Handle specific products
 		if ( isset($settings['products']) && is_array($settings['products']) && !empty($settings['products']) ) {
 			$atts['products'] = implode(',', $settings['products']);
-		} else if ( isset($settings['proddisp_products']) && is_array($settings['proddisp_products']) && !empty($settings['proddisp_products']) ) {
-			$atts['products'] = implode(',', $settings['proddisp_products']);
 		}
 
 		// Handle categories
 		if ( isset($settings['category']) && is_array($settings['category']) && !empty($settings['category']) ) {
 			$atts['category'] = implode(',', $settings['category']);
-		} else if ( isset($settings['proddisp_category']) && is_array($settings['proddisp_category']) && !empty($settings['proddisp_category']) ) {
-			$atts['category'] = implode(',', $settings['proddisp_category']);
 		}
 
 		// Handle tags
 		if ( isset($settings['tag']) && is_array($settings['tag']) && !empty($settings['tag']) ) {
 			$atts['tag'] = implode(',', $settings['tag']);
-		} else if ( isset($settings['proddisp_tag']) && is_array($settings['proddisp_tag']) && !empty($settings['proddisp_tag']) ) {
-			$atts['tag'] = implode(',', $settings['proddisp_tag']);
 		}
 
 		// Handle brands
 		if ( isset($settings['brand']) && is_array($settings['brand']) && !empty($settings['brand']) ) {
 			$atts['brand'] = implode(',', $settings['brand']);
-		} else if ( isset($settings['proddisp_brand']) && is_array($settings['proddisp_brand']) && !empty($settings['proddisp_brand']) ) {
-			$atts['brand'] = implode(',', $settings['proddisp_brand']);
 		}
 
 		// Handle attribute taxonomy
 		if ( isset($settings['attribute']) && !empty($settings['attribute']) ) {
 			$atts['attribute'] = $settings['attribute'];
-		} else if ( isset($settings['proddisp_attribute']) && !empty($settings['proddisp_attribute']) ) {
-			$atts['attribute'] = $settings['proddisp_attribute'];
 		}
 
 		// Handle attribute terms
 		if ( isset($settings['attribute_terms']) && is_array($settings['attribute_terms']) && !empty($settings['attribute_terms']) ) {
 			$atts['attribute_terms'] = implode(',', $settings['attribute_terms']);
-		} else if ( isset($settings['proddisp_attribute_terms']) && is_array($settings['proddisp_attribute_terms']) && !empty($settings['proddisp_attribute_terms']) ) {
-			$atts['attribute_terms'] = implode(',', $settings['proddisp_attribute_terms']);
 		}
 
-		// Now clear conflicting fields based on product_source to prevent conflicts
+		// Clear conflicting fields based on product_source to prevent conflicts
 		switch ( $product_source ) {
-			case 'specific': // Changed from 'manual' to 'specific'
+			case 'specific':
 				// When specific selection, only keep products, clear taxonomy fields
 				if ( !empty($atts['products']) ) {
 					unset($atts['category']);
@@ -498,304 +1139,6 @@ class PRODDISP_Shortcode {
 		return $atts;
 	}
 
-
-	/**
-	 * Get the products to display.
-	 *
-	 * @param array $atts Shortcode attributes.
-	 * @return array WooCommerce product objects.
-	 */
-	private function get_products( $atts ) {
-		// Get current page for pagination
-		$current_page = max(1, get_query_var('paged'));
-		$posts_per_page = intval($atts['limit']);
-		
-		$args = array(
-			'post_type'      => 'product',
-			'posts_per_page' => $posts_per_page,
-			'orderby'        => $atts['orderby'],
-			'order'          => $atts['order'],
-			'post_status'    => 'publish',
-			'paged'          => $current_page, // Add pagination support
-		);
-
-		// Initialize tax_query array
-		$tax_queries = array();
-
-		// Filter by specific products if provided.
-		if ( ! empty($atts['products']) ) {
-			$product_ids = array();
-
-			// Handle array or string of product IDs.
-			if ( is_array($atts['products']) ) {
-				$product_ids = array_map('intval', $atts['products']);
-			} else {
-				$product_ids = array_map('intval', explode(',', $atts['products']));
-			}
-
-			if ( ! empty($product_ids) ) {
-				// For specific products, we need to handle pagination manually
-				$total_products = count($product_ids);
-				$offset = ($current_page - 1) * $posts_per_page;
-				
-				// Slice the product IDs array for current page
-				$current_page_ids = array_slice($product_ids, $offset, $posts_per_page);
-				
-				if (!empty($current_page_ids)) {
-					$args['post__in'] = $current_page_ids;
-					$args['orderby'] = 'post__in'; // Maintain the order of IDs
-					// Remove paged from args since we're handling it manually
-					unset($args['paged']);
-				} else {
-					// No products for this page
-					$args['post__in'] = array(0); // This will return no results
-					unset($args['paged']);
-				}
-			}
-		}
-
-		// Filter by category if provided.
-		if ( ! empty($atts['category']) ) {
-			$category_ids = array();
-
-			// Handle array or string of category IDs.
-			if ( is_array($atts['category']) ) {
-				$category_ids = array_map('intval', $atts['category']);
-			} else {
-				$category_ids = array_map('intval', explode(',', $atts['category']));
-			}
-
-			if ( ! empty($category_ids) ) {
-				$tax_queries[] = array(
-					'taxonomy' => 'product_cat',
-					'field'    => 'term_id',
-					'terms'    => $category_ids,
-				);
-			}
-		}
-
-		// Filter by tag if provided
-		if ( ! empty($atts['tag']) ) {
-			$tag_ids = array();
-
-			// Handle array or string of tag IDs
-			if ( is_array($atts['tag']) ) {
-				$tag_ids = array_map('intval', $atts['tag']);
-			} else {
-				$tag_ids = array_map('intval', explode(',', $atts['tag']));
-			}
-
-			if ( ! empty($tag_ids) ) {
-				$tax_queries[] = array(
-					'taxonomy' => 'product_tag',
-					'field'    => 'term_id',
-					'terms'    => $tag_ids,
-				);
-			}
-		}
-
-		// Filter by brand if provided
-		if ( ! empty($atts['brand']) ) {
-			$brand_ids = array();
-
-			// Handle array or string of brand IDs
-			if ( is_array($atts['brand']) ) {
-				$brand_ids = array_map('intval', $atts['brand']);
-			} else {
-				$brand_ids = array_map('intval', explode(',', $atts['brand']));
-			}
-
-			if ( ! empty($brand_ids) ) {
-				// Check which brand taxonomy is active
-				$brand_taxonomy = taxonomy_exists('product_brand') ? 'product_brand' : 
-								(taxonomy_exists('pwb-brand') ? 'pwb-brand' : 
-								(taxonomy_exists('yith_product_brand') ? 'yith_product_brand' : ''));
-				
-				if (!empty($brand_taxonomy)) {
-					$tax_queries[] = array(
-						'taxonomy' => $brand_taxonomy,
-						'field'    => 'term_id',
-						'terms'    => $brand_ids,
-					);
-				}
-			}
-		}
-
-		// Filter by attribute if provided
-		if ( ! empty($atts['attribute']) && ! empty($atts['attribute_terms']) ) {
-			$attribute_terms = array();
-
-			// Handle array or string of attribute term IDs
-			if ( is_array($atts['attribute_terms']) ) {
-				$attribute_terms = array_map('intval', $atts['attribute_terms']);
-			} else {
-				$attribute_terms = array_map('intval', explode(',', $atts['attribute_terms']));
-			}
-
-			if ( ! empty($attribute_terms) ) {
-				$tax_queries[] = array(
-					'taxonomy' => $atts['attribute'],
-					'field'    => 'term_id',
-					'terms'    => $attribute_terms,
-				);
-			}
-		}
-
-		// Add tax queries to args if any exist
-		if ( ! empty($tax_queries) ) {
-			$args['tax_query'] = $tax_queries;
-			
-			// If multiple tax queries, set relation to AND
-			if ( count($tax_queries) > 1 ) {
-				$args['tax_query']['relation'] = 'AND';
-			}
-		}
-
-		// Run the query.
-		$products_query = new WP_Query($args);
-		
-		// If we're using specific products, manually set pagination properties
-		if ( ! empty($atts['products']) ) {
-			$product_ids = array();
-			if ( is_array($atts['products']) ) {
-				$product_ids = array_map('intval', $atts['products']);
-			} else {
-				$product_ids = array_map('intval', explode(',', $atts['products']));
-			}
-			
-			$total_products = count($product_ids);
-			$products_query->max_num_pages = ceil($total_products / $posts_per_page);
-			$products_query->found_posts = $total_products;
-		}
-
-		if ( ! $products_query->have_posts() ) {
-			return array(
-				'products' => array(),
-				'query' => $products_query,
-			);
-		}
-
-		$products = array();
-		while ( $products_query->have_posts() ) {
-			$products_query->the_post();
-			$products[] = wc_get_product(get_the_ID());
-		}
-
-		wp_reset_postdata();
-
-		return array(
-			'products' => $products,
-			'query' => $products_query,
-		);
-	}
-
-	
-	/**
-	 * Get the appropriate layout class based on layout type and mode.
-	 *
-	 * @param string $layout_type The selected layout type (grid, card_grid, masonry_grid, gallery, slider, etc.).
-	 * @param string $layout_mode The selected layout mode.
-	 * @return string|false The class name or false if invalid.
-	 */
-	private function get_layout_class( $layout_type, $layout_mode = 'basic' ) {
-		
-		// Define available modes for each layout type.
-		$layout_classes = array(
-			// Layout add 06 
-            'grid' => array(
-                'basic-grid'   => 'PRODDISP_Grid',
-                'basic-grid-2' => 'PRODDISP_Grid',
-                'basic-grid-3' => 'PRODDISP_Grid',
-                'default'      => 'PRODDISP_Grid'
-            ),
-			'cta' => array(
-				'cta-layout'   => 'PRODDISP_CTA',
-				'cta-layout-2' => 'PRODDISP_CTA',
-				'cta-layout-3' => 'PRODDISP_CTA',
-				'default'      => 'PRODDISP_CTA'
-			),
-			'list' => array(
-				'list-layout'   => 'PRODDISP_List',
-				'list-layout-2' => 'PRODDISP_List',
-				'list-layout-3' => 'PRODDISP_List',
-				'default'      	=> 'PRODDISP_List'
-			),
-            'card_grid' => array(
-                'card-grid'    => 'PRODDISP_Card',
-                'card-grid-2'  => 'PRODDISP_Card',
-                'card-grid-3'  => 'PRODDISP_Card',
-                'default'      => 'PRODDISP_Card'
-            ),
-            'flip' => array(
-                'flip-layout'    => 'PRODDISP_Flip',
-                'flip-layout-2'  => 'PRODDISP_Flip',
-                'flip-layout-3'  => 'PRODDISP_Flip',
-                'flip-layout-4'  => 'PRODDISP_Flip',
-                'flip-layout-5'  => 'PRODDISP_Flip',
-                'default'      => 'PRODDISP_Flip',
-            ),
-            'masonry_grid' => array(
-                'masonry-grid'   => 'PRODDISP_Masonry',
-                'masonry-grid-2' => 'PRODDISP_Masonry',
-                'masonry-grid-3' => 'PRODDISP_Masonry',
-                'default'        => 'PRODDISP_Masonry'
-            ),
-            'gallery' => array(
-                'gallery'         => 'PRODDISP_Gallery',
-                'gallery-2'       => 'PRODDISP_Gallery',
-                'gallery-3'       => 'PRODDISP_Gallery',
-                'default'         => 'PRODDISP_Gallery'
-            ),
-            'slider' => array(
-                'slider'         => 'PRODDISP_Slider',
-                'slider-2'       => 'PRODDISP_Slider',
-                'slider-3'       => 'PRODDISP_Slider',
-                'default'        => 'PRODDISP_Slider'
-            ),
-            'table' => array(
-                'table'         => 'PRODDISP_Table',
-                'table-2'       => 'PRODDISP_Table',
-                'table-3'       => 'PRODDISP_Table',
-                'default'       => 'PRODDISP_Table'
-            ),
-			// PRO Showcase
-			'showcase' => array(
-				'showcase'         => $this->get_showcase_class(),
-				'showcase-2'       => $this->get_showcase_class(),
-				'showcase-3'       => $this->get_showcase_class(),
-				'default'          => $this->get_showcase_class()
-			),
-			
-            'category_tabs' => array(
-                'category_tabs'         => 'PRODDISP_Category_Tabs',
-                'category_tabs_2'       => 'PRODDISP_Category_Tabs',
-                'category_tabs_3'       => 'PRODDISP_Category_Tabs',
-                'default'               => 'PRODDISP_Category_Tabs'
-            ),
-            // CTA layout
-            'cta' => array(
-                'cta-layout' => 'PRODDISP_CTA',
-                'default'    => 'PRODDISP_CTA'
-            ),
-        );
-
-		// Check if the layout type exists.
-		if ( ! isset($layout_classes[ $layout_type ]) ) {
-			return false;
-		}
-
-		// Extract mode prefix from layout_mode.
-		$mode = $layout_mode;
-
-		// Check if the specific mode exists for this layout type.
-		if ( isset($layout_classes[ $layout_type ][ $mode ]) ) {
-			return $layout_classes[ $layout_type ][ $mode ];
-		}
-
-		// If the specific mode doesn't exist, return the default for this layout type.
-		return $layout_classes[ $layout_type ]['default'];
-	}
-
 	/**
 	 * Get the appropriate showcase class name based on PRO availability
 	 * 
@@ -806,635 +1149,11 @@ class PRODDISP_Shortcode {
 	}
 
 	/**
-	 * Add inline styles for the shortcode.
-	 *
-	 * @param array  $atts Shortcode attributes.
-	 * @param string $unique_id Unique ID for this shortcode instance.
-	 */
-	private function add_inline_styles( $atts, $unique_id ) {
-		// Create inline style attribute with CSS variables.
-		// Save 4
-
-		/**
-		 * -------------------- ::Container Style:: --------------------
-		 * Container Color = --wcps-container-background 
-		 * Container Padding = --wcps-container-padding 
-		 * Container Margin = --wcps-container-margin 
-		 * Columns (how many product in horigontal- 2, 3, 4) = --wcps-columns
-		 * Grid Gap = --wcps-grid-gap
-		 * Grid Width = --wcps-grid-width
-		 * 
-		 * -------------------- :: Product Style :: --------------------
-		 * Product Background = --wcps-product-background
-		 * Content Padding (px) = --wcps-product-content-padding
-		 * Product Title Color = --wcps-product-title
-		 * Title Hover Color = --wcps-product-title-hover-color
-		 * Title Font Size (px) = --wcps-title-size
-		 * Title Font Weight = --wcps-title-weight
-		 * Description Text Color = --wcps-description-color
-		 * Description Font Size (px) = --wcps-desc-size
-		 * Price Delete Color = --wcps-price-delete-font-color
-		 * Price Color (Text)= --wcps-price-font-color
-		 * Price Font Size (px) = --wcps-price-font-size
-		 * Price Font Weight = --wcps-price-font-weight
-		 * Star Size = --wcps-star-size
-		 * Rating Star Color = --wcps-star-color
-		 * Text Alignment = --wcps-text-align
-		 * Border Radius (px) = --wcps-border-radius
-		 * Border Style = --wcps-border-style
-		 * -------------------- :: Product Image :: --------------------
-		 * Product Image Width = --wcps-product-image-width
-		 * Product Image Height = --wcps-product-image-height
-		 * Image Aspect Ratio = --wcps-image-aspect-ratio
-		 * Image Border Radius (px) = --wcps-image-border-radius
-		 * -------------------- :: Actions Buttons :: --------------------
-		 * Button Border Radius (px) = --wcps-button-border-radius
-		 * Button Background Color = --wcps-button-bg-color
-		 * Button Text Color = --wcps-button-text-color
-		 * Button Hover Background = --wcps-button-hover-bg
-		 * Button Hover Text Color = --wcps-button-hover-text-color
-		 * Button Font Size = --wcps-button-font-size
-		 * Button Padding = --wcps-button-padding
-		 * Button Margin =  --wcps-button-margin
-		 * -------------------- :: Product Badge :: --------------------
-		 * Badge Background = --wcps-product-badge-background
-		 * Badge Font Color = --wcps-product-badge-font-color
-		 * Badge Font Size = --wcps-product-badge-font-size
-		 * Badge Font Weight = --wcps-product-badge-font-weight
-		 * Badge Text Align = --wcps-product-badge-text-align
-		 * Badge Text Transform = --wcps-product-badge-text-transform
-		 * Badge Border Radius = --wcps-product-badge-border-radius
-		 * Badge Padding = --wcps-product-badge-padding
-		 * Badge Margin = --wcps-product-badge-margin
-		 */
-
-	
-
-		$style_attr = "style=\"
-
-		
-		--wcps-border-width: {$atts['border_width']};
-		
-			--wcps-container-background: {$atts['container_background']}; 
-			--wcps-container-padding: {$atts['container_padding']}; 
-			--wcps-container-margin: {$atts['container_margin']}; 
-            --wcps-columns: {$atts['columns']};
-            --wcps-grid-gap: {$atts['grid_gap']}px; 
-            --wcps-grid-width: {$atts['grid_width']}; 
-
-
-			--wcps-product-background: {$atts['product_background']}; 
-			--wcps-product-content-padding: {$atts['product_content_padding']}px;
-
-			--wcps-product-title: {$atts['product_title']}; 
-			--wcps-product-title-hover-color: {$atts['product_title_hover_color']};  
- 			--wcps-title-size: {$atts['title_size']}px;  
-            --wcps-title-weight: {$atts['title_weight']}; 
-			
-			--wcps-description-color: {$atts['description_color']};
-			--wcps-desc-size: {$atts['desc_size']}px;
-			--wcps-price-delete-font-color: {$atts['price_delete_color']};
-			--wcps-price-font-color: {$atts['price_color']};
-            --wcps-price-font-size: {$atts['price_size']}px;
-            --wcps-price-font-weight: {$atts['price_weight']};
-
-			--wcps-star-size: {$atts['star_size']}px;
-			--wcps-star-color: {$atts['star_color']};
-			--wcps-text-align: {$atts['text_align']};
-			--wcps-border-radius: {$atts['border_radius']}px;
-            --wcps-border-style: {$atts['border_style']};
-		
-
-			--wcps-product-image-width: {$atts['product_image_width']};  
-			--wcps-product-image-height: {$atts['product_image_height']};  
-			--wcps-image-aspect-ratio: {$atts['image_aspect_ratio']};
-			--wcps-image-border-radius: {$atts['image_border_radius']}px;
-
-
-			--wcps-product-badge-background : {$atts['product_badge_background']};  
-			--wcps-product-badge-font-color : {$atts['product_badge_font_color']};  
-			--wcps-product-badge-font-size : {$atts['product_badge_font_size']}px;  
-			--wcps-product-badge-font-weight : {$atts['product_badge_font_weight']};  
-			--wcps-product-badge-text-align: {$atts['product_badge_text_align']};   
-			--wcps-product-badge-text-transform : {$atts['product_badge_text_transform']};  
-			--wcps-product-badge-border-radius : {$atts['product_badge_border_radius']}px;  
-			--wcps-product-badge-padding : {$atts['product_badge_padding']};  
-			--wcps-product-badge-margin: {$atts['product_badge_margin']};  
-			
-
-			--wcps-button-border-radius: {$atts['button_border_radius']};
-            --wcps-button-bg-color: {$atts['button_bg_color']};
-            --wcps-button-text-color: {$atts['button_text_color']};
-            --wcps-button-hover-bg: {$atts['button_hover_bg']};
-            --wcps-button-hover-text-color: {$atts['button_hover_text_color']};
-			--wcps-button-font-size: {$atts['button_font_size']}px;  
-			--wcps-button-padding: {$atts['button_padding']};  
-			--wcps-button-margin: {$atts['button_margin']};  
-			
-        \"";
-
-		return $style_attr;
-
-		//  Reserved variable 
-		/* --quickview-display-mode: {$atts['quickview_display_mode']};
-		--wishlist-displaymode: {$atts['wishlist_display_mode']};
-		--addtocart-display-mode: {$atts['addtocart_display_mode']};
-		--compare-display-mode: {$atts['compare_display_mode']}; */
-
-	}
-
-	/**
-	 * Convert array to HTML attributes.
-	 *
-	 * @param array $attributes Attributes as key-value pairs.
-	 * @return string HTML attributes string.
-	 */
-	private function array_to_attributes( $attributes ) {
-		$result = '';
-		foreach ( $attributes as $key => $value ) {
-			$result .= sprintf(' %s="%s"', esc_attr($key), esc_attr($value));
-		}
-		return $result;
-	}
-
-	/**
-	 * Render product filters.
-	 *
-	 * @param array $atts Shortcode attributes.
-	 * @return string HTML for filters.
-	 */
-	private function render_filters( $atts ) {
-		$output = '<div class="wcps-filters">';
-
-		// Sorting options.
-		$output .= '<div class="wcps-filter-sorting">';
-		$output .= '<label for="wcps-orderby">' . esc_html__('Sort by', 'product-display') . '</label>';
-		$output .= '<select class="wcps-orderby" name="orderby">';
-
-		$sorting_options = array(
-			'menu_order' => __('Default sorting', 'product-display'),
-			'popularity' => __('Sort by popularity', 'product-display'),
-			'rating' => __('Sort by average rating', 'product-display'),
-			'date' => __('Sort by latest', 'product-display'),
-			'price' => __('Sort by price: low to high', 'product-display'),
-			'price-desc' => __('Sort by price: high to low', 'product-display'),
-		);
-
-		foreach ( $sorting_options as $value => $label ) {
-			$selected = ( $atts['orderby'] === $value ) ? ' selected="selected"' : '';
-			$output .= '<option value="' . esc_attr($value) . '"' . $selected . '>' . esc_html($label) . '</option>';
-		}
-
-		$output .= '</select>';
-		$output .= '</div>'; // end .wcps-filter-sorting.
-
-		// Category filter (if product_source is category-based)
-		if ( $atts['product_source'] === 'category' ) {
-			$output .= $this->render_category_filter($atts);
-		}
-		
-		// Tag filter (if product_source is tag-based)
-		if ( $atts['product_source'] === 'tag' ) {
-			$output .= $this->render_tag_filter($atts);
-		}
-		
-		// Brand filter (if product_source is brand-based)
-		if ( $atts['product_source'] === 'brand' ) {
-			$output .= $this->render_brand_filter($atts);
-		}
-		
-	// Attribute filter (if product_source is attribute-based)
-	if ( $atts['product_source'] === 'attribute' ) {
-		$output .= $this->render_attribute_filter($atts);
-	}
-
-	$output .= '</div>'; // end .wcps-filters.
-
-	return $output;
-	}
-
-	private function render_tag_filter( $atts ) {
-		$output = '<div class="wcps-filter-tags">';
-		$output .= '<label>' . esc_html__('Filter by tag', 'product-display') . '</label>';
-
-		// Get tags
-		$tag_args = array(
-			'taxonomy' => 'product_tag',
-			'hide_empty' => true,
-		);
-
-		// If specific tags are set, only show those
-		if ( ! empty($atts['tag']) ) {
-			$tag_ids = array();
-
-			if ( is_array($atts['tag']) ) {
-				$tag_ids = array_map('intval', $atts['tag']);
-			} else {
-				$tag_ids = array_map('intval', explode(',', $atts['tag']));
-			}
-
-			if ( ! empty($tag_ids) ) {
-				$tag_args['include'] = $tag_ids;
-			}
-		}
-
-		$product_tags = get_terms($tag_args);
-
-		if ( ! empty($product_tags) && ! is_wp_error($product_tags) ) {
-			$output .= '<ul class="wcps-tag-list">';
-			$output .= '<li><a href="#" data-tag="" class="active">' . esc_html__('All', 'product-display') . '</a></li>';
-
-			foreach ( $product_tags as $tag ) {
-				$output .= '<li>';
-				$output .= '<a href="#" data-tag="' . esc_attr($tag->term_id) . '">' . esc_html($tag->name) . '</a>';
-				$output .= '</li>';
-			}
-
-			$output .= '</ul>';
-		}
-
-		$output .= '</div>'; // end .wcps-filter-tags.
-
-		return $output;
-	}
-
-	private function render_brand_filter( $atts ) {
-		$output = '<div class="wcps-filter-brands">';
-		$output .= '<label>' . esc_html__('Filter by brand', 'product-display') . '</label>';
-
-		// Check which brand taxonomy is active
-		$brand_taxonomy = taxonomy_exists('product_brand') ? 'product_brand' : 
-						(taxonomy_exists('pwb-brand') ? 'pwb-brand' : 
-						(taxonomy_exists('yith_product_brand') ? 'yith_product_brand' : ''));
-		
-		if (empty($brand_taxonomy)) {
-			$output .= '<p>' . esc_html__('Brand taxonomy not found. Please install a WooCommerce brand plugin.', 'product-display') . '</p>';
-			$output .= '</div>'; // end .wcps-filter-brands.
-			return $output;
-		}
-		
-		// Get brands
-		$brand_args = array(
-			'taxonomy' => $brand_taxonomy,
-			'hide_empty' => true,
-		);
-
-		// If specific brands are set, only show those
-		if ( ! empty($atts['brand']) ) {
-			$brand_ids = array();
-
-			if ( is_array($atts['brand']) ) {
-				$brand_ids = array_map('intval', $atts['brand']);
-			} else {
-				$brand_ids = array_map('intval', explode(',', $atts['brand']));
-			}
-
-			if ( ! empty($brand_ids) ) {
-				$brand_args['include'] = $brand_ids;
-			}
-		}
-
-		$product_brands = get_terms($brand_args);
-
-		if ( ! empty($product_brands) && ! is_wp_error($product_brands) ) {
-			$output .= '<ul class="wcps-brand-list">';
-			$output .= '<li><a href="#" data-brand="" class="active">' . esc_html__('All', 'product-display') . '</a></li>';
-
-			foreach ( $product_brands as $brand ) {
-				$output .= '<li>';
-				$output .= '<a href="#" data-brand="' . esc_attr($brand->term_id) . '">' . esc_html($brand->name) . '</a>';
-				$output .= '</li>';
-			}
-
-			$output .= '</ul>';
-		} else {
-			$output .= '<p>' . esc_html__('No brands found', 'product-display') . '</p>';
-		}
-
-		$output .= '</div>'; // end .wcps-filter-brands.
-
-		return $output;
-	}
-
-	private function render_attribute_filter( $atts ) {
-		$output = '<div class="wcps-filter-attributes">';
-		
-		// Check if we have an attribute specified
-		if ( empty($atts['attribute']) ) {
-			$output .= '<p>' . esc_html__('No attribute specified', 'product-display') . '</p>';
-			$output .= '</div>'; // end .wcps-filter-attributes.
-			return $output;
-		}
-
-		$attribute_tax = $atts['attribute'];
-
-		// Get attribute terms
-		$term_args = array(
-			'taxonomy'   => $attribute_tax,
-			'hide_empty' => true,
-		);
-
-		// If specific attribute terms are set, only show those
-		if ( ! empty($atts['attribute_terms']) ) {
-			$term_ids = array();
-
-			if ( is_array($atts['attribute_terms']) ) {
-				$term_ids = array_map('intval', $atts['attribute_terms']);
-			} else {
-				$term_ids = array_map('intval', explode(',', $atts['attribute_terms']));
-			}
-
-			if ( ! empty($term_ids) ) {
-				$term_args['include'] = $term_ids;
-			}
-		}
-
-		$attribute_terms = get_terms($term_args);
-
-		$output .= '<label>' . sprintf(esc_html__('Filter by %s', 'product-display'), wc_attribute_label($attribute_tax)) . '</label>';
-
-		if ( ! empty($attribute_terms) && ! is_wp_error($attribute_terms) ) {
-			$output .= '<ul class="wcps-attribute-list">';
-			$output .= '<li><a href="#" data-attribute="" class="active">' . esc_html__('All', 'product-display') . '</a></li>';
-
-			foreach ( $attribute_terms as $term ) {
-				$output .= '<li>';
-				$output .= '<a href="#" data-attribute="' . esc_attr($term->term_id) . '">' . esc_html($term->name) . '</a>';
-				$output .= '</li>';
-			}
-
-			$output .= '</ul>';
-		} else {
-			$output .= '<p>' . esc_html__('No attribute terms found', 'product-display') . '</p>';
-		}
-
-		$output .= '</div>'; // end .wcps-filter-attributes.
-
-		return $output;
-	}
-    
-
-	/**
-	 * Render category filter.
-	 *
-	 * @param array $atts Shortcode attributes.
-	 * @return string HTML for category filter.
-	 */
-	private function render_category_filter( $atts ) {
-		$output = '<div class="wcps-filter-categories">';
-		$output .= '<label>' . esc_html__('Filter by category', 'product-display') . '</label>';
-
-		// Get categories.
-		$category_args = array(
-			'taxonomy' => 'product_cat',
-			'hide_empty' => true,
-		);
-
-		// If specific categories are set, only show those.
-		if ( ! empty($atts['category']) ) {
-			$category_ids = array();
-
-			if ( is_array($atts['category']) ) {
-				$category_ids = array_map('intval', $atts['category']);
-			} else {
-				$category_ids = array_map('intval', explode(',', $atts['category']));
-			}
-
-			if ( ! empty($category_ids) ) {
-				$category_args['include'] = $category_ids;
-			}
-		}
-
-		$product_categories = get_terms($category_args);
-
-		if ( ! empty($product_categories) && ! is_wp_error($product_categories) ) {
-			$output .= '<ul class="wcps-category-list">';
-			$output .= '<li><a href="#" data-category="" class="active">' . esc_html__('All', 'product-display') . '</a></li>';
-
-			foreach ( $product_categories as $category ) {
-				$output .= '<li>';
-				$output .= '<a href="#" data-category="' . esc_attr($category->term_id) . '">' . esc_html($category->name) . '</a>';
-				$output .= '</li>';
-			}
-
-			$output .= '</ul>';
-		}
-
-		$output .= '</div>'; // end .wcps-filter-categories.
-
-		return $output;
-	}
-
-	/**
-	 * Render pagination.
-	 *
-	 * @param WP_Query $query The products query.
-	 * @param array    $atts Shortcode attributes.
-	 * @return string HTML for pagination.
-	 */
-	private function render_pagination( $query, $atts ) {
-		$output = '';
-
-		// Only show pagination if we have multiple pages.
-		if ( $query->max_num_pages > 1 ) {
-			$output .= '<div class="wcps-pagination">';
-
-			$current_page = max(1, get_query_var('paged'));
-
-			$output .= paginate_links(array(
-				'base' => esc_url_raw(str_replace(999999999, '%#%', get_pagenum_link(999999999, false))),
-				'format' => '?paged=%#%',
-				'current' => $current_page,
-				'total' => $query->max_num_pages,
-				'prev_text' => '&larr;',
-				'next_text' => '&rarr;',
-				'type' => 'list',
-				'end_size' => 3,
-				'mid_size' => 3,
-			));
-
-			$output .= '</div>'; // end .wcps-pagination.
-		}
-
-		return $output;
-	}
-
-
-	/**
-	 * Add AJAX functionality script.
-	 *
-	 * @param string $unique_id Unique ID for this shortcode instance.
-	 * @param array  $atts Shortcode attributes.
-	 * @return string Script tag with AJAX functionality.
-	 */
-	private function add_ajax_script( $unique_id, $atts ) {
-		// Generate a unique handle.
-		$handle = 'wcps-ajax-' . $unique_id;
-
-		// Register and enqueue the script.
-		wp_register_script($handle, '', array( 'jquery' ), PRODDISP_VERSION, true);
-		wp_enqueue_script($handle);
-
-		// Adding with the inline script.
-		$script_code = '
-		(function($) {
-			"use strict";
-			$(document).ready(function() {
-				const container = $("#' . esc_js($unique_id) . '");
-				const productsContainer = container.find(".wcps-products-container");
-				const settings = container.data("settings");
-				
-				// Handle sorting change
-				container.on("change", ".wcps-orderby", function() {
-					const orderby = $(this).val();
-					updateProducts({
-						orderby: orderby
-					});
-				});
-				
-				// Handle category filter
-				container.on("click", ".wcps-category-list a", function(e) {
-					e.preventDefault();
-					$(this).closest(".wcps-category-list").find("a").removeClass("active");
-					$(this).addClass("active");
-					
-					const category = $(this).data("category");
-					updateProducts({
-						category: category
-					});
-				});
-				
-				// Handle tag filter
-				container.on("click", ".wcps-tag-list a", function(e) {
-					e.preventDefault();
-					$(this).closest(".wcps-tag-list").find("a").removeClass("active");
-					$(this).addClass("active");
-					
-					const tag = $(this).data("tag");
-					updateProducts({
-						tag: tag
-					});
-				});
-				
-				// Handle brand filter
-				container.on("click", ".wcps-brand-list a", function(e) {
-					e.preventDefault();
-					$(this).closest(".wcps-brand-list").find("a").removeClass("active");
-					$(this).addClass("active");
-					
-					const brand = $(this).data("brand");
-					updateProducts({
-						brand: brand
-					});
-				});
-				
-				// Handle attribute filter
-				container.on("click", ".wcps-attribute-list a", function(e) {
-					e.preventDefault();
-					$(this).closest(".wcps-attribute-list").find("a").removeClass("active");
-					$(this).addClass("active");
-					
-					const attribute = $(this).data("attribute");
-					updateProducts({
-						attribute_terms: attribute
-					});
-				});
-				
-				// Handle pagination - FIXED
-				container.on("click", ".wcps-pagination a", function(e) {
-					e.preventDefault();
-					
-					let pageNum = 1;
-					const href = $(this).attr("href");
-					
-					// Check for different pagination URL formats
-					if (href.includes("paged=")) {
-						const pageMatch = href.match(/paged=(\d+)/);
-						pageNum = pageMatch ? parseInt(pageMatch[1]) : 1;
-					} else if (href.includes("/page/")) {
-						const pageMatch = href.match(/\/page\/(\d+)/);
-						pageNum = pageMatch ? parseInt(pageMatch[1]) : 1;
-					} else {
-						// For prev/next buttons, calculate based on current page
-						const currentPage = container.find(".wcps-pagination .current").text();
-						const currentPageNum = parseInt(currentPage) || 1;
-						
-						if ($(this).hasClass("prev") || $(this).text().includes("‹") || $(this).text().includes("←")) {
-							pageNum = Math.max(1, currentPageNum - 1);
-						} else if ($(this).hasClass("next") || $(this).text().includes("›") || $(this).text().includes("→")) {
-							pageNum = currentPageNum + 1;
-						}
-					}
-					
-					updateProducts({
-						paged: pageNum
-					});
-					
-					// Scroll to top of container
-					$("html, body").animate({
-						scrollTop: container.offset().top - 50
-					}, 200);
-				});
-				
-				// Function to update products with AJAX
-				function updateProducts(params) {
-					productsContainer.addClass("wcps-loading");
-					
-					const data = {
-						action: "proddisp_load_products",
-						nonce: "' . esc_js(wp_create_nonce('proddisp_ajax_nonce')) . '",
-						settings: JSON.parse(JSON.stringify(settings)) // Deep clone settings
-					};
-					
-					// Merge additional params
-					$.extend(data.settings, params);
-					
-					$.ajax({
-						url: "' . esc_url(admin_url('admin-ajax.php')) . '",
-						type: "POST",
-						data: data,
-						success: function(response) {
-							if (response.success) {
-								productsContainer.html(response.data.html);
-								
-								// Update pagination if it exists
-								if (response.data.pagination) {
-									const paginationContainer = container.find(".wcps-pagination");
-									if (paginationContainer.length) {
-										paginationContainer.html(response.data.pagination);
-									} else {
-										// If pagination container doesn\'t exist, append it
-										container.append("<div class=\"wcps-pagination\">" + response.data.pagination + "</div>");
-									}
-								}
-							} else {
-								console.error("Error loading products:", response.data);
-							}
-							productsContainer.removeClass("wcps-loading");
-						},
-						error: function(xhr, status, error) {
-							console.error("AJAX error:", error);
-							productsContainer.removeClass("wcps-loading");
-						}
-					});
-				}
-			});
-		})(jQuery);
-		';
-
-		wp_add_inline_script($handle, $script_code);
-
-		return '';
-	}
-
-	
-
-	 /**
-	 * AJAX handler for loading products.
+	 * AJAX handler for loading products with pagination and filtering.
 	 */
 	public function ajax_load_products() {
 		// Verify nonce.
-		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_ajax_nonce' ) ) {
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'wcps-nonce' ) ) {
 			wp_send_json_error([
 				'message' => __( 'Invalid action', 'product-display' ),
 			]);
@@ -1454,9 +1173,12 @@ class PRODDISP_Shortcode {
 		}
 
 		// Prepare query args.
+		$posts_per_page = isset($sanitized_settings['pagination_per_page']) ? absint($sanitized_settings['pagination_per_page']) : 
+						 (isset($sanitized_settings['limit']) ? absint($sanitized_settings['limit']) : 10);
+		
 		$args = array(
 			'post_type'      => 'product',
-			'posts_per_page' => isset($sanitized_settings['limit']) ? absint($sanitized_settings['limit']) : 10,
+			'posts_per_page' => $posts_per_page,
 			'paged'          => isset($sanitized_settings['paged']) ? absint($sanitized_settings['paged']) : 1,
 			'post_status'    => 'publish',
 		);
@@ -1503,23 +1225,33 @@ class PRODDISP_Shortcode {
 			}
 		}
 
-		// Handle category.
+		// Handle category filtering - FIXED
 		if ( ! empty($sanitized_settings['category']) ) {
-			$category_ids = array();
+			$category_terms = array();
 
 			if ( is_array($sanitized_settings['category']) ) {
-				$category_ids = array_map('intval', $sanitized_settings['category']);
-			} else if ( is_numeric($sanitized_settings['category']) ) {
-				$category_ids = array( intval($sanitized_settings['category']) );
+				$category_terms = $sanitized_settings['category'];
 			} else {
-				$category_ids = array_map('intval', explode(',', $sanitized_settings['category']));
+				$category_terms = explode(',', $sanitized_settings['category']);
 			}
 
-			if ( ! empty($category_ids) ) {
+			// Filter out empty values
+			$category_terms = array_filter($category_terms);
+
+			if ( ! empty($category_terms) ) {
+				// Check if we have numeric IDs or slugs
+				$first_term = reset($category_terms);
+				$field = is_numeric($first_term) ? 'term_id' : 'slug';
+				
+				// Convert to integers if numeric
+				if ($field === 'term_id') {
+					$category_terms = array_map('intval', $category_terms);
+				}
+
 				$tax_query[] = array(
 					'taxonomy' => 'product_cat',
-					'field'    => 'term_id',
-					'terms'    => $category_ids,
+					'field'    => $field,
+					'terms'    => $category_terms,
 				);
 			}
 		}
@@ -1604,59 +1336,256 @@ class PRODDISP_Shortcode {
 			}
 		}
 
-		// Run query.
-		$products_query = new WP_Query($args);
-
-		// Convert to WooCommerce product objects.
+		// Execute query
+		$query = new WP_Query($args);
 		$products = array();
-		if ( $products_query->have_posts() ) {
-			while ( $products_query->have_posts() ) {
-				$products_query->the_post();
-				$products[] = wc_get_product(get_the_ID());
+
+		if ( $query->have_posts() ) {
+			while ( $query->have_posts() ) {
+				$query->the_post();
+				$product = wc_get_product(get_the_ID());
+				if ( $product ) {
+					$products[] = $product;
+				}
 			}
+			wp_reset_postdata();
 		}
 
-		// Get layout class.
-		$layout_type = isset($sanitized_settings['layout']) ? $sanitized_settings['layout'] : 'grid';
-		$layout_mode = isset($sanitized_settings['proddisp_layout_mode']) ? $sanitized_settings['proddisp_layout_mode'] : 'basic-grid';
+		// Allow empty results for filtering - don't error out
+		// if ( empty($products) ) {
+		//     wp_send_json_error([
+		//         'message' => __( 'No products found', 'product-display' ),
+		//     ]);
+		// }
 
-		$layout_class = $this->get_layout_class($layout_type, $layout_mode);
+		// Get layout class
+		$layout_class = $this->get_layout_class($sanitized_settings['layout'], $sanitized_settings['proddisp_layout_mode']);
 
 		if ( ! $layout_class ) {
-			wp_send_json_error('Invalid layout type');
+			wp_send_json_error([
+				'message' => __( 'Invalid layout type', 'product-display' ),
+			]);
 		}
 
-		// Create layout instance.
+		// Get layout instance
 		$layout = new $layout_class($sanitized_settings);
 
-		// Generate HTML for products.
-		$html = $layout->render($products);
+		// Generate products HTML
+		$products_html = empty($products) ? '<p class="wcps-no-products">' . __('No products found.', 'product-display') . '</p>' : $layout->render($products);
 
-		// Generate pagination if needed.
-		$pagination = '';
-		if ( $products_query->max_num_pages > 1 ) {
-			$current_page = max(1, $args['paged']);
-
-			$pagination = paginate_links(array(
-				'base' => add_query_arg('paged', '%#%'),
-				'format' => '',
-				'current' => $current_page,
-				'total' => $products_query->max_num_pages,
-				'prev_text' => '&larr;',
-				'next_text' => '&rarr;',
-				'type' => 'list',
-				'end_size' => 3,
-				'mid_size' => 3,
-			));
+		// Generate pagination HTML
+		$pagination_html = '';
+		if ( 'yes' === $sanitized_settings['enable_pagination'] && $query->max_num_pages > 1 ) {
+			$current_page = isset($sanitized_settings['paged']) ? intval($sanitized_settings['paged']) : 1;
+			$pagination_html = $this->render_pagination($query, $current_page);
 		}
 
-		wp_reset_postdata();
+		// Debug info (only for admins)
+		$debug_info = array();
+		if (current_user_can('manage_options') && isset($_GET['debug_wcps'])) {
+			$debug_info = array(
+				'query_args' => $args,
+				'settings' => $sanitized_settings,
+				'products_count' => count($products),
+				'found_posts' => $query->found_posts,
+				'max_pages' => $query->max_num_pages,
+			);
+		}
 
-		// Send response.
-		wp_send_json_success(array(
-			'html' => $html,
-			'pagination' => $pagination,
-		));
+		wp_send_json_success([
+			'html' => $products_html,
+			'pagination' => $pagination_html,
+			'found_posts' => $query->found_posts,
+			'max_pages' => $query->max_num_pages,
+			'debug' => $debug_info,
+		]);
 	}
 
+	/**
+	 * Add AJAX script for pagination and filtering.
+	 *
+	 * @param string $container_id Container ID.
+	 * @param array $atts Shortcode attributes.
+	 * @return string AJAX script HTML.
+	 */
+	private function add_ajax_script($container_id, $atts) {
+		ob_start();
+		?>
+		<script type="text/javascript">
+		jQuery(document).ready(function($) {
+			var container = $('#<?php echo esc_js($container_id); ?>');
+			var settings = <?php echo wp_json_encode($atts); ?>;
+			
+			// Handle pagination clicks
+			<?php if ( 'yes' === $atts['enable_pagination'] ) : ?>
+			container.on('click', '.wcps-pagination a', function(e) {
+				e.preventDefault();
+				var url = $(this).attr('href');
+				var page = 1;
+				
+				// Extract page number from URL - try multiple patterns
+				var matches = url.match(/wcps_page=(\d+)/) || url.match(/paged=(\d+)/) || url.match(/page=(\d+)/) || url.match(/page\/(\d+)/);
+				if (matches) {
+					page = parseInt(matches[1]);
+				} else if ($(this).hasClass('next')) {
+					page = parseInt(settings.paged || 1) + 1;
+				} else if ($(this).hasClass('prev')) {
+					page = Math.max(1, parseInt(settings.paged || 1) - 1);
+				}
+				
+				loadProducts(page);
+			});
+			<?php endif; ?>
+			
+			// Handle filter clicks
+			<?php if ( 'yes' === $atts['enable_filters'] ) : ?>
+			container.on('click', '.wcps-filter', function(e) {
+				e.preventDefault();
+				var filterType = $(this).data('filter-type');
+				var filterValue = $(this).data('filter-value');
+				
+				// Update settings with filter
+				if (filterValue === '' || filterValue === 'all') {
+					// "All" filter - clear the filter
+					delete settings[filterType];
+				} else {
+					settings[filterType] = filterValue;
+				}
+				
+				// Update active filter
+				container.find('.wcps-filter[data-filter-type="' + filterType + '"]').removeClass('active');
+				$(this).addClass('active');
+				
+				// Reset to page 1 when filtering
+				loadProducts(1);
+			});
+			<?php endif; ?>
+			
+			function loadProducts(page) {
+				// Show loading
+				container.addClass('wcps-loading');
+				
+				// Update page in settings
+				settings.paged = page;
+				
+				$.ajax({
+					url: proddisp_params.ajax_url,
+					type: 'POST',
+					data: {
+						action: 'proddisp_load_products',
+						nonce: proddisp_params.nonce,
+						settings: settings
+					},
+					success: function(response) {
+						if (response.success) {
+							// Find the products container - try multiple selectors
+							var productsContainer = container.find('.wcps-products-container, .wcps-grid-container, .wcps-slider-container, .wcps-products, .products');
+							if (productsContainer.length === 0) {
+								// If no specific container found, look for the main content area
+								productsContainer = container.find('.wcps-container > div:first-child');
+							}
+							
+							if (productsContainer.length > 0) {
+								productsContainer.html(response.data.html);
+							} else {
+								// Fallback: replace entire container content except filters
+								var filtersHtml = container.find('.wcps-filters').prop('outerHTML') || '';
+								container.html(filtersHtml + response.data.html + (response.data.pagination || ''));
+							}
+							
+							// Update pagination
+							if (response.data.pagination) {
+								var paginationContainer = container.find('.wcps-pagination');
+								if (paginationContainer.length > 0) {
+									paginationContainer.replaceWith(response.data.pagination);
+								} else {
+									// If no pagination container exists, append it
+									container.append(response.data.pagination);
+								}
+							}
+							
+							// Reinitialize features
+							if (typeof PRODDISP_Features !== 'undefined') {
+								PRODDISP_Features.init();
+							}
+							
+							// Reinitialize layout specific features
+							if (typeof WCPS !== 'undefined') {
+								if (settings.layout === 'slider') {
+									WCPS.initSliderLayout();
+								} else if (settings.layout === 'gallery') {
+									WCPS.initGalleryLayout();
+								}
+							}
+						} else {
+							console.error('AJAX Error:', response.data.message);
+						}
+						
+						// Remove loading
+						container.removeClass('wcps-loading');
+					},
+					error: function(xhr, status, error) {
+						console.error('AJAX Request Failed:', error);
+						// Remove loading
+						container.removeClass('wcps-loading');
+					}
+				});
+			}
+		});
+		</script>
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
+	 * Add basic pagination script for non-AJAX mode.
+	 *
+	 * @param string $container_id Container ID.
+	 * @return string Basic pagination script HTML.
+	 */
+	private function add_basic_pagination_script($container_id) {
+		ob_start();
+		?>
+		<script type="text/javascript">
+		jQuery(document).ready(function($) {
+			var container = $('#<?php echo esc_js($container_id); ?>');
+			
+			// Handle filter clicks for non-AJAX mode
+			container.on('click', '.wcps-filter', function(e) {
+				e.preventDefault();
+				var filterType = $(this).data('filter-type');
+				var filterValue = $(this).data('filter-value');
+				
+				// Build URL with filter parameters
+				var url = new URL(window.location.href);
+				
+				if (filterValue === '' || filterValue === 'all') {
+					// "All" filter - remove the filter parameter
+					url.searchParams.delete('wcps_' + filterType);
+				} else {
+					// Set the filter parameter
+					url.searchParams.set('wcps_' + filterType, filterValue);
+				}
+				
+				// Remove page parameter when filtering (reset to page 1)
+				url.searchParams.delete('wcps_page');
+				
+				// Redirect to the new URL
+				window.location.href = url.toString();
+			});
+			
+			// Smooth scroll to container when pagination is clicked
+			container.on('click', '.wcps-pagination a', function() {
+				// Small delay to allow page load, then scroll
+				setTimeout(function() {
+					$('html, body').animate({
+						scrollTop: container.offset().top - 100
+					}, 500);
+				}, 100);
+			});
+		});
+		</script>
+		<?php
+		return ob_get_clean();
+	}
 }

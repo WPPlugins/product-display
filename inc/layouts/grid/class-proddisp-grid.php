@@ -35,7 +35,7 @@ class PRODDISP_Grid extends PRODDISP_Layout_Base {
 		}
 
 		// Original grid rendering for basic-grid (default)
-		$columns = absint($this->settings['columns']);
+		$columns = absint($this->settings['columns'] ?? 4);
 		if ( $columns < 1 ) {
 			$columns = 4;
 		}
@@ -61,36 +61,51 @@ class PRODDISP_Grid extends PRODDISP_Layout_Base {
 	 * @return string HTML for the product.
 	 */
 	private function render_product( $product ) {
-		$output = '<div class="wcps-grid-item" >';
-		$output .= '<div class="wcps-product" >';
+		$output = '<div class="wcps-grid-item" itemscope itemtype="https://schema.org/Product">';
+		$output .= '<div class="wcps-product">';
+		
+		// Add structured data
+		$output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
+		$output .= '<meta itemprop="url" content="' . esc_url(get_permalink($product->get_id())) . '">';
+		if ($product->get_sku()) {
+			$output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
+		}
 
 		// Product image.
 		$output .= '<div class="wcps-product-image">';
 
 		if ( $product->is_on_sale() ) {
-			$output .= '<span class="wcps-product-badge">' . esc_html__('Sale', 'product-display') . '</span>';
+			$output .= '<span class="wcps-product-badge" aria-label="' . esc_attr__('On Sale', 'product-display') . '">' . esc_html__('Sale', 'product-display') . '</span>';
 		}
 
 		$output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">';
 
 		if ( $product->get_image_id() ) {
-			$output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'], false, array(
+			$alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
+			if (empty($alt_text)) {
+				$alt_text = $product->get_name();
+			}
+			$output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'] ?? 'woocommerce_thumbnail', false, array(
 				'class' => 'wcps-image',
-				// 'style' => 'width: 100%; height: auto; display: block; transition: transform 0.3s ease;',
+				'loading' => 'lazy',
+				'alt' => esc_attr($alt_text)
 			));
 		} else {
-			$output .= wc_placeholder_img($this->settings['image_size']);
+			$output .= wc_placeholder_img($this->settings['image_size'] ?? 'woocommerce_thumbnail', array(
+				'class' => 'wcps-image',
+				'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display'))
+			));
 		}
 
 		$output .= '</a>';
 
 		// Show action buttons if position is hover.
-		if ( 'hover' === $this->settings['action_position'] ) {
+		if ( 'hover' === ($this->settings['action_position'] ?? 'below') ) {
 			$output .= $this->render_product_actions($product);
 		}
 
 		// Show action buttons if position is panel.
-		if ( 'panel' === $this->settings['action_position'] ) {
+		if ( 'panel' === ($this->settings['action_position'] ?? 'below') ) {
 			$output .= $this->render_product_actions($product);
 		}
 
@@ -100,7 +115,7 @@ class PRODDISP_Grid extends PRODDISP_Layout_Base {
 		$output .= $this->render_product_content($product);
 
 		// Show action buttons if position is below.
-		if ( 'below' === $this->settings['action_position'] ) {
+		if ( 'below' === ($this->settings['action_position'] ?? 'below') ) {
 			$output .= $this->render_product_actions($product);
 		}
 

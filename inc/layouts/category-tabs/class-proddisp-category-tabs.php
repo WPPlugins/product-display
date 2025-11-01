@@ -175,7 +175,7 @@ class PRODDISP_Category_Tabs extends PRODDISP_Layout_Base {
      */
     private function render_tabs_content($categories, $tabs_id) {
         $output = '';
-        $columns = absint($this->settings['columns']);
+        $columns = absint($this->settings['columns'] ?? 4);
         
         if ($columns < 1) {
             $columns = 4;
@@ -279,17 +279,33 @@ class PRODDISP_Category_Tabs extends PRODDISP_Layout_Base {
      * @return string HTML for the product
      */
     private function render_product_grid_item($product) {
-        $output = '<div class="wcps-product-item">';
+        $output = '<div class="wcps-product-item" itemscope itemtype="https://schema.org/Product">';
         $output .= '<div class="wcps-product">';
+        
+        // Add structured data
+        $output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
+        $output .= '<meta itemprop="url" content="' . esc_url(get_permalink($product->get_id())) . '">';
+        if ($product->get_sku()) {
+            $output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
+        }
         
         // Product image
         $output .= '<div class="wcps-product-image">';
         $output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">';
         
         if ($product->get_image_id()) {
-            $output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size']);
+            $alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
+            if (empty($alt_text)) {
+                $alt_text = $product->get_name();
+            }
+            $output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'], false, array(
+                'loading' => 'lazy',
+                'alt' => esc_attr($alt_text)
+            ));
         } else {
-            $output .= wc_placeholder_img($this->settings['image_size']);
+            $output .= wc_placeholder_img($this->settings['image_size'], array(
+                'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display'))
+            ));
         }
         
         $output .= '</a>';
@@ -322,16 +338,32 @@ class PRODDISP_Category_Tabs extends PRODDISP_Layout_Base {
      * @return string HTML for the product
      */
     private function render_product($product) {
-        $output = '<div class="wcps-product">';
+        $output = '<div class="wcps-product" itemscope itemtype="https://schema.org/Product">';
+        
+        // Add structured data
+        $output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
+        $output .= '<meta itemprop="url" content="' . esc_url(get_permalink($product->get_id())) . '">';
+        if ($product->get_sku()) {
+            $output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
+        }
         
         // Product image
         $output .= '<div class="wcps-product-image">';
         $output .= '<a href="' . esc_url(get_permalink($product->get_id())) . '">';
         
         if ($product->get_image_id()) {
-            $output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size']);
+            $alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
+            if (empty($alt_text)) {
+                $alt_text = $product->get_name();
+            }
+            $output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'], false, array(
+                'loading' => 'lazy',
+                'alt' => esc_attr($alt_text)
+            ));
         } else {
-            $output .= wc_placeholder_img($this->settings['image_size']);
+            $output .= wc_placeholder_img($this->settings['image_size'], array(
+                'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display'))
+            ));
         }
         
         $output .= '</a>';
