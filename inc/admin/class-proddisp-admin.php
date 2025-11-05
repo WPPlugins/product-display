@@ -55,9 +55,12 @@ class PRODDISP_Admin {
 		add_action('wp_ajax_proddisp_get_shortcode_preview', array($this, 'ajax_get_shortcode_preview'));
 		add_action('wp_ajax_proddisp_duplicate_showcase', array($this, 'ajax_duplicate_showcase'));
 		add_action('wp_ajax_proddisp_get_preset_values', array($this, 'ajax_get_preset_values'));
+		add_action('wp_ajax_proddisp_get_layout_defaults', array($this, 'ajax_get_layout_defaults'));
 		add_action('wp_ajax_proddisp_get_custom_icons', array($this, 'ajax_get_custom_icons'));
 		add_action('wp_ajax_proddisp_add_custom_icon', array($this, 'ajax_add_custom_icon'));
 		add_action('wp_ajax_proddisp_remove_custom_icon', array($this, 'ajax_remove_custom_icon'));
+
+		
 	}
 
 	
@@ -125,8 +128,8 @@ class PRODDISP_Admin {
 		?>
 		<div class="wrap">
 			<div id="wcps-admin-styles" 
-				 data-edit-id="<?php echo esc_attr($edit_id); ?>" 
-				 data-view="<?php echo esc_attr($initial_view); ?>">
+				 data-edit-id="<?php echo esc_attr($edit_id ?? ''); ?>" 
+				 data-view="<?php echo esc_attr($initial_view ?? 'list'); ?>">
 			</div>
 		</div>
 		<?php
@@ -857,8 +860,6 @@ class PRODDISP_Admin {
 		// Convert React showcase data to shortcode attributes
 		$atts = $this->convert_showcase_data_to_shortcode_atts($showcase_data);
 
-		// The shortcode will handle sample products automatically if none are specified
-
 		// Generate preview using shortcode
 		if ( class_exists('PRODDISP_Shortcode') ) {
 			$shortcode = PRODDISP_Shortcode::get_instance();
@@ -1146,6 +1147,11 @@ class PRODDISP_Admin {
 			$atts['pagination_per_page'] = $showcase_data['pagination_per_page'];
 		}
 
+		// Custom CSS class
+		if (isset($showcase_data['custom_class']) && !empty($showcase_data['custom_class'])) {
+			$atts['custom_class'] = $showcase_data['custom_class'];
+		}
+
 		// Add more attributes as needed...
 		return $atts;
 	}
@@ -1222,94 +1228,50 @@ class PRODDISP_Admin {
 	}
 
 	/**
-	 * Get layout styles mapping
+	 * AJAX handler to get layout defaults for a specific layout and mode
 	 */
-	public function get_layout_styles() {
-		return array(
-			'grid' => array(
-				'basic-grid' => __('Basic Grid Style 1', 'product-display'),
-				'basic-grid-2' => __('Basic Grid Style 2', 'product-display'),
-				'basic-grid-3' => __('Basic Grid Style 3', 'product-display'),
-			),
-			'cta' => array(
-				'cta-layout' => __('Call to Action (CTA) 1', 'product-display'),
-				'cta-layout-2' => __('Call to Action (CTA) 2', 'product-display'),
-				'cta-layout-3' => __('Call to Action (CTA) 3', 'product-display'),
-			),
-			'list' => array(
-				'list-layout' => __('Product List Simple', 'product-display'),
-				'list-layout-2' => __('Product List Modern Card', 'product-display'),
-				'list-layout-3' => __('Product List Minimalist', 'product-display'),
-			),
-			'card_grid' => array(
-				'card-grid' => __('Card Grid Style 1', 'product-display'),
-				'card-grid-2' => __('Card Grid Style 2', 'product-display'),
-				'card-grid-3' => __('Card Grid Style 3', 'product-display'),
-			),
-			'flip' => array(
-				'flip-layout' => __('Square Flip Box', 'product-display'),
-				'flip-layout-2' => __('Vertical Flip Box', 'product-display'),
-				'flip-layout-3' => __('Diagonal Flip Box', 'product-display'),
-				'flip-layout-4' => __('Book Page Flip', 'product-display'),
-				'flip-layout-5' => __('Morphing blob flip', 'product-display'),
-			),
-			'masonry_grid' => array(
-				'masonry-grid' => __('Masonry Grid Style 1', 'product-display'),
-				'masonry-grid-2' => __('Masonry Grid Style 2', 'product-display'),
-				'masonry-grid-3' => __('Masonry Grid Style 3', 'product-display'),
-			),
-			'gallery' => array(
-				'gallery' => __('Gallery Style 1', 'product-display'),
-				'gallery-2' => __('Gallery Style 2', 'product-display'),
-				'gallery-3' => __('Gallery Style 3', 'product-display'),
-			),
-			'showcase' => array(
-				'showcase' => __('Featured Showcase Style 1', 'product-display'),
-				'showcase-2' => __('Featured Showcase Style 2', 'product-display'),
-				'showcase-3' => __('Featured Showcase Style 3', 'product-display'),
-			),
-			'slider' => array(
-				'slider' => __('Basic Slider Style 1', 'product-display'),
-				'slider-2' => __('Basic Slider Style 2', 'product-display'),
-				'slider-3' => __('Basic Slider Style 3', 'product-display'),
-			),
-			'table' => array(
-				'table' => __('Basic Table Style 1', 'product-display'),
-				'table-2' => __('Basic Table Style 2', 'product-display'),
-				'table-3' => __('Basic Table Style 3', 'product-display'),
-			),
-			'category_tabs' => array(
-				'category_tabs' => __('Horizontal Tabs Style 1', 'product-display'),
-				'category_tabs_2' => __('Horizontal Tabs Style 2', 'product-display'),
-				'category_tabs_3' => __('Horizontal Tabs Style 3', 'product-display'),
-			),
-		);
+	public function ajax_get_layout_defaults() {
+		// Check permissions
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'You do not have permission to perform this action', 'product-display' ),
+			) );
+		}
+
+		// Check nonce
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'Security check failed', 'product-display' ),
+			) );
+		}
+
+		// Get layout and mode
+		if ( ! isset($_POST['layout']) || ! isset($_POST['mode']) ) {
+			wp_send_json_error( array(
+				'message' => __( 'Layout and mode are required', 'product-display' ),
+			) );
+		}
+
+		$layout = sanitize_text_field(wp_unslash($_POST['layout']));
+		$mode = sanitize_text_field(wp_unslash($_POST['mode']));
+
+		// Get default values
+		$defaults = $this->get_default_values_from_json();
+		
+		// Get preset values for the specific layout mode
+		$preset_values = $this->get_preset_values_from_json($mode);
+		
+		// Merge defaults with preset values (preset values override defaults)
+		$merged_values = array_merge($defaults, $preset_values);
+
+		wp_send_json_success( array(
+			'defaults' => $merged_values,
+			'layout' => $layout,
+			'mode' => $mode
+		) );
 	}
 
-	/**
-	 * Get Pro features list
-	 */
-	public function get_pro_features() {
-		return array(
-			// Layout Styles
-			'basic-grid-2', 'basic-grid-3',
-			'card-grid-2', 'card-grid-3', 
-			'flip-layout-3', 'flip-layout-4', 'flip-layout-5',
-			'masonry-grid', 'masonry-grid-2',
-			'gallery-2', 'gallery-3',
-			'showcase', 'showcase-2', 'showcase-3',
-			'slider-2', 'slider-3',
-			'table-2', 'table-3',
-			'category_tabs_2', 'category_tabs_3',
-			
-			// Product Selection Methods
-			'category_selection',
-			'tag_selection', 
-			'brand_selection',
-			'attribute_selection'
-		);
-	}
-
+	
 	/**
 	 * AJAX handler to get custom icons
 	 */

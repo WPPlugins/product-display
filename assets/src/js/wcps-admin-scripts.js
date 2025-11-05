@@ -546,6 +546,26 @@
                 { value: 'category_tabs_2', label: 'Horizontal Tabs Style 2' },
                 { value: 'category_tabs_3', label: 'Horizontal Tabs Style 3' }
             ],
+            'caption': [
+                { value: 'blinds-vertical', label: 'Caption Layout 1 - Blinds Vertical' },
+                { value: 'blocks-zoom-top-left', label: 'Caption Layout 2 - Blocks Zoom Top Left' },
+                { value: 'book-open-horizontal', label: 'Caption Layout 3 - Book Open Horizontal' },
+                { value: 'border-reveal-top-left', label: 'Caption Layout 4 - Border Reveal Top Left' },
+                { value: 'bounce-out-right', label: 'Caption Layout 5 - Bounce Out Right' },
+                { value: 'circle-top-left', label: 'Caption Layout 6 - Circle Top Left' },
+                { value: 'cube-left', label: 'Caption Layout 7 - Cube Left' },
+                { value: 'swiper-slide', label: 'Caption Layout 8 - Swiper Slide' },
+                { value: 'liquid-morph', label: 'Caption Layout 9 - Liquid Morph' },
+                { value: 'neon-glow', label: 'Caption Layout 10 - Neon Glow' },
+                { value: 'origami-fold', label: 'Caption Layout 11 - Origami Fold' },
+                { value: 'particle-burst', label: 'Caption Layout 12 - Particle Burst' },
+                { value: 'hologram', label: 'Caption Layout 13 - Hologram Effect' },
+                { value: 'glass-shatter', label: 'Caption Layout 14 - Glass Shatter' },
+                { value: 'magnetic-pull', label: 'Caption Layout 15 - Magnetic Pull' },
+                { value: 'quantum-tunnel', label: 'Caption Layout 16 - Quantum Tunnel' },
+                { value: 'fire-ignition', label: 'Caption Layout 17 - Fire Ignition' },
+                { value: 'matrix-rain', label: 'Caption Layout 18 - Matrix Rain' }
+            ]
         };
 
 

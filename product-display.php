@@ -3,7 +3,7 @@
  * Plugin Name: Product Display
  * Plugin URI: https://wordpress.org/plugins/product-display
  * Description: Advanced product display with multiple layouts including Grid, Table with customization options.
- * Version: 2.0.0
+ * Version: 2.0.1
  * Requires at least: 5.9
  * Requires PHP: 7.2
  * Author: wpazleen
@@ -20,7 +20,7 @@ if ( ! defined('ABSPATH') ) {
 }
 
 // Define plugin constants.
-define('PRODDISP_VERSION', '2.0.0');
+define('PRODDISP_VERSION', '2.0.1');
 define('PRODDISP_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -150,7 +150,7 @@ if ( ! class_exists( 'PRODDISP_Free_Loader' ) ) {
 
 				if ( 0 === $total_showcases ) {
 					// No showcases - redirect to get started page
-					wp_safe_redirect(admin_url('admin.php?page=product-display-get-started'));
+					wp_safe_redirect(admin_url('admin.php?page=product-display&view=get-started'));
 				} else {
 					// Has showcases - redirect to main plugin page
 					wp_safe_redirect(admin_url('admin.php?page=product-display'));

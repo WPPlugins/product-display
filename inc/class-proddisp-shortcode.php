@@ -200,6 +200,8 @@ class PRODDISP_Shortcode {
 			'arrows' => 'yes',
 			'dots' => 'yes',
 			'slide_speed' => 3000,
+			// Custom CSS class
+			'custom_class' => '',
 		), $atts, 'product_display');
 
 		// Handle URL parameters for non-AJAX filtering
@@ -262,33 +264,31 @@ class PRODDISP_Shortcode {
 
 
 
-		// Add wrapper with unique ID and CSS variables
-		echo '<div id="' . esc_attr($showcase_id) . '" class="wcps-container wcps-layout-' . esc_attr($layout_mode_class) . '"' . $style_attr . '>';
+		// Build container classes
+		$container_classes = array(
+			'wcps-container',
+			'wcps-layout-' . $layout_mode_class
+		);
 
-		// Debug: Add some debug info (remove this in production)
-		if (current_user_can('manage_options') && isset($_GET['debug_wcps'])) {
-			echo '<div style="background: #f0f0f0; padding: 10px; margin: 10px 0; border: 1px solid #ccc;">';
-			echo '<strong>Debug Info:</strong><br>';
-			echo 'enable_filters: ' . $atts['enable_filters'] . '<br>';
-			echo 'enable_pagination: ' . $atts['enable_pagination'] . '<br>';
-			echo 'pagination_per_page: ' . $atts['pagination_per_page'] . '<br>';
-			echo 'limit: ' . $atts['limit'] . '<br>';
-			echo 'current_page: ' . $current_page . '<br>';
-			echo 'max_num_pages: ' . (isset($query) ? $query->max_num_pages : 'N/A') . '<br>';
-			echo 'found_posts: ' . (isset($query) ? $query->found_posts : 'N/A') . '<br>';
-			echo 'products_count: ' . count($products) . '<br>';
-			echo 'query_args: ' . print_r($query->query_vars ?? [], true) . '<br>';
-			echo '</div>';
+		
+		// Add custom class if provided
+		if (!empty($atts['custom_class']) && is_string($atts['custom_class'])) {
+			$custom_classes = explode(' ', $atts['custom_class']);
+			foreach ($custom_classes as $custom_class) {
+				$custom_class = trim($custom_class);
+				if (!empty($custom_class)) {
+					$container_classes[] = sanitize_html_class($custom_class);
+				}
+			}
 		}
+		
+		$container_class_attr = implode(' ', array_filter($container_classes));
+
+		// Add wrapper with unique ID and CSS variables
+		echo '<div id="' . esc_attr($showcase_id) . '" class="' . esc_attr($container_class_attr) . '"' . $style_attr . '>';
 
 		// Add filters if enabled
 		if ( 'yes' === $atts['enable_filters'] ) {
-			echo $this->render_filters($products, $atts);
-		}
-		
-		// Temporary: Force show filters for testing (remove this)
-		if (current_user_can('manage_options') && isset($_GET['force_filters'])) {
-			echo '<div style="background: yellow; padding: 5px;">FORCED FILTERS:</div>';
 			echo $this->render_filters($products, $atts);
 		}
 
@@ -300,12 +300,6 @@ class PRODDISP_Shortcode {
 			echo $this->render_pagination($query, $current_page);
 		}
 		
-		// Temporary: Force show pagination for testing (remove this)
-		if (current_user_can('manage_options') && isset($_GET['force_pagination'])) {
-			echo '<div style="background: yellow; padding: 5px;">FORCED PAGINATION:</div>';
-			echo $this->render_pagination($query, $current_page);
-		}
-
 		echo '</div>';
 
 		// Add AJAX script if enabled
@@ -868,12 +862,7 @@ class PRODDISP_Shortcode {
 				'table-3' => 'PRODDISP_Table',
 				'default' => 'PRODDISP_Table'
 			),
-			/* 'showcase' => array(
-				'showcase'   => 'PRODDISP_Showcase',
-				'showcase-2' => 'PRODDISP_Showcase',
-				'showcase-3' => 'PRODDISP_Showcase',
-				'default'    => 'PRODDISP_Showcase'
-			), */
+	
 			'showcase' => array(
 				'showcase'         => $this->get_showcase_class(),
 				'showcase-2'       => $this->get_showcase_class(),
@@ -1036,6 +1025,8 @@ class PRODDISP_Shortcode {
 			'button_font_size' => 'button_font_size',
 			'button_padding' => 'button_padding',
 			'button_margin' => 'button_margin',
+			// Custom CSS class
+			'custom_class' => 'custom_class',
 		);
 
 		foreach ( $mapping as $form_field => $att_name ) {

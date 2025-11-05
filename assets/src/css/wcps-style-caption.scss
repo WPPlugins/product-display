@@ -41,9 +41,13 @@ $breakpoint-xl: 1200px;
         // Grid layout for caption items
         .wcps-caption-container {
             display: grid;
-            grid-template-columns: repeat(var(--wcps-columns, 4), 1fr);
+            grid-template-columns: repeat(var(--wcps-columns, 4), minmax(0, 1fr));
             gap: var(--wcps-grid-gap, 20px);
-            width: 100%;
+            width: var(--wcps-grid-width, 100%);
+
+            background: var(--wcps-container-background, #ffffff3b);
+            padding: var(--wcps-container-padding, 25px);
+            margin: var(--wcps-container-margin, 0px);
 
             @media (max-width: $breakpoint-xl) {
                 grid-template-columns: repeat(3, 1fr);
@@ -68,6 +72,9 @@ $breakpoint-xl: 1200px;
             display: flex;
             flex-direction: column;
             height: 100%;
+            border: var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, #eee);
+            border-radius: var(--wcps-border-radius, 8px);
+            transition: all var(--wcps-hover-transition, 0.3s) ease;
         }
 
         .wcps-product {
@@ -76,7 +83,7 @@ $breakpoint-xl: 1200px;
             border-radius: calc(var(--wcps-border-radius, 8) * 1px);
             background: var(--wcps-product-background, #fff);
             border: var(--wcps-border-width, 0px) var(--wcps-border-style, solid) var(--wcps-border-color, #eeeeee);
-            height: 100%;
+            height: var(--wcps-product-width, 100%);
             display: flex;
             flex-direction: column;
             transition: all var(--wcps-hover-transition, 0.3s) ease;
@@ -102,6 +109,7 @@ $breakpoint-xl: 1200px;
             .wcps-product-image {
                 position: relative;
                 overflow: hidden;
+                aspect-ratio: var(--wcps-image-aspect-ratio, 1/1);
                 border-radius: calc(var(--wcps-image-border-radius, 0) * 1px);
                 width: var(--wcps-product-image-width, 100%);
                 height: var(--wcps-product-image-height, auto);
@@ -125,20 +133,27 @@ $breakpoint-xl: 1200px;
 
                 // Product badges
                 .wcps-product-badge {
-                    position: absolute;
-                    top: 8px;
-                    right: 8px;
-                    z-index: 3;
-                    background: var(--wcps-product-badge-background, rgb(54, 182, 217));
-                    color: var(--wcps-product-badge-font-color, #ffffff);
-                    padding: var(--wcps-product-badge-padding, 4px 8px);
-                    border-radius: var(--wcps-product-badge-border-radius, 4px);
-                    font-size: calc(var(--wcps-product-badge-font-size, 12) * 1px);
+                    font-size: var(--wcps-product-badge-font-size, 14px);
                     font-weight: var(--wcps-product-badge-font-weight, 600);
-                    text-transform: var(--wcps-product-badge-text-transform, capitalize);
-                    text-align: var(--wcps-product-badge-text-align, center);
-                    margin: var(--wcps-product-badge-margin, 0px);
+                    text-transform: var(--wcps-product-badge-text-transform, capitalize); // Need to create- uppercase, capitalize, lowercase
+                    text-align: center;
+                    word-break: break-all;
+                    letter-spacing: 0.4px;
+                    line-height: 1.2;
+                    list-style: none;
+                    -ms-flex-align: center;
+                    justify-content: center;
+                    border-radius: var(--wcps-product-badge-border-radius, 20px);
+                    padding: var(--wcps-product-badge-padding, 5px);
+                    margin-bottom: 10px;
+                    z-index: var(--wcps-product-badge-z-index, 2);
+                    background: var(--wcps-product-badge-background, rgb(54, 182, 217));
+                    color: var(--wcps-product-badge-font-color, #fff);
+                    position: absolute;
+                    right: 5px;
+                    top: 5px;
                 }
+
 
                 // Caption overlay container
                 .wcps-caption-overlay {
@@ -147,7 +162,7 @@ $breakpoint-xl: 1200px;
                     left: 0;
                     right: 0;
                     bottom: 0;
-                    background: rgba(0, 0, 0, 0.8);
+                    background: var(--wcps-caption-hover-bg, linear-gradient(135deg, rgba(0, 123, 255, 0.9), rgba(108, 117, 125, 0.9)));
                     display: flex;
                     flex-direction: column;
                     justify-content: center;
@@ -303,6 +318,8 @@ $breakpoint-xl: 1200px;
                     a {
                         color: var(--wcps-product-title, #0170B9);
                         text-decoration: none;
+                        font-size: calc(var(--wcps-title-size, 16) * 1px);
+                        font-weight: var(--wcps-title-weight, 600);
                         transition: color var(--wcps-hover-transition, 0.3s) ease;
 
                         &:hover {
@@ -336,6 +353,12 @@ $breakpoint-xl: 1200px;
                     .star-rating {
                         color: var(--wcps-star-color, #ffc107);
                         font-size: calc(var(--wcps-star-size, 14) * 1px);
+
+                        &::before {
+                            color: var(--wcps-star-color, #ffc107);
+                            font-size: var(--wcps-star-size, 10px);
+
+                        }
                     }
                 }
             }
@@ -357,10 +380,7 @@ $breakpoint-xl: 1200px;
                 .wcps-caption-overlay {
                     opacity: 1;
                     visibility: visible;
-
-                    &::before {
-                        transform: scaleX(1);
-                    }
+                    transform: translateX(0);
 
                     .wcps-caption-content {
                         transform: translateY(0);
@@ -371,25 +391,9 @@ $breakpoint-xl: 1200px;
         }
 
         .wcps-product-image .wcps-caption-overlay {
-
-            // Blinds effect - vertical strips
-            &::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: repeating-linear-gradient(90deg,
-                        transparent 0px,
-                        transparent 20px,
-                        rgba(0, 0, 0, 0.8) 20px,
-                        rgba(0, 0, 0, 0.8) 40px);
-                transform: scaleX(0);
-                transform-origin: left;
-                transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-                z-index: 1;
-            }
+            // Clean slide-in effect from left
+            transform: translateX(-100%);
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 
             .wcps-caption-content {
                 transform: translateY(20px);
@@ -414,10 +418,7 @@ $breakpoint-xl: 1200px;
                 .wcps-caption-overlay {
                     opacity: 1;
                     visibility: visible;
-
-                    &::before {
-                        transform: scale(1);
-                    }
+                    transform: scale(1);
 
                     .wcps-caption-content {
                         transform: scale(1) rotate(0deg);
@@ -428,27 +429,10 @@ $breakpoint-xl: 1200px;
         }
 
         .wcps-product-image .wcps-caption-overlay {
-
-            // Blocks effect - animated blocks from top-left
-            &::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background:
-                    linear-gradient(45deg, rgba(0, 0, 0, 0.8) 25%, transparent 25%),
-                    linear-gradient(-45deg, rgba(0, 0, 0, 0.8) 25%, transparent 25%),
-                    linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.8) 75%),
-                    linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.8) 75%);
-                background-size: 20px 20px;
-                background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
-                transform: scale(0);
-                transform-origin: top left;
-                transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-                z-index: 1;
-            }
+            // Clean zoom effect from top-left
+            transform: scale(0);
+            transform-origin: top left;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 
             .wcps-caption-content {
                 transform: scale(0.8) rotate(-10deg);
@@ -498,7 +482,7 @@ $breakpoint-xl: 1200px;
                 left: 0;
                 width: 50%;
                 height: 100%;
-                background: rgba(0, 0, 0, 0.8);
+                background: var(--wcps-caption-hover-bg, linear-gradient(135deg, rgba(0, 123, 255, 0.9), rgba(108, 117, 125, 0.9)));
                 transform: rotateY(-90deg);
                 transform-origin: right center;
                 transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
@@ -513,7 +497,7 @@ $breakpoint-xl: 1200px;
                 right: 0;
                 width: 50%;
                 height: 100%;
-                background: rgba(0, 0, 0, 0.8);
+                background: var(--wcps-caption-hover-bg, linear-gradient(135deg, rgba(0, 123, 255, 0.9), rgba(108, 117, 125, 0.9)));
                 transform: rotateY(90deg);
                 transform-origin: left center;
                 transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
@@ -566,7 +550,7 @@ $breakpoint-xl: 1200px;
                 left: 0;
                 right: 0;
                 bottom: 0;
-                background: rgba(0, 0, 0, 0.8);
+                background: var(--wcps-caption-hover-bg, linear-gradient(135deg, rgba(0, 123, 255, 0.9), rgba(108, 117, 125, 0.9)));
                 border: 3px solid rgba(255, 255, 255, 0.3);
                 transform: scale(0);
                 transform-origin: top left;
@@ -633,10 +617,7 @@ $breakpoint-xl: 1200px;
                 .wcps-caption-overlay {
                     opacity: 1;
                     visibility: visible;
-
-                    &::before {
-                        transform: scale(2);
-                    }
+                    clip-path: circle(150% at top left);
 
                     .wcps-caption-content {
                         transform: scale(1) rotate(0deg);
@@ -649,19 +630,8 @@ $breakpoint-xl: 1200px;
         .wcps-product-image .wcps-caption-overlay {
 
             // Circular reveal effect
-            &::before {
-                content: '';
-                position: absolute;
-                top: -50%;
-                left: -50%;
-                width: 200%;
-                height: 200%;
-                background: radial-gradient(circle at top left, rgba(0, 0, 0, 0.8) 40%, transparent 40%);
-                transform: scale(0);
-                transform-origin: top left;
-                transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-                z-index: 1;
-            }
+            clip-path: circle(0% at top left);
+            transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 
             .wcps-caption-content {
                 transform: scale(0.7) rotate(-15deg);
@@ -703,7 +673,7 @@ $breakpoint-xl: 1200px;
                 transform: rotateY(-90deg);
                 transform-origin: left center;
                 transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-                background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.7));
+                background: var(--wcps-caption-hover-bg, linear-gradient(135deg, rgba(0, 123, 255, 0.9), rgba(108, 117, 125, 0.9)));
 
                 .wcps-caption-content {
                     transform: translateZ(-50px) rotateY(15deg);
@@ -746,7 +716,7 @@ $breakpoint-xl: 1200px;
         .wcps-product-image .wcps-caption-overlay {
             transform: translateX(-100%);
             transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            background: linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.8));
+            background: var(--wcps-caption-hover-bg, linear-gradient(135deg, rgba(0, 123, 255, 0.9), rgba(108, 117, 125, 0.9)));
 
             // Sliding effect overlay
             &::before {
@@ -838,7 +808,7 @@ $breakpoint-xl: 1200px;
         }
 
         .wcps-product-image .wcps-caption-overlay {
-            background: radial-gradient(circle, rgba(0, 0, 0, 0.8), rgba(20, 20, 40, 0.9));
+            background: var(--wcps-caption-hover-bg, linear-gradient(135deg, rgba(0, 123, 255, 0.9), rgba(108, 117, 125, 0.9)));
 
             // Neon border effect
             &::before {
@@ -1845,10 +1815,7 @@ $breakpoint-xl: 1200px;
         }
 
         .wcps-product-image .wcps-caption-overlay {
-            background: linear-gradient(180deg,
-                    rgba(0, 0, 0, 0.9) 0%,
-                    rgba(0, 20, 0, 0.8) 50%,
-                    rgba(0, 0, 0, 0.9) 100%);
+            background: var(--wcps-caption-hover-bg, linear-gradient(135deg, rgba(0, 123, 255, 0.9), rgba(108, 117, 125, 0.9)));
             font-family: 'Courier New', monospace;
 
             // Matrix rain effect

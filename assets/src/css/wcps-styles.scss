@@ -104,8 +104,8 @@ html :where([style*=border-width]) {
         .wcps-grid-item {
             border: var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, #eee);
             border-radius: var(--wcps-border-radius, 8px);
-            overflow: hidden;
             transition: all var(--wcps-hover-transition, 0.3s) ease;
+            overflow: hidden;
 
             // Conditional box shadow based on setting
             @if var(--wcps-box-shadow)=="none" {
@@ -165,10 +165,10 @@ html :where([style*=border-width]) {
 
         // Product wrapper
         .wcps-product {
-            height: var(--wcps-product-width, 100%);
             display: flex;
-            // flex-direction: var(--wcps-product-flex-direction, column); // Need to create column, column-reverse, row, row-reverse
             flex-direction: column;
+            // flex-direction: var(--wcps-product-flex-direction, column); // Need to create column, column-reverse, row, row-reverse
+            height: var(--wcps-product-width, 100%);
             background: var(--wcps-product-background, #fff);
         }
 

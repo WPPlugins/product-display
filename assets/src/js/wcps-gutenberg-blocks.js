@@ -14,9 +14,78 @@ const {
     TextControl,
     Button,
     Placeholder,
-    Notice
+    Notice,
+    Disabled
 } = wp.components;
 const { Fragment, useState, useEffect } = wp.element;
+
+// Check if pro is active (passed from PHP)
+const isProActive = window.proddispGutenberg && window.proddispGutenberg.isProActive;
+
+/**
+ * Pro Lock Component for Gutenberg
+ */
+function ProLock({ featureName, description }) {
+    const showUpgradeModal = () => {
+        if (typeof window.proddispUpgradeModal !== "undefined") {
+            window.proddispUpgradeModal.show();
+        } else {
+            // Fallback - open upgrade page
+            window.open(window.proddispGutenberg?.upgradeUrl || '#', '_blank');
+        }
+    };
+
+    return wp.element.createElement('div', {
+        style: {
+            background: 'linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)',
+            padding: '20px',
+            borderRadius: '8px',
+            textAlign: 'center',
+            border: '2px dashed #dee2e6',
+            position: 'relative',
+            overflow: 'hidden'
+        }
+    },
+        wp.element.createElement('div', {
+            style: {
+                background: '#6c757d',
+                color: 'white',
+                width: '48px',
+                height: '48px',
+                borderRadius: '50%',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '12px',
+                fontSize: '20px'
+            }
+        }, '🔒'),
+        wp.element.createElement('h3', {
+            style: {
+                margin: '0 0 12px 0',
+                color: '#495057',
+                fontSize: '18px',
+                fontWeight: '600'
+            }
+        }, `${featureName} (Pro Feature)`),
+        wp.element.createElement('p', {
+            style: {
+                color: '#6c757d',
+                margin: '0 0 20px 0',
+                fontSize: '14px',
+                lineHeight: '1.5'
+            }
+        }, description),
+        wp.element.createElement(Button, {
+            isPrimary: true,
+            onClick: showUpgradeModal,
+            style: {
+                background: 'linear-gradient(135deg, #007cba 0%, #005a87 100%)',
+                borderColor: '#007cba'
+            }
+        }, '🚀 ' + __('Upgrade to Pro', 'product-display'))
+    );
+}
 
 /**
  * Enhanced Icon Selector Component
@@ -313,30 +382,35 @@ registerBlockType('product-display/showcase', {
                     )
                 ),
 
-                // Override Settings
+                // Override Settings (Pro Feature)
                 showcaseId && wp.element.createElement(PanelBody, {
-                    title: __('Override Settings', 'product-display'),
+                    title: __('Override Settings', 'product-display') + (!isProActive ? ' (Pro)' : ''),
                     initialOpen: false
                 },
-                    wp.element.createElement('p', {
-                        style: {
-                            background: '#e3f2fd',
-                            padding: '12px',
-                            borderRadius: '4px',
-                            borderLeft: '4px solid #2196f3',
-                            fontSize: '13px',
-                            margin: '0 0 16px 0'
-                        }
-                    }, __('Override specific showcase settings for this block instance only.', 'product-display')),
+                    !isProActive ? 
+                        wp.element.createElement(ProLock, {
+                            featureName: __('Override Settings', 'product-display'),
+                            description: __('Override showcase settings like product limit, columns, and ordering for this block instance.', 'product-display')
+                        }) :
+                        wp.element.createElement('p', {
+                            style: {
+                                background: '#e3f2fd',
+                                padding: '12px',
+                                borderRadius: '4px',
+                                borderLeft: '4px solid #2196f3',
+                                fontSize: '13px',
+                                margin: '0 0 16px 0'
+                            }
+                        }, __('Override specific showcase settings for this block instance only.', 'product-display')),
 
-                    wp.element.createElement(ToggleControl, {
+                    isProActive && wp.element.createElement(ToggleControl, {
                         label: __('Override Product Limit', 'product-display'),
                         checked: overrideLimit,
                         onChange: (value) => setAttributes({ overrideLimit: value }),
                         help: __('Change the number of products displayed', 'product-display')
                     }),
 
-                    overrideLimit && wp.element.createElement(RangeControl, {
+                    isProActive && overrideLimit && wp.element.createElement(RangeControl, {
                         label: __('Product Limit', 'product-display'),
                         value: limit,
                         onChange: (value) => setAttributes({ limit: value }),
@@ -345,14 +419,14 @@ registerBlockType('product-display/showcase', {
                         help: __('Number of products to display', 'product-display')
                     }),
 
-                    wp.element.createElement(ToggleControl, {
+                    isProActive && wp.element.createElement(ToggleControl, {
                         label: __('Override Columns', 'product-display'),
                         checked: overrideColumns,
                         onChange: (value) => setAttributes({ overrideColumns: value }),
                         help: __('Change the number of columns in the layout', 'product-display')
                     }),
 
-                    overrideColumns && wp.element.createElement(RangeControl, {
+                    isProActive && overrideColumns && wp.element.createElement(RangeControl, {
                         label: __('Columns', 'product-display'),
                         value: columns,
                         onChange: (value) => setAttributes({ columns: value }),
@@ -361,14 +435,14 @@ registerBlockType('product-display/showcase', {
                         help: __('Number of columns to display products in', 'product-display')
                     }),
 
-                    wp.element.createElement(ToggleControl, {
+                    isProActive && wp.element.createElement(ToggleControl, {
                         label: __('Override Order By', 'product-display'),
                         checked: overrideOrderBy,
                         onChange: (value) => setAttributes({ overrideOrderBy: value }),
                         help: __('Change how products are sorted', 'product-display')
                     }),
 
-                    overrideOrderBy && wp.element.createElement(Fragment, null,
+                    isProActive && overrideOrderBy && wp.element.createElement(Fragment, null,
                         wp.element.createElement(SelectControl, {
                             label: __('Order By', 'product-display'),
                             value: orderBy,
@@ -400,58 +474,65 @@ registerBlockType('product-display/showcase', {
                     )
                 ),
 
-                // Icon Customization
+                // Icon Customization (Pro Feature)
                 showcaseId && wp.element.createElement(PanelBody, {
-                    title: __('Icon Customization', 'product-display'),
+                    title: __('Icon Customization', 'product-display') + (!isProActive ? ' (Pro)' : ''),
                     initialOpen: false
                 },
-                    wp.element.createElement('p', {
-                        style: {
-                            background: '#fff3cd',
-                            padding: '12px',
-                            borderRadius: '4px',
-                            borderLeft: '4px solid #ffc107',
-                            fontSize: '13px',
-                            margin: '0 0 16px 0'
-                        }
-                    }, __('Override the default icons for action buttons in this showcase. Leave disabled to use showcase defaults.', 'product-display')),
+                    !isProActive ? 
+                        wp.element.createElement(ProLock, {
+                            featureName: __('Icon Customization', 'product-display'),
+                            description: __('Override default icons for action buttons: cart, wishlist, compare, and quick view.', 'product-display')
+                        }) :
+                        wp.element.createElement(Fragment, null,
+                            wp.element.createElement('p', {
+                                style: {
+                                    background: '#fff3cd',
+                                    padding: '12px',
+                                    borderRadius: '4px',
+                                    borderLeft: '4px solid #ffc107',
+                                    fontSize: '13px',
+                                    margin: '0 0 16px 0'
+                                }
+                            }, __('Override the default icons for action buttons in this showcase. Leave disabled to use showcase defaults.', 'product-display')),
 
-                    wp.element.createElement(ToggleControl, {
-                        label: __('Override Icons', 'product-display'),
-                        checked: overrideIcons,
-                        onChange: (value) => setAttributes({ overrideIcons: value }),
-                        help: __('Customize icons for this block instance', 'product-display')
-                    }),
+                            wp.element.createElement(ToggleControl, {
+                                label: __('Override Icons', 'product-display'),
+                                checked: overrideIcons,
+                                onChange: (value) => setAttributes({ overrideIcons: value }),
+                                help: __('Customize icons for this block instance', 'product-display')
+                            }),
 
-                    overrideIcons && wp.element.createElement(Fragment, null,
-                        wp.element.createElement(IconSelector, {
-                            label: __('Add to Cart Icon', 'product-display'),
-                            value: addtocartIcon,
-                            context: 'addtocart',
-                            onChange: (value) => setAttributes({ addtocartIcon: value })
-                        }),
+                            overrideIcons && wp.element.createElement(Fragment, null,
+                                wp.element.createElement(IconSelector, {
+                                    label: __('Add to Cart Icon', 'product-display'),
+                                    value: addtocartIcon,
+                                    context: 'addtocart',
+                                    onChange: (value) => setAttributes({ addtocartIcon: value })
+                                }),
 
-                        wp.element.createElement(IconSelector, {
-                            label: __('Wishlist Icon', 'product-display'),
-                            value: wishlistIcon,
-                            context: 'wishlist',
-                            onChange: (value) => setAttributes({ wishlistIcon: value })
-                        }),
+                                wp.element.createElement(IconSelector, {
+                                    label: __('Wishlist Icon', 'product-display'),
+                                    value: wishlistIcon,
+                                    context: 'wishlist',
+                                    onChange: (value) => setAttributes({ wishlistIcon: value })
+                                }),
 
-                        wp.element.createElement(IconSelector, {
-                            label: __('Compare Icon', 'product-display'),
-                            value: compareIcon,
-                            context: 'compare',
-                            onChange: (value) => setAttributes({ compareIcon: value })
-                        }),
+                                wp.element.createElement(IconSelector, {
+                                    label: __('Compare Icon', 'product-display'),
+                                    value: compareIcon,
+                                    context: 'compare',
+                                    onChange: (value) => setAttributes({ compareIcon: value })
+                                }),
 
-                        wp.element.createElement(IconSelector, {
-                            label: __('Quick View Icon', 'product-display'),
-                            value: quickviewIcon,
-                            context: 'quickview',
-                            onChange: (value) => setAttributes({ quickviewIcon: value })
-                        })
-                    )
+                                wp.element.createElement(IconSelector, {
+                                    label: __('Quick View Icon', 'product-display'),
+                                    value: quickviewIcon,
+                                    context: 'quickview',
+                                    onChange: (value) => setAttributes({ quickviewIcon: value })
+                                })
+                            )
+                        )
                 ),
 
                 // Advanced Settings

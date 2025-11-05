@@ -164,6 +164,9 @@ class PRODDISP_Gutenberg {
 			'showcases' => $this->get_showcases_for_editor(),
 			'categories' => $this->get_product_categories(),
 			'adminUrl' => admin_url('admin.php?page=product-display'),
+			// 'upgradeUrl' => admin_url('admin.php?page=product-display-pricing'),
+			'upgradeUrl' => 'https://wpazleen.com/product-display/',
+			'isProActive' => PRODDISP_Loader::is_pro_active(),
 			'nonce' => wp_create_nonce('proddisp_gutenberg_nonce')
 		));
 	}
@@ -219,12 +222,14 @@ class PRODDISP_Gutenberg {
 		// Build shortcode string
 		$shortcode_string = '[product_display';
 		foreach ($shortcode_atts as $key => $value) {
-			$shortcode_string .= ' ' . $key . '="' . esc_attr($value) . '"';
+			// Ensure value is not null to avoid PHP 8.1+ deprecation warnings
+			$safe_value = $value !== null ? $value : '';
+			$shortcode_string .= ' ' . $key . '="' . esc_attr($safe_value) . '"';
 		}
 		$shortcode_string .= ']';
 
 		// Wrap with custom CSS class if provided
-		$css_class = !empty($attributes['customCssClass']) ? $attributes['customCssClass'] : '';
+		$css_class = !empty($attributes['customCssClass']) && is_string($attributes['customCssClass']) ? sanitize_html_class($attributes['customCssClass']) : '';
 		$alignment = !empty($attributes['alignment']) && $attributes['alignment'] !== 'none' ? 'align' . $attributes['alignment'] : '';
 		
 		$wrapper_classes = array('proddisp-gutenberg-block');
@@ -253,9 +258,9 @@ class PRODDISP_Gutenberg {
 
 		if (!empty($showcases)) {
 			foreach ($showcases as $id => $showcase) {
-				$name = isset($showcase['name']) ? $showcase['name'] : 'Showcase #' . $id;
-				$layout = isset($showcase['layout']) ? ucfirst($showcase['layout']) : 'Grid';
-				$mode = isset($showcase['proddisp_layout_mode']) ? ' - ' . ucfirst(str_replace('-', ' ', $showcase['proddisp_layout_mode'])) : '';
+				$name = isset($showcase['name']) && !empty($showcase['name']) ? $showcase['name'] : 'Showcase #' . $id;
+				$layout = isset($showcase['layout']) && !empty($showcase['layout']) ? ucfirst($showcase['layout']) : 'Grid';
+				$mode = isset($showcase['proddisp_layout_mode']) && !empty($showcase['proddisp_layout_mode']) ? ' - ' . ucfirst(str_replace('-', ' ', $showcase['proddisp_layout_mode'])) : '';
 				
 				$formatted_showcases[] = array(
 					'value' => $id,

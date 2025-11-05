@@ -4,7 +4,7 @@ Tags: Product layouts, Product showcase, Product Table, Product gallery, Product
 Requires at least: 5.9
 Tested up to: 6.8
 Requires PHP: 7.2
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,15 +59,17 @@ All **Product displays** adapt beautifully on all devices, ensuring your **Produ
 Each layout includes multiple display modes for total flexibility:
 
 - 🟩 **Grid** – Basic and elegant **Product layouts**  
-- 📋 **List** – Clean and readable **Product list** style  
 - 💳 **Card** – Informative card-style **Product showcase**  
-- 🔁 **Flip** – Fun and interactive flipping **Product layouts**  
+- 🎠 **Slider** – Interactive carousel **Product list** or **Product table**  
 - 🧱 **Masonry Grid** – Dynamic, Pinterest-style **Product galleries**  
 - 🖼️ **Gallery** – Beautiful **Product gallery** presentations  
-- 💼 **Showcase** – Focused **Product showcases** for featured items  
-- 🎠 **Slider** – Interactive carousel **Product list** or **Product table**  
+- 🔁 **Flip** – Fun and interactive flipping **Product layouts**  
 - 📊 **Table** – Functional **Product table** layouts for comparisons  
+- 💼 **Showcase** – Modern **Product showcases** for featured items  
+- 💼 **Category Tabs** – Focused **Product showcases** for featured items  
+- 📋 **List** – Clean and readable **Product list** style  
 - 🎯 **CTA (Call to Action)** – Conversion-driven **Product layouts**
+- 🎯 **Caption Layouts** – Animated caption overlays with hover effects**
 
 Whether you're creating a new **Product showcase**, improving an old **Product list**, or redesigning a **Product gallery**, you'll find the perfect layout here.
 
@@ -155,7 +157,12 @@ A: Yes! Product Display is fully compatible with both HPOS (High-Performance Ord
 For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display-changelog).
 
 
-### 2.0.0 – 25 July 2025
+### 2.0.1 – 06 Nov 2025
+- 🐞 Bug Fixing: Default values not shows in product layout preview
+- 🐞 Bug Fixing: Caption layout style fixed 
+- 🐞 Bug Fixing: Get started url redirection to wrong slug 
+
+### 2.0.0 – 01 Nov 2025
 - ✨ Fully revamped using React
 - ✨ Introduce 18 new Caption layouts
 
