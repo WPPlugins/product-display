@@ -2,9 +2,9 @@
 Contributors: wpazleen
 Tags: Product layouts, Product showcase, Product Table, Product gallery, Product List
 Requires at least: 5.9
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 7.2
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -156,6 +156,9 @@ A: Yes! Product Display is fully compatible with both HPOS (High-Performance Ord
 
 For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display-changelog).
 
+
+### 2.0.2 – 03 Dec 2025
+- **Enhancement:** WP 6.9 compatibility
 
 ### 2.0.1 – 06 Nov 2025
 - 🐞 Bug Fixing: Default values not shows in product layout preview
