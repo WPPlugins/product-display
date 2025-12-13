@@ -35,6 +35,7 @@ class PRODDISP_Wishlist {
 	 * Constructor.
 	 */
 	public function __construct() {
+		// New AJAX actions
 		add_action('wp_ajax_proddisp_add_to_wishlist', array( $this, 'add_to_wishlist' ));
 		add_action('wp_ajax_nopriv_proddisp_add_to_wishlist', array( $this, 'add_to_wishlist' ));
 		add_action('wp_ajax_proddisp_remove_from_wishlist', array( $this, 'remove_from_wishlist' ));
@@ -50,31 +51,208 @@ class PRODDISP_Wishlist {
 		add_shortcode('product_wishlist', array( $this, 'wishlist_shortcode' ));
 		add_action('wp_footer', array( $this, 'render_wishlist_modal' ));
 		add_action('wp_enqueue_scripts', array( $this, 'enqueue_scripts' ));
+
+		// Hook into WooCommerce to display wishlist buttons
+		add_action('init', array( $this, 'init_woocommerce_hooks' ));
+	}
+
+	/**
+	 * Initialize WooCommerce hooks for wishlist buttons.
+	 */
+	public function init_woocommerce_hooks() {
+		if ( ! class_exists('WooCommerce') ) {
+			return;
+		}
+
+		// Check if wishlist is enabled
+		if ( ! PRODDISP_Wishlist_Settings::is_wishlist_enabled() ) {
+			return;
+		}
+
+		$settings = PRODDISP_Wishlist_Settings::get_frontend_settings();
+
+		// Add wishlist button to single product page
+		if ( $settings['show_on_product_page'] ) {
+			add_action('woocommerce_single_product_summary', array( $this, 'display_wishlist_button_single' ), 35);
+		}
+
+		// Add wishlist button to shop/archive pages
+		if ( $settings['show_on_shop_page'] ) {
+			add_action('woocommerce_after_shop_loop_item', array( $this, 'display_wishlist_button_loop' ), 15);
+		}
 	}
 
 	/**
 	 * Enqueue scripts and styles for wishlist.
 	 */
 	public function enqueue_scripts() {
+		// Check if wishlist is enabled
+		if ( ! PRODDISP_Wishlist_Settings::is_wishlist_enabled() ) {
+			return;
+		}
+
+		// Load on frontend pages (not admin)
+		if ( is_admin() ) {
+			return;
+		}
+
+		// Always load base wishlist assets when wishlist is enabled
+		// This ensures floating button and modal work on all pages
+
+		// Enqueue FontAwesome for icons
+		wp_enqueue_style(
+			'font-awesome',
+			'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+			array(),
+			'6.4.0'
+		);
 
 		wp_enqueue_style(
-			'proddisp-wishlist-style', 
-			PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-wishlist-style.min.css', 
-			array(), 
+			'proddisp-wishlist-style',
+			PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-wishlist-style.min.css',
+			array( 'font-awesome' ),
 			'1.0.0'
-		); 
+		);
 
 		wp_enqueue_script(
-			'proddisp-wishlist', 
-			PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-wishlist.min.js', 
-			array('jquery'), 
-			'1.0.0', 
+			'proddisp-wishlist',
+			PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-wishlist.min.js',
+			array( 'jquery' ),
+			'1.0.0',
 			true
 		);
+
+		// Enqueue additional assets if floating button is enabled
+		if ( PRODDISP_Wishlist_Settings::is_floating_button_enabled() ) {
+			// Enqueue sidebar CSS for floating button
+			wp_enqueue_style(
+				'proddisp-wishlist-sidebar-style',
+				PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-wishlist-sidebar-style.min.css',
+				array( 'proddisp-wishlist-style' ),
+				'1.0.0'
+			);
+
+			// Enqueue sidebar JavaScript for floating button functionality
+			wp_enqueue_script(
+				'proddisp-wishlist-sidebar',
+				PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-wishlist-sidebar.min.js',
+				array( 'jquery', 'proddisp-wishlist' ),
+				'1.0.0',
+				true
+			);
+
+			// Localize script with settings for floating button
+			$wishlist_settings = PRODDISP_Wishlist_Settings::get_frontend_settings();
+			wp_localize_script('proddisp-wishlist-sidebar', 'proddisp_wishlist_settings', $wishlist_settings);
+		}
+
 		wp_localize_script('proddisp-wishlist', 'proddisp_params', array(
 			'ajax_url' => admin_url('admin-ajax.php'),
 			'nonce' => wp_create_nonce('wcps-nonce'),
+			'currency_symbol' => get_woocommerce_currency_symbol(),
+			'wishlist_page_url' => $this->get_wishlist_page_url(),
 		));
+
+		// Localize wishlist settings for frontend use
+		$wishlist_settings = PRODDISP_Wishlist_Settings::get_frontend_settings();
+		wp_localize_script('proddisp-wishlist', 'proddisp_wishlist_settings', $wishlist_settings);
+	}
+
+	/**
+	 * Get wishlist page URL.
+	 *
+	 * @return string Wishlist page URL.
+	 */
+	private function get_wishlist_page_url() {
+		$settings = PRODDISP_Wishlist_Settings::get_frontend_settings();
+
+		if ( ! empty( $settings['wishlist_page_id'] ) ) {
+			$page_url = get_permalink( $settings['wishlist_page_id'] );
+			if ( $page_url ) {
+				return $page_url;
+			}
+		}
+
+		// Fallback to a default wishlist page or current page
+		return home_url( '/wishlist/' );
+	}
+
+	/**
+	 * Display wishlist button on single product page.
+	 */
+	public function display_wishlist_button_single() {
+		global $product;
+
+		if ( ! $product || ! is_a( $product, 'WC_Product' ) ) {
+			return;
+		}
+
+		echo '<div class="proddisp-wishlist-single-wrapper">';
+		echo $this->render_wishlist_button_wc( $product );
+		echo '</div>';
+	}
+
+	/**
+	 * Display wishlist button on shop/archive pages.
+	 */
+	public function display_wishlist_button_loop() {
+		global $product;
+
+		if ( ! $product || ! is_a( $product, 'WC_Product' ) ) {
+			return;
+		}
+
+		echo '<div class="proddisp-wishlist-loop-wrapper">';
+		echo $this->render_wishlist_button_wc( $product );
+		echo '</div>';
+	}
+
+	/**
+	 * Render the wishlist button for WooCommerce products.
+	 *
+	 * @param WC_Product $product WooCommerce product object.
+	 * @return string HTML for the wishlist button.
+	 */
+	public function render_wishlist_button_wc( $product ) {
+		$product_id = $product->get_id();
+		$in_wishlist = $this->is_in_wishlist($product_id);
+		$settings = PRODDISP_Wishlist_Settings::get_frontend_settings();
+
+		$button_class = $in_wishlist ? 'proddisp-wishlist-button in-wishlist' : 'proddisp-wishlist-button';
+		$button_class .= ' ' . esc_attr($settings['wishlist_button_shape']);
+
+		$button_text = $in_wishlist ? $settings['wishlist_button_text_remove'] : $settings['wishlist_button_text'];
+		$button_title = $in_wishlist ? $settings['wishlist_button_text_remove'] : $settings['wishlist_button_text'];
+
+		// Build inline styles.
+		$styles = array();
+		if ( $in_wishlist ) {
+			$styles[] = 'background-color: ' . esc_attr($settings['wishlist_button_color']);
+			$styles[] = 'color: ' . esc_attr($settings['wishlist_button_text_color']);
+			$styles[] = 'border-color: ' . esc_attr($settings['wishlist_button_color']);
+		} else {
+			$styles[] = 'background-color: transparent';
+			$styles[] = 'color: ' . esc_attr($settings['wishlist_button_color']);
+			$styles[] = 'border-color: ' . esc_attr($settings['wishlist_button_border_color']);
+		}
+		$style_attr = 'style="' . esc_attr( implode('; ', $styles) ) . '"';
+
+		$output = '<a href="#" class="' . esc_attr($button_class) . '" data-product-id="' . esc_attr($product_id) . '" title="' . esc_attr($button_title) . '" ' . $style_attr . '>';
+
+		// Add icon if enabled.
+		if ( $settings['wishlist_button_style'] === 'icon' || $settings['wishlist_button_style'] === 'both' ) {
+			$heart_icon = $in_wishlist ? '♥' : '♡';
+			$output .= '<span class="proddisp-icon-heart">' . esc_html( $heart_icon ) . '</span>';
+		}
+
+		// Add text if enabled
+		if ( $settings['wishlist_button_style'] === 'text' || $settings['wishlist_button_style'] === 'both' ) {
+			$output .= '<span class="proddisp-button-text">' . esc_html($button_text) . '</span>';
+		}
+
+		$output .= '</a>';
+
+		return $output;
 	}
 
 	/**
@@ -413,6 +591,15 @@ class PRODDISP_Wishlist {
 	}
 
 	public function render_wishlist_modal() {
+		// Only render on frontend pages when wishlist is enabled
+		if ( is_admin() || ! PRODDISP_Wishlist_Settings::is_wishlist_enabled() ) {
+			return;
+		}
+
+		// Render floating button if enabled (sidebar JS will enhance it if sidebar is loaded)
+		if ( PRODDISP_Wishlist_Settings::is_floating_button_enabled() ) {
+			$this->render_floating_button();
+		}
 		?>
 		<div id="wcps-wishlist-modal" class="wcps-modal wishlist-modal-container" style="display: none;">
 			<div class="wcps-modal-content">
@@ -439,6 +626,30 @@ class PRODDISP_Wishlist {
 					?>
 				</div>
 			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render floating wishlist button.
+	 */
+	public function render_floating_button() {
+		$settings = PRODDISP_Wishlist_Settings::get_frontend_settings();
+		$wishlist_count = count( $this->get_wishlist_items() );
+
+		$position_class = 'proddisp-floating-' . str_replace( '-', '_', $settings['floating_button_position'] );
+		$style_class = 'proddisp-floating-' . $settings['floating_button_style'];
+		$size_class = 'proddisp-floating-' . $settings['floating_button_size'];
+
+		?>
+		<div id="proddisp-floating-wishlist" class="proddisp-floating-wishlist <?php echo esc_attr( $position_class ); ?> <?php echo esc_attr( $style_class ); ?> <?php echo esc_attr( $size_class ); ?>" 
+			 style="background-color: <?php echo esc_attr( $settings['floating_button_color'] ); ?>; color: <?php echo esc_attr( $settings['floating_button_text_color'] ); ?>;">
+			<span class="proddisp-floating-icon">
+				<i class="fas fa-heart"></i>
+			</span>
+			<?php if ( $wishlist_count > 0 ) : ?>
+				<span class="proddisp-floating-count"><?php echo esc_html( $wishlist_count ); ?></span>
+			<?php endif; ?>
 		</div>
 		<?php
 	}

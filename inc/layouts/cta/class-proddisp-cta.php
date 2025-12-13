@@ -25,12 +25,12 @@ class PRODDISP_CTA extends PRODDISP_Layout_Base {
 	public function render( $products ) {
 
 		$pro_result = $this->handle_pro_layout_mode('cta-layout-2', 'PRODDISP_PRO_CTA', 'cta-layout-locked-style-2.gif', $products);
-		if ($pro_result !== false) {
+		if ( $pro_result !== false ) {
 			return $pro_result;
 		}
 
 		$pro_result = $this->handle_pro_layout_mode('cta-layout-3', 'PRODDISP_PRO_CTA', 'cta-layout-locked-style-3.gif', $products);
-		if ($pro_result !== false) {
+		if ( $pro_result !== false ) {
 			return $pro_result;
 		}
 
@@ -55,18 +55,18 @@ class PRODDISP_CTA extends PRODDISP_Layout_Base {
 	private function render_product( $product ) {
 		$product_id = $product->get_id();
 		$permalink = get_permalink($product_id);
-		
+
 		// SEO optimized image with proper alt text
 		$alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
-		if (empty($alt_text)) {
+		if ( empty($alt_text) ) {
 			$alt_text = $product->get_name();
 		}
-		$image = $product->get_image('woocommerce_single', [ 
+		$image = $product->get_image('woocommerce_single', [
 			'class' => 'wcps-cta-image',
 			'alt' => esc_attr($alt_text),
-			'loading' => 'lazy'
+			'loading' => 'lazy',
 		]);
-		
+
 		$title = $product->get_name();
 		$rating_html = wc_get_rating_html($product->get_average_rating(), $product->get_rating_count());
 		$price_html = $product->get_price_html();
@@ -74,11 +74,11 @@ class PRODDISP_CTA extends PRODDISP_Layout_Base {
 		$actions = $this->render_product_actions($product);
 
 		$output = '<div class="wcps-cta-item" itemscope itemtype="https://schema.org/Product">';
-		
+
 		// Add structured data
 		$output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
 		$output .= '<meta itemprop="url" content="' . esc_url($permalink) . '">';
-		if ($product->get_sku()) {
+		if ( $product->get_sku() ) {
 			$output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
 		}
 		$output .= '<div class="wcps-cta-inner">';
@@ -102,7 +102,7 @@ class PRODDISP_CTA extends PRODDISP_Layout_Base {
 		$output .= '<div class="wcps-cta-price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">';
 		$output .= '<meta itemprop="price" content="' . esc_attr($product->get_price()) . '">';
 		$output .= '<meta itemprop="priceCurrency" content="' . esc_attr(get_woocommerce_currency()) . '">';
-		$output .= '<meta itemprop="availability" content="' . ($product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock') . '">';
+		$output .= '<meta itemprop="availability" content="' . ( $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' ) . '">';
 		$output .= $price_html;
 		$output .= '</div>';
 		$output .= '<div class="wcps-cta-add-to-cart">' . $add_to_cart . '</div>';
@@ -111,4 +111,4 @@ class PRODDISP_CTA extends PRODDISP_Layout_Base {
 		$output .= '</div>';
 		return $output;
 	}
-} 
+}

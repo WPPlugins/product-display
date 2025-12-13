@@ -44,14 +44,14 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 	 * Get widget categories
 	 */
 	public function get_categories() {
-		return array('product-display', 'general');
+		return array( 'product-display', 'general' );
 	}
 
 	/**
 	 * Get widget keywords
 	 */
 	public function get_keywords() {
-		return array('product', 'showcase', 'woocommerce', 'display', 'grid', 'slider', 'shop', 'ecommerce', 'product display', 'product showcase', 'product ');
+		return array( 'product', 'showcase', 'woocommerce', 'display', 'grid', 'slider', 'shop', 'ecommerce', 'product display', 'product showcase', 'product ' );
 	}
 
 	/**
@@ -83,17 +83,17 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		// Get saved showcases for dropdown
 		$showcases = get_option('proddisp_saved_showcases', array());
 		$showcase_options = array();
-		
-		if (!empty($showcases)) {
-			foreach ($showcases as $id => $showcase) {
+
+		if ( ! empty($showcases) ) {
+			foreach ( $showcases as $id => $showcase ) {
 				$name = isset($showcase['name']) ? $showcase['name'] : 'Showcase #' . $id;
 				$layout = isset($showcase['layout']) ? ucfirst($showcase['layout']) : 'Grid';
 				$mode = isset($showcase['proddisp_layout_mode']) ? ' - ' . ucfirst(str_replace('-', ' ', $showcase['proddisp_layout_mode'])) : '';
-				$showcase_options[$id] = $name . ' (' . $layout . $mode . ')';
+				$showcase_options[ $id ] = $name . ' (' . $layout . $mode . ')';
 			}
 		}
 
-		if (empty($showcase_options)) {
+		if ( empty($showcase_options) ) {
 			$showcase_options[''] = __('No showcases found - Create one first', 'product-display');
 		}
 
@@ -109,7 +109,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		);
 
 		// Add a notice if no showcases exist
-		if (empty($showcases)) {
+		if ( empty($showcases) ) {
 			$this->add_control(
 				'no_showcases_notice',
 				array(
@@ -142,7 +142,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		$this->start_controls_section(
 			'override_section',
 			array(
-				'label' => __('Settings', 'product-display') . (!PRODDISP_Loader::is_pro_active() ? ' (Pro)' : ''),
+				'label' => __('Settings', 'product-display') . ( ! PRODDISP_Loader::is_pro_active() ? ' (Pro)' : '' ),
 				'tab' => Controls_Manager::TAB_CONTENT,
 				'condition' => array(
 					'showcase_id!' => '',
@@ -151,7 +151,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		);
 
 		// Pro feature lock for Settings section
-		if (!PRODDISP_Loader::is_pro_active()) {
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'settings_pro_lock',
 				array(
@@ -161,7 +161,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'override_notice',
 				array(
@@ -174,7 +174,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'override_limit',
 				array(
@@ -188,7 +188,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'limit',
 				array(
@@ -217,7 +217,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'columns',
 				array(
@@ -279,13 +279,13 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 					'options' => array(
 						'DESC' => __('Descending', 'product-display'),
 						'ASC' => __('Ascending', 'product-display'),
-				),
-				'default' => 'DESC',
-				'condition' => array(
-					'override_orderby' => 'yes',
-				),
-			)
-		);
+					),
+					'default' => 'DESC',
+					'condition' => array(
+						'override_orderby' => 'yes',
+					),
+				)
+			);
 		}
 
 		$this->end_controls_section();
@@ -294,7 +294,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		$this->start_controls_section(
 			'product_filtering_section',
 			array(
-				'label' => __('Product Filtering', 'product-display') . (!PRODDISP_Loader::is_pro_active() ? ' (Pro)' : ''),
+				'label' => __('Product Filtering', 'product-display') . ( ! PRODDISP_Loader::is_pro_active() ? ' (Pro)' : '' ),
 				'tab' => Controls_Manager::TAB_CONTENT,
 				'condition' => array(
 					'showcase_id!' => '',
@@ -303,7 +303,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		);
 
 		// Pro feature lock for Product Filtering section
-		if (!PRODDISP_Loader::is_pro_active()) {
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'filtering_pro_lock',
 				array(
@@ -313,7 +313,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'filtering_notice',
 				array(
@@ -326,7 +326,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'override_category',
 				array(
@@ -342,19 +342,19 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 
 		// Get product categories
 		$categories = array();
-		if (class_exists('WooCommerce')) {
+		if ( class_exists('WooCommerce') ) {
 			$terms = get_terms(array(
 				'taxonomy' => 'product_cat',
 				'hide_empty' => false,
 			));
-			if (!is_wp_error($terms)) {
-				foreach ($terms as $term) {
-					$categories[$term->term_id] = $term->name . ' (' . $term->count . ')';
+			if ( ! is_wp_error($terms) ) {
+				foreach ( $terms as $term ) {
+					$categories[ $term->term_id ] = $term->name . ' (' . $term->count . ')';
 				}
 			}
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'category_ids',
 				array(
@@ -381,17 +381,17 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			// Get product tags
 			$tags = array();
-			if (class_exists('WooCommerce')) {
+			if ( class_exists('WooCommerce') ) {
 				$terms = get_terms(array(
 					'taxonomy' => 'product_tag',
 					'hide_empty' => false,
 				));
-				if (!is_wp_error($terms)) {
-					foreach ($terms as $term) {
-						$tags[$term->term_id] = $term->name . ' (' . $term->count . ')';
+				if ( ! is_wp_error($terms) ) {
+					foreach ( $terms as $term ) {
+						$tags[ $term->term_id ] = $term->name . ' (' . $term->count . ')';
 					}
 				}
 			}
@@ -470,7 +470,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		$this->start_controls_section(
 			'display_options_section',
 			array(
-				'label' => __('Display Options', 'product-display') . (!PRODDISP_Loader::is_pro_active() ? ' (Pro)' : ''),
+				'label' => __('Display Options', 'product-display') . ( ! PRODDISP_Loader::is_pro_active() ? ' (Pro)' : '' ),
 				'tab' => Controls_Manager::TAB_CONTENT,
 				'condition' => array(
 					'showcase_id!' => '',
@@ -479,7 +479,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		);
 
 		// Pro feature lock for Display Options section
-		if (!PRODDISP_Loader::is_pro_active()) {
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'display_options_pro_lock',
 				array(
@@ -489,7 +489,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'display_notice',
 				array(
@@ -502,7 +502,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'show_title',
 				array(
@@ -552,7 +552,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'excerpt_length',
 				array(
@@ -592,7 +592,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		}
 
 		// Icon Customization (Pro Feature)
-		if (!PRODDISP_Loader::is_pro_active()) {
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'icon_customization_pro_lock',
 				array(
@@ -602,7 +602,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'icon_heading',
 				array(
@@ -624,7 +624,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			$this->add_control(
 				'override_icons',
 				array(
@@ -638,7 +638,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			// Add to Cart Icon
 			$this->add_control(
 				'addtocart_icon',
@@ -668,7 +668,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			);
 		}
 
-		if (PRODDISP_Loader::is_pro_active()) {
+		if ( PRODDISP_Loader::is_pro_active() ) {
 			// Wishlist Icon
 			$this->add_control(
 				'wishlist_icon',
@@ -755,8 +755,6 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		}
 
 		$this->end_controls_section();
-
-
 	}
 
 	/**
@@ -764,110 +762,110 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 	 */
 	protected function render() {
 		$settings = $this->get_settings_for_display();
-		
-		if (empty($settings['showcase_id'])) {
-			if (\Elementor\Plugin::$instance->editor->is_edit_mode()) {
+
+		if ( empty($settings['showcase_id']) ) {
+			if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
 				echo '<div style="background: #f1f1f1; padding: 20px; text-align: center; border: 2px dashed #ddd;">';
-				echo '<strong>' . __('Product Display Widget', 'product-display') . '</strong><br>';
-				echo __('Please select a showcase from the widget settings', 'product-display');
+				echo '<strong>' . esc_html( __('Product Display Widget', 'product-display') ) . '</strong><br>';
+				echo esc_html( __('Please select a showcase from the widget settings', 'product-display') );
 				echo '</div>';
 			}
 			return;
 		}
 
 		// Ensure assets are loaded in editor mode
-		if (\Elementor\Plugin::$instance->editor->is_edit_mode()) {
+		if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
 			$this->enqueue_editor_assets();
 		}
 
 		// Build shortcode attributes
 		$shortcode_atts = array(
-			'id' => $settings['showcase_id']
+			'id' => $settings['showcase_id'],
 		);
 
 		// Add override settings if enabled
-		if (isset($settings['override_limit']) && $settings['override_limit'] === 'yes' && !empty($settings['limit'])) {
+		if ( isset($settings['override_limit']) && $settings['override_limit'] === 'yes' && ! empty($settings['limit']) ) {
 			$shortcode_atts['limit'] = $settings['limit'];
 		}
 
-		if (isset($settings['override_columns']) && $settings['override_columns'] === 'yes' && !empty($settings['columns'])) {
+		if ( isset($settings['override_columns']) && $settings['override_columns'] === 'yes' && ! empty($settings['columns']) ) {
 			$shortcode_atts['columns'] = $settings['columns'];
 		}
 
-		if (isset($settings['override_orderby']) && $settings['override_orderby'] === 'yes') {
-			if (!empty($settings['orderby'])) {
+		if ( isset($settings['override_orderby']) && $settings['override_orderby'] === 'yes' ) {
+			if ( ! empty($settings['orderby']) ) {
 				$shortcode_atts['orderby'] = $settings['orderby'];
 			}
-			if (!empty($settings['order'])) {
+			if ( ! empty($settings['order']) ) {
 				$shortcode_atts['order'] = $settings['order'];
 			}
 		}
 
 		// Add icon overrides if enabled
-		if (isset($settings['override_icons']) && $settings['override_icons'] === 'yes') {
-			if (!empty($settings['addtocart_icon'])) {
+		if ( isset($settings['override_icons']) && $settings['override_icons'] === 'yes' ) {
+			if ( ! empty($settings['addtocart_icon']) ) {
 				$shortcode_atts['addtocart_icon'] = $settings['addtocart_icon'];
 			}
-			if (!empty($settings['wishlist_icon'])) {
+			if ( ! empty($settings['wishlist_icon']) ) {
 				$shortcode_atts['wishlist_icon'] = $settings['wishlist_icon'];
 			}
-			if (!empty($settings['compare_icon'])) {
+			if ( ! empty($settings['compare_icon']) ) {
 				$shortcode_atts['compare_icon'] = $settings['compare_icon'];
 			}
-			if (!empty($settings['quickview_icon'])) {
+			if ( ! empty($settings['quickview_icon']) ) {
 				$shortcode_atts['quickview_icon'] = $settings['quickview_icon'];
 			}
 		}
 
 		// Add product filtering options
-		if (isset($settings['override_category']) && $settings['override_category'] === 'yes' && !empty($settings['category_ids'])) {
+		if ( isset($settings['override_category']) && $settings['override_category'] === 'yes' && ! empty($settings['category_ids']) ) {
 			$shortcode_atts['category'] = implode(',', $settings['category_ids']);
 		}
 
-		if (isset($settings['override_tags']) && $settings['override_tags'] === 'yes' && !empty($settings['tag_ids'])) {
+		if ( isset($settings['override_tags']) && $settings['override_tags'] === 'yes' && ! empty($settings['tag_ids']) ) {
 			$shortcode_atts['tags'] = implode(',', $settings['tag_ids']);
 		}
 
-		if (!empty($settings['product_status_filter'])) {
+		if ( ! empty($settings['product_status_filter']) ) {
 			$shortcode_atts['product_status'] = $settings['product_status_filter'];
 		}
 
-		if (isset($settings['price_range_filter']) && $settings['price_range_filter'] === 'yes') {
-			if (!empty($settings['min_price'])) {
+		if ( isset($settings['price_range_filter']) && $settings['price_range_filter'] === 'yes' ) {
+			if ( ! empty($settings['min_price']) ) {
 				$shortcode_atts['min_price'] = $settings['min_price'];
 			}
-			if (!empty($settings['max_price'])) {
+			if ( ! empty($settings['max_price']) ) {
 				$shortcode_atts['max_price'] = $settings['max_price'];
 			}
 		}
 
 		// Add display options
-		if (isset($settings['show_title']) && $settings['show_title'] !== 'yes') {
+		if ( isset($settings['show_title']) && $settings['show_title'] !== 'yes' ) {
 			$shortcode_atts['show_title'] = 'no';
 		}
 
-		if (isset($settings['show_price']) && $settings['show_price'] !== 'yes') {
+		if ( isset($settings['show_price']) && $settings['show_price'] !== 'yes' ) {
 			$shortcode_atts['show_price'] = 'no';
 		}
 
-		if (isset($settings['show_rating']) && $settings['show_rating'] !== 'yes') {
+		if ( isset($settings['show_rating']) && $settings['show_rating'] !== 'yes' ) {
 			$shortcode_atts['show_rating'] = 'no';
 		}
 
-		if (isset($settings['show_excerpt']) && $settings['show_excerpt'] === 'yes') {
+		if ( isset($settings['show_excerpt']) && $settings['show_excerpt'] === 'yes' ) {
 			$shortcode_atts['show_excerpt'] = 'yes';
-			if (!empty($settings['excerpt_length'])) {
+			if ( ! empty($settings['excerpt_length']) ) {
 				$shortcode_atts['excerpt_length'] = $settings['excerpt_length'];
 			}
 		}
 
-		if (isset($settings['show_badges']) && $settings['show_badges'] !== 'yes') {
+		if ( isset($settings['show_badges']) && $settings['show_badges'] !== 'yes' ) {
 			$shortcode_atts['show_badges'] = 'no';
 		}
 
 		// Build shortcode string
 		$shortcode_string = '[product_display';
-		foreach ($shortcode_atts as $key => $value) {
+		foreach ( $shortcode_atts as $key => $value ) {
 			// Ensure value is not null to avoid PHP 8.1+ deprecation warnings
 			$safe_value = $value !== null ? $value : '';
 			$shortcode_string .= ' ' . $key . '="' . esc_attr($safe_value) . '"';
@@ -875,8 +873,8 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		$shortcode_string .= ']';
 
 		// Build wrapper classes
-		$wrapper_classes = array('proddisp-elementor-wrapper');
-		if (!empty($settings['custom_css_class']) && is_string($settings['custom_css_class'])) {
+		$wrapper_classes = array( 'proddisp-elementor-wrapper' );
+		if ( ! empty($settings['custom_css_class']) && is_string($settings['custom_css_class']) ) {
 			$wrapper_classes[] = sanitize_html_class($settings['custom_css_class']);
 		}
 
@@ -884,31 +882,31 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		echo '<div class="' . esc_attr(implode(' ', $wrapper_classes)) . '">';
 
 		// Add editor-specific wrapper for better styling
-		if (\Elementor\Plugin::$instance->editor->is_edit_mode()) {
+		if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
 			echo '<div class="proddisp-elementor-editor-preview">';
-			
+
 			// Add showcase info in editor
 			$showcases = get_option('proddisp_saved_showcases', array());
-			if (!empty($showcases) && !empty($settings['showcase_id']) && isset($showcases[$settings['showcase_id']])) {
-				$showcase = $showcases[$settings['showcase_id']];
-				$name = isset($showcase['name']) && !empty($showcase['name']) ? $showcase['name'] : 'Showcase #' . $settings['showcase_id'];
+			if ( ! empty($showcases) && ! empty($settings['showcase_id']) && isset($showcases[ $settings['showcase_id'] ]) ) {
+				$showcase = $showcases[ $settings['showcase_id'] ];
+				$name = isset($showcase['name']) && ! empty($showcase['name']) ? $showcase['name'] : 'Showcase #' . $settings['showcase_id'];
 				echo '<div class="proddisp-editor-info" style="background: linear-gradient(135deg, #2271b1 0%, #1e5a8a 100%); color: white; padding: 12px 16px; margin-bottom: 16px; border-radius: 6px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px;">';
 				echo '<span class="dashicons dashicons-products" style="font-size: 16px;"></span>';
 				echo '<span>Live Preview: ' . esc_html($name) . '</span>';
-				
+
 				// Show override indicators
 				$overrides = array();
-				if (isset($settings['override_limit']) && $settings['override_limit'] === 'yes') {
+				if ( isset($settings['override_limit']) && $settings['override_limit'] === 'yes' ) {
 					$overrides[] = 'Limit: ' . $settings['limit'];
 				}
-				if (isset($settings['override_columns']) && $settings['override_columns'] === 'yes') {
+				if ( isset($settings['override_columns']) && $settings['override_columns'] === 'yes' ) {
 					$overrides[] = 'Columns: ' . $settings['columns'];
 				}
-				if (isset($settings['override_icons']) && $settings['override_icons'] === 'yes') {
+				if ( isset($settings['override_icons']) && $settings['override_icons'] === 'yes' ) {
 					$overrides[] = 'Custom Icons';
 				}
-				if (!empty($overrides)) {
-					echo '<span style="margin-left: auto; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 12px; font-size: 11px;">Overrides: ' . implode(', ', $overrides) . '</span>';
+				if ( ! empty($overrides) ) {
+					echo '<span style="margin-left: auto; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 12px; font-size: 11px;">Overrides: ' . esc_html( implode(', ', $overrides) ) . '</span>';
 				}
 				echo '</div>';
 			}
@@ -917,7 +915,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		// Render the shortcode
 		echo do_shortcode($shortcode_string);
 
-		if (\Elementor\Plugin::$instance->editor->is_edit_mode()) {
+		if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
 			echo '</div>';
 		}
 
@@ -927,7 +925,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 	/**
 	 * Get icon options for select control
 	 */
-	private function get_icon_options($context = '') {
+	private function get_icon_options( $context = '' ) {
 		$context_icons = array(
 			'addtocart' => array(
 				'fas fa-shopping-cart' => __('Shopping Cart', 'product-display'),
@@ -959,7 +957,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 				'fas fa-search-plus' => __('Search Plus', 'product-display'),
 				'fas fa-expand' => __('Expand', 'product-display'),
 				'fas fa-external-link-alt' => __('External Link', 'product-display'),
-			)
+			),
 		);
 
 		$common_icons = array(
@@ -975,36 +973,36 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			'fas fa-info' => __('Info', 'product-display'),
 		);
 
-		$options = array('' => __('Select Icon', 'product-display'));
-		
-		if ($context && isset($context_icons[$context])) {
-			$options = array_merge($options, $context_icons[$context]);
+		$options = array( '' => __('Select Icon', 'product-display') );
+
+		if ( $context && isset($context_icons[ $context ]) ) {
+			$options = array_merge($options, $context_icons[ $context ]);
 		}
-		
+
 		$options = array_merge($options, $common_icons);
-		
+
 		return $options;
 	}
 
 	/**
 	 * Get showcase info HTML
 	 */
-	private function get_showcase_info_html($showcases) {
+	private function get_showcase_info_html( $showcases ) {
 		$html = '<div id="proddisp-showcase-info" style="background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%); padding: 16px; border-radius: 8px; margin-top: 10px; border: 1px solid #46b450;">';
 		$html .= '<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">';
 		$html .= '<span style="background: #46b450; color: white; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">✓</span>';
 		$html .= '<strong style="color: #155724; font-size: 14px;">' . __('Showcase Information', 'product-display') . '</strong>';
 		$html .= '</div>';
-		
+
 		$html .= '<div id="proddisp-showcase-details" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">';
-		
-		foreach ($showcases as $id => $showcase) {
+
+		foreach ( $showcases as $id => $showcase ) {
 			$name = isset($showcase['name']) ? $showcase['name'] : 'Showcase #' . $id;
 			$layout = isset($showcase['layout']) ? ucfirst($showcase['layout']) : 'Grid';
 			$mode = isset($showcase['proddisp_layout_mode']) ? ucfirst(str_replace('-', ' ', $showcase['proddisp_layout_mode'])) : 'Standard';
 			$columns = isset($showcase['columns']) ? $showcase['columns'] : '4';
 			$limit = isset($showcase['limit']) ? $showcase['limit'] : '4';
-			
+
 			$html .= '<div class="showcase-detail" data-showcase-id="' . $id . '" style="display: none;">';
 			$html .= '<div style="background: rgba(255,255,255,0.7); padding: 8px; border-radius: 4px; margin-bottom: 6px;">';
 			$html .= '<strong style="color: #155724;">' . __('Layout:', 'product-display') . '</strong> ' . $layout . ' - ' . $mode;
@@ -1020,16 +1018,16 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			$html .= '</div>';
 			$html .= '</div>';
 		}
-		
+
 		$html .= '</div>';
-		
+
 		$html .= '<div style="display: flex; gap: 12px; align-items: center;">';
 		$html .= '<a href="' . admin_url('admin.php?page=product-display') . '" target="_blank" style="background: #0073aa; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 12px; font-weight: 500;">' . __('Edit Showcases', 'product-display') . '</a>';
 		$html .= '<a href="' . admin_url('admin.php?page=product-display&view=layout-selector&create=true&step=layout') . '" target="_blank" style="background: #46b450; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 12px; font-weight: 500;">' . __('Create New', 'product-display') . '</a>';
 		$html .= '</div>';
-		
+
 		$html .= '</div>';
-		
+
 		// Add JavaScript to show/hide showcase details
 		$html .= '<script>
 		jQuery(document).ready(function($) {
@@ -1048,38 +1046,38 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			updateShowcaseInfo();
 		});
 		</script>';
-		
+
 		return $html;
 	}
 
 	/**
 	 * Get pro lock HTML for locked features
 	 */
-	private function get_pro_lock_html($feature_name, $description) {
+	private function get_pro_lock_html( $feature_name, $description ) {
 		$html = '<div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; border-radius: 8px; text-align: center; border: 2px dashed #dee2e6; position: relative; overflow: hidden;">';
-		
+
 		// Lock icon and title
 		$html .= '<div style="margin-bottom: 16px;">';
 		$html .= '<div style="background: #6c757d; color: white; width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 20px;">🔒</div>';
 		$html .= '<h3 style="margin: 0; color: #495057; font-size: 18px; font-weight: 600;">' . sprintf(__('%s (Pro Feature)', 'product-display'), $feature_name) . '</h3>';
 		$html .= '</div>';
-		
+
 		// Description
 		$html .= '<p style="color: #6c757d; margin: 0 0 20px 0; font-size: 14px; line-height: 1.5;">' . $description . '</p>';
-		
+
 		// Upgrade button
 		$html .= '<button type="button" onclick="proddispShowUpgradeModal()" style="background: linear-gradient(135deg, #007cba 0%, #005a87 100%); color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 2px 4px rgba(0,124,186,0.2);">';
 		$html .= '🚀 ' . __('Upgrade to Pro', 'product-display');
 		$html .= '</button>';
-		
+
 		// Background pattern
 		$html .= '<div style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(108,117,125,0.05) 10px, rgba(108,117,125,0.05) 20px); pointer-events: none; z-index: 0;"></div>';
-		
+
 		$html .= '</div>';
-		
+
 		// Add upgrade modal JavaScript (only once)
 		static $modal_added = false;
-		if (!$modal_added) {
+		if ( ! $modal_added ) {
 			$html .= '<script>
 			function proddispShowUpgradeModal() {
 				if (typeof window.proddispUpgradeModal !== "undefined") {
@@ -1093,7 +1091,7 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 			</script>';
 			$modal_added = true;
 		}
-		
+
 		return $html;
 	}
 
@@ -1106,17 +1104,17 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 		PRODDISP_Assets::get_instance()->enqueue_feature_assets();
 		PRODDISP_Assets::get_instance()->enqueue_slider_assets();
 		PRODDISP_Assets::get_instance()->enqueue_masonry_assets();
-		
+
 		// Enqueue wishlist assets
-		if (class_exists('PRODDISP_Wishlist')) {
+		if ( class_exists('PRODDISP_Wishlist') ) {
 			PRODDISP_Wishlist::get_instance()->enqueue_scripts();
 		}
-		
+
 		// Enqueue PRO assets if available
-		if (PRODDISP_Loader::is_pro_active() && class_exists('PRODDISP_PRO_Assets')) {
+		if ( PRODDISP_Loader::is_pro_active() && class_exists('PRODDISP_PRO_Assets') ) {
 			PRODDISP_PRO_Assets::get_instance()->enqueue_frontend_assets();
 		}
-		
+
 		// Add editor-specific styles
 		wp_add_inline_style('wcps-styles', '
 			.proddisp-elementor-wrapper {

@@ -288,12 +288,12 @@ class PRODDISP_Icon_Picker_Control extends Base_Data_Control {
 	public function enqueue() {
 		// Enqueue FontAwesome
 		wp_enqueue_style('wcps-font-awesome');
-		
+
 		// Enqueue our icon picker script
 		wp_enqueue_script(
 			'proddisp-elementor-icon-picker',
 			PRODDISP_PLUGIN_URL . 'assets/src/js/wcps-elementor-icon-picker.js',
-			array('jquery', 'elementor-editor'),
+			array( 'jquery', 'elementor-editor' ),
 			PRODDISP_VERSION,
 			true
 		);
@@ -302,7 +302,7 @@ class PRODDISP_Icon_Picker_Control extends Base_Data_Control {
 		wp_localize_script('proddisp-elementor-icon-picker', 'proddispElementorIcons', array(
 			'icons' => PRODDISP_Assets::get_instance()->get_fontawesome_icons_public(),
 			'nonce' => wp_create_nonce('proddisp_elementor_nonce'),
-			'debug' => defined('WP_DEBUG') && WP_DEBUG
+			'debug' => defined('WP_DEBUG') && WP_DEBUG,
 		));
 	}
 }

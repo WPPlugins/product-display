@@ -245,7 +245,7 @@ abstract class PRODDISP_Layout_Base {
 		return $output;
 	}
 
-	
+
 	/**
 	 * Render product content (title, price, rating, description).
 	 *
@@ -267,7 +267,7 @@ abstract class PRODDISP_Layout_Base {
 			$output .= '<div class="wcps-product-price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">';
 			$output .= '<meta itemprop="price" content="' . esc_attr($product->get_price()) . '">';
 			$output .= '<meta itemprop="priceCurrency" content="' . esc_attr(get_woocommerce_currency()) . '">';
-			$output .= '<meta itemprop="availability" content="' . ($product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock') . '">';
+			$output .= '<meta itemprop="availability" content="' . ( $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' ) . '">';
 			$output .= $product->get_price_html();
 			$output .= '</div>';
 		}
@@ -302,7 +302,7 @@ abstract class PRODDISP_Layout_Base {
 
 	/**
 	 * Check if Product Display Pro is active.
-	 * 
+	 *
 	 * @return bool True if pro plugin is active, false otherwise.
 	 */
 	protected function is_pro_active() {
@@ -315,7 +315,7 @@ abstract class PRODDISP_Layout_Base {
 	 * @param string $image_filename The locked layout image filename.
 	 * @return string HTML output for locked layout.
 	 */
-	protected function render_locked_layout($image_filename) {
+	protected function render_locked_layout( $image_filename ) {
 		return PRODDISP_Loader::render_locked_layout($image_filename);
 	}
 
@@ -323,10 +323,10 @@ abstract class PRODDISP_Layout_Base {
 	 * Load pro layout class using Composer autoloading.
 	 *
 	 * @param string $layout_class The pro layout class name.
-	 * @param array $products Products array.
+	 * @param array  $products Products array.
 	 * @return string HTML output from pro layout.
 	 */
-	protected function load_pro_layout($layout_class, $products) {
+	protected function load_pro_layout( $layout_class, $products ) {
 		return PRODDISP_Loader::load_pro_layout($layout_class, $this->settings, $products);
 	}
 
@@ -336,12 +336,12 @@ abstract class PRODDISP_Layout_Base {
 	 * @param string $layout_mode The layout mode to check.
 	 * @param string $pro_class The pro class name to load.
 	 * @param string $locked_image The locked image filename.
-	 * @param array $products Products array.
+	 * @param array  $products Products array.
 	 * @return string|false HTML output if pro layout is loaded, false if not pro mode.
 	 */
-	protected function handle_pro_layout_mode($layout_mode, $pro_class, $locked_image, $products) {
-		if (!empty($this->settings['proddisp_layout_mode']) && $this->settings['proddisp_layout_mode'] === $layout_mode) {
-			if (!$this->is_pro_active()) {
+	protected function handle_pro_layout_mode( $layout_mode, $pro_class, $locked_image, $products ) {
+		if ( ! empty($this->settings['proddisp_layout_mode']) && $this->settings['proddisp_layout_mode'] === $layout_mode ) {
+			if ( ! $this->is_pro_active() ) {
 				return $this->render_locked_layout($locked_image);
 			} else {
 				return $this->load_pro_layout($pro_class, $products);

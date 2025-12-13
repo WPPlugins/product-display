@@ -26,12 +26,12 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('table-2', 'PRODDISP_PRO_Table', 'table-2-locked-style-2.gif', $products);
-		if ($pro_result !== false) {
+		if ( $pro_result !== false ) {
 			return $pro_result;
 		}
 
 		$pro_result = $this->handle_pro_layout_mode('table-3', 'PRODDISP_PRO_Table', 'table-3-locked-style-3.gif', $products);
-		if ($pro_result !== false) {
+		if ( $pro_result !== false ) {
 			return $pro_result;
 		}
 
@@ -174,7 +174,7 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 		$output .= '<th class="wcps-product-image-col">' . esc_html__('Image', 'product-display') . '</th>';
 
 		// Product title.
-		if (isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes') {
+		if ( isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes' ) {
 			$output .= '<th class="wcps-product-title-col">' . esc_html__('Product', 'product-display') . '</th>';
 		}
 
@@ -210,11 +210,11 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 	 */
 	private function render_product_row( $product ) {
 		$output = '<tr class="wcps-product-row" data-product-id="' . esc_attr($product->get_id()) . '" itemscope itemtype="https://schema.org/Product">';
-		
+
 		// Add structured data
 		$output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
 		$output .= '<meta itemprop="url" content="' . esc_url(get_permalink($product->get_id())) . '">';
-		if ($product->get_sku()) {
+		if ( $product->get_sku() ) {
 			$output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
 		}
 
@@ -224,16 +224,16 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 
 		if ( $product->get_image_id() ) {
 			$alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
-			if (empty($alt_text)) {
+			if ( empty($alt_text) ) {
 				$alt_text = $product->get_name();
 			}
 			$output .= wp_get_attachment_image($product->get_image_id(), 'thumbnail', false, array(
 				'alt' => esc_attr($alt_text),
-				'loading' => 'lazy'
+				'loading' => 'lazy',
 			));
 		} else {
 			$output .= wc_placeholder_img('thumbnail', array(
-				'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display'))
+				'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display')),
 			));
 		}
 
@@ -241,13 +241,13 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 		$output .= '</td>';
 
 		// Product title.
-		if (isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes') {
+		if ( isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes' ) {
 			$output .= '<td class="wcps-product-title-col">';
 			$output .= '<h2 class="wcps-product-title" itemprop="name"><a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a></h2>';
 			// Description (optional)
-			if (isset($this->settings['show_description']) && $this->settings['show_description'] === 'yes') {
+			if ( isset($this->settings['show_description']) && $this->settings['show_description'] === 'yes' ) {
 				$short_description = $product->get_short_description();
-				if (!empty($short_description)) {
+				if ( ! empty($short_description) ) {
 					$excerpt = wp_trim_words($short_description, $this->settings['excerpt_length'], '...');
 					$output .= '<div class="wcps-product-excerpt" itemprop="description">' . wp_kses_post($excerpt) . '</div>';
 				}
@@ -260,7 +260,7 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 			$output .= '<td class="wcps-product-price-col" itemprop="offers" itemscope itemtype="https://schema.org/Offer">';
 			$output .= '<meta itemprop="price" content="' . esc_attr($product->get_price()) . '">';
 			$output .= '<meta itemprop="priceCurrency" content="' . esc_attr(get_woocommerce_currency()) . '">';
-			$output .= '<meta itemprop="availability" content="' . ($product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock') . '">';
+			$output .= '<meta itemprop="availability" content="' . ( $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' ) . '">';
 			$output .= $product->get_price_html();
 			$output .= '</td>';
 		}

@@ -36,34 +36,30 @@ class PRODDISP_Admin {
 	 */
 	public function __construct() {
 		// Add menu items
-		add_action('admin_menu', array($this, 'add_menu_items'));
-		
+		add_action('admin_menu', array( $this, 'add_menu_items' ));
 
-		
 		// Register AJAX handlers for React
-		add_action('wp_ajax_proddisp_get_showcases', array($this, 'ajax_get_showcases'));
-		add_action('wp_ajax_proddisp_save_showcase', array($this, 'ajax_save_showcase'));
-		add_action('wp_ajax_proddisp_delete_showcase', array($this, 'ajax_delete_showcase'));
-		add_action('wp_ajax_proddisp_bulk_delete_showcases', array($this, 'ajax_bulk_delete_showcases'));
-		add_action('wp_ajax_proddisp_get_products', array($this, 'ajax_get_products'));
-		add_action('wp_ajax_proddisp_get_products_by_ids', array($this, 'ajax_get_products_by_ids'));
-		add_action('wp_ajax_proddisp_get_categories', array($this, 'ajax_get_categories'));
-		add_action('wp_ajax_proddisp_get_tags', array($this, 'ajax_get_tags'));
-		add_action('wp_ajax_proddisp_get_brands', array($this, 'ajax_get_brands'));
-		add_action('wp_ajax_proddisp_get_attributes', array($this, 'ajax_get_attributes'));
-		add_action('wp_ajax_proddisp_get_attribute_terms', array($this, 'ajax_get_attribute_terms'));
-		add_action('wp_ajax_proddisp_get_shortcode_preview', array($this, 'ajax_get_shortcode_preview'));
-		add_action('wp_ajax_proddisp_duplicate_showcase', array($this, 'ajax_duplicate_showcase'));
-		add_action('wp_ajax_proddisp_get_preset_values', array($this, 'ajax_get_preset_values'));
-		add_action('wp_ajax_proddisp_get_layout_defaults', array($this, 'ajax_get_layout_defaults'));
-		add_action('wp_ajax_proddisp_get_custom_icons', array($this, 'ajax_get_custom_icons'));
-		add_action('wp_ajax_proddisp_add_custom_icon', array($this, 'ajax_add_custom_icon'));
-		add_action('wp_ajax_proddisp_remove_custom_icon', array($this, 'ajax_remove_custom_icon'));
-
-		
+		add_action('wp_ajax_proddisp_get_showcases', array( $this, 'ajax_get_showcases' ));
+		add_action('wp_ajax_proddisp_save_showcase', array( $this, 'ajax_save_showcase' ));
+		add_action('wp_ajax_proddisp_delete_showcase', array( $this, 'ajax_delete_showcase' ));
+		add_action('wp_ajax_proddisp_bulk_delete_showcases', array( $this, 'ajax_bulk_delete_showcases' ));
+		add_action('wp_ajax_proddisp_get_products', array( $this, 'ajax_get_products' ));
+		add_action('wp_ajax_proddisp_get_products_by_ids', array( $this, 'ajax_get_products_by_ids' ));
+		add_action('wp_ajax_proddisp_get_categories', array( $this, 'ajax_get_categories' ));
+		add_action('wp_ajax_proddisp_get_tags', array( $this, 'ajax_get_tags' ));
+		add_action('wp_ajax_proddisp_get_brands', array( $this, 'ajax_get_brands' ));
+		add_action('wp_ajax_proddisp_get_attributes', array( $this, 'ajax_get_attributes' ));
+		add_action('wp_ajax_proddisp_get_attribute_terms', array( $this, 'ajax_get_attribute_terms' ));
+		add_action('wp_ajax_proddisp_get_shortcode_preview', array( $this, 'ajax_get_shortcode_preview' ));
+		add_action('wp_ajax_proddisp_duplicate_showcase', array( $this, 'ajax_duplicate_showcase' ));
+		add_action('wp_ajax_proddisp_get_preset_values', array( $this, 'ajax_get_preset_values' ));
+		add_action('wp_ajax_proddisp_get_layout_defaults', array( $this, 'ajax_get_layout_defaults' ));
+		add_action('wp_ajax_proddisp_get_custom_icons', array( $this, 'ajax_get_custom_icons' ));
+		add_action('wp_ajax_proddisp_add_custom_icon', array( $this, 'ajax_add_custom_icon' ));
+		add_action('wp_ajax_proddisp_remove_custom_icon', array( $this, 'ajax_remove_custom_icon' ));
 	}
 
-	
+
 
 	/**
 	 * Add menu items
@@ -82,12 +78,23 @@ class PRODDISP_Admin {
 		// Add submenu for Choose Layout Type
 		add_submenu_page(
 			'product-display',
-			__('Choose Layout Type', 'product-display'),
-			__('Choose Layout Type', 'product-display'),
+			__('Layout', 'product-display'),
+			__('Layout', 'product-display'),
 			'manage_options',
 			'product-display&view=layout-selector&create=true&step=layout',
 			array( $this, 'render_main_page' )
 		);
+
+		// Add submenu for Wishlist Settings
+		add_submenu_page(
+			'product-display',
+			__('Wishlist', 'product-display'),
+			__('Wishlist', 'product-display'),
+			'manage_options',
+			'product-display&view=wishlist',
+			array( $this, 'render_main_page' )
+		);
+
 
 		// Add submenu for Get Started
 		add_submenu_page(
@@ -99,6 +106,16 @@ class PRODDISP_Admin {
 			array( $this, 'render_main_page' )
 		);
 
+		
+		// Add submenu for Recommendations
+		add_submenu_page(
+			'product-display',
+			__('Recommendations', 'product-display'),
+			__('Recommendations', 'product-display'),
+			'manage_options',
+			'product-display&view=recommendations',
+			array( $this, 'render_main_page' )
+		);
 	}
 
 
@@ -107,22 +124,31 @@ class PRODDISP_Admin {
 	 */
 	public function render_main_page() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( __( 'You do not have sufficient permissions to access this page.', 'product-display' ) );
+			wp_send_json_error( array(
+				'message' => __( 'You do not have sufficient permissions to access this page', 'product-display' ),
+			) );
+			
 		}
 
 		// Get URL parameters
-		$edit_id = isset($_GET['edit']) ? sanitize_text_field($_GET['edit']) : '';
-		$view = isset($_GET['view']) ? sanitize_text_field($_GET['view']) : '';
-		$create = isset($_GET['create']) ? sanitize_text_field($_GET['create']) : '';
+		$edit_id = isset($_GET['edit']) ? sanitize_text_field(wp_unslash($_GET['edit'])) : '';
+		$view = isset($_GET['view']) ? sanitize_text_field(wp_unslash($_GET['view'])) : '';
+		$create = isset($_GET['create']) ? sanitize_text_field(wp_unslash($_GET['create'])) : '';
 
 		// Determine initial view
 		$initial_view = 'list';
-		if (!empty($edit_id)) {
+		if ( ! empty($edit_id) ) {
 			$initial_view = 'editor';
-		} elseif (!empty($create) || $view === 'layout-selector') {
+		} elseif ( ! empty($create) || $view === 'layout-selector' ) {
 			$initial_view = 'layout-selector';
-		} elseif ($view === 'shortcode-generator') {
+		} elseif ( $view === 'shortcode-generator' ) {
 			$initial_view = 'shortcode-generator';
+		} elseif ( $view === 'recommendations' ) {
+			$initial_view = 'recommendations';
+		} elseif ( $view === 'get-started' ) {
+			$initial_view = 'get-started';
+		} elseif ( $view === 'wishlist' ) {
+			$initial_view = 'wishlist';
 		}
 
 		?>
@@ -189,18 +215,18 @@ class PRODDISP_Admin {
 			$showcase_data = $showcase;
 			$showcase_data['id'] = $id;
 			$showcase_data['shortcode'] = '[product_display id="' . $id . '"]';
-			
+
 			// Ensure display fields exist
-			if (!isset($showcase_data['name'])) {
+			if ( ! isset($showcase_data['name']) ) {
 				$showcase_data['name'] = __('Product Showcase', 'product-display');
 			}
-			if (!isset($showcase_data['layout'])) {
+			if ( ! isset($showcase_data['layout']) ) {
 				$showcase_data['layout'] = 'grid';
 			}
-			if (!isset($showcase_data['created'])) {
+			if ( ! isset($showcase_data['created']) ) {
 				$showcase_data['created'] = time();
 			}
-			
+
 			$formatted_showcases[] = $showcase_data;
 		}
 
@@ -210,8 +236,8 @@ class PRODDISP_Admin {
 				'current_page' => $page,
 				'per_page' => $per_page,
 				'total_items' => $total_items,
-				'total_pages' => $total_pages
-			)
+				'total_pages' => $total_pages,
+			),
 		) );
 	}
 
@@ -240,25 +266,29 @@ class PRODDISP_Admin {
 			) );
 		}
 
-		$showcase_data = json_decode(stripslashes($_POST['showcase_data']), true);
+		// Unslash and decode JSON data
+		$showcase_data = json_decode( wp_unslash( $_POST['showcase_data'] ), true ); // Its sanitize below with sanitize_showcase_data
+		
 		if ( json_last_error() !== JSON_ERROR_NONE ) {
 			wp_send_json_error( array(
 				'message' => __( 'Invalid showcase data format', 'product-display' ),
 			) );
 		}
 
+		// Sanitize the decoded data
+		$showcase_data = $this->sanitize_showcase_data( $showcase_data );
+
 		// Get existing showcases
 		$showcases = get_option('proddisp_saved_showcases', array());
 
 		// Generate ID for new showcase or use existing
-		if (isset($showcase_data['id']) && !empty($showcase_data['id'])) {
-			$showcase_id = $showcase_data['id'];
+		if ( isset($showcase_data['id']) && ! empty($showcase_data['id']) ) {
+			$showcase_id = intval( $showcase_data['id'] );
 		} else {
 			// Generate numeric ID like the old plugin
-			$showcases = get_option('proddisp_saved_showcases', array());
 			$max_id = 0;
-			foreach ($showcases as $id => $data) {
-				if (is_numeric($id) && intval($id) > $max_id) {
+			foreach ( $showcases as $id => $data ) {
+				if ( is_numeric($id) && intval($id) > $max_id ) {
 					$max_id = intval($id);
 				}
 			}
@@ -266,22 +296,200 @@ class PRODDISP_Admin {
 		}
 
 		// Add timestamps
-		if ( ! isset($showcases[$showcase_id]) ) {
+		if ( ! isset($showcases[ $showcase_id ]) ) {
 			$showcase_data['created'] = time();
 		}
 		$showcase_data['updated'] = time();
 
 		// Add the ID to the showcase data before saving
 		$showcase_data['id'] = $showcase_id;
-		
+
 		// Save showcase
-		$showcases[$showcase_id] = $showcase_data;
+		$showcases[ $showcase_id ] = $showcase_data;
 		update_option('proddisp_saved_showcases', $showcases);
 
 		wp_send_json_success( array(
 			'message' => __( 'Showcase saved successfully', 'product-display' ),
-			'showcase_id' => $showcase_id
+			'showcase_id' => $showcase_id,
 		) );
+	}
+
+	/**
+	 * Sanitize showcase data array
+	 */
+	private function sanitize_showcase_data( $data ) {
+		if ( ! is_array( $data ) ) {
+			return array();
+		}
+
+		$sanitized = array();
+
+		// Integer fields
+		$int_fields = array(
+			'id', 'limit', 'columns', 'excerpt_length', 'pagination_per_page', 
+			'slide_speed', 'created', 'updated', 'desc_size', 'border_width',
+			'border_radius', 'button_border_radius', 'product_content_padding'
+		);
+		foreach ( $int_fields as $field ) {
+			if ( isset( $data[ $field ] ) ) {
+				$sanitized[ $field ] = absint( $data[ $field ] );
+			}
+		}
+
+		// Text fields (basic text)
+		$text_fields = array(
+			'name', 'layout', 'proddisp_layout_mode', 'product_source', 'attribute',
+			'orderby', 'order', 'image_size', 'action_position', 'custom_class',
+			'addtocart_display_mode', 'compare_display_mode', 'quickview_display_mode',
+			'wishlist_display_mode', 'addtocart_icon', 'compare_icon', 'quickview_icon',
+			'wishlist_icon', 'text_align', 'border_style', 'image_aspect_ratio',
+			'product_badge_font_weight', 'product_badge_text_align', 'product_badge_text_transform',
+			'button_animation', 'product_flex', 'product_content_direction', 'box_shadow',
+			'image_hover_effect', 'hover_effect', 'shortcode'
+		);
+		foreach ( $text_fields as $field ) {
+			if ( isset( $data[ $field ] ) ) {
+				$sanitized[ $field ] = sanitize_text_field( $data[ $field ] );
+			}
+		}
+
+		// Yes/No boolean fields
+		$yes_no_fields = array(
+			'show_title', 'show_price', 'show_rating', 'show_description',
+			'show_addtocart', 'show_compare', 'show_quickview', 'show_wishlist',
+			'enable_ajax', 'enable_filters', 'enable_pagination',
+			'autoplay', 'arrows', 'dots'
+		);
+		foreach ( $yes_no_fields as $field ) {
+			if ( isset( $data[ $field ] ) ) {
+				$value = sanitize_text_field( $data[ $field ] );
+				$sanitized[ $field ] = in_array( $value, array( 'yes', 'no' ), true ) ? $value : 'no';
+			}
+		}
+
+		// Array fields (IDs)
+		$array_fields = array( 'products', 'category', 'tag', 'brand', 'attribute_terms' );
+		foreach ( $array_fields as $field ) {
+			if ( isset( $data[ $field ] ) && is_array( $data[ $field ] ) ) {
+				$sanitized[ $field ] = array_map( 'absint', $data[ $field ] );
+			} else {
+				$sanitized[ $field ] = array();
+			}
+		}
+
+		// Color fields (hex, rgb, rgba, hsl, hsla)
+		$color_fields = array(
+			'container_background', 'product_background', 'product_title',
+			'product_title_hover_color', 'description_color', 'price_delete_color',
+			'price_color', 'star_color', 'product_badge_background',
+			'product_badge_font_color', 'button_bg_color', 'button_text_color',
+			'button_hover_bg', 'button_hover_text_color', 'product_content_background',
+			'border_color'
+		);
+		foreach ( $color_fields as $field ) {
+			if ( isset( $data[ $field ] ) ) {
+				$sanitized[ $field ] = $this->sanitize_color_field( $data[ $field ] );
+			}
+		}
+
+		// CSS size/dimension fields (can include px, %, em, rem, auto, etc.)
+		$css_fields = array(
+			'container_padding', 'container_margin', 'grid_gap', 'grid_width',
+			'title_size', 'price_size', 'star_size', 'product_badge_font_size',
+			'button_font_size', 'button_padding', 'button_margin', 'product_image_width',
+			'product_image_height', 'image_border_radius', 'product_badge_border_radius',
+			'product_badge_padding', 'product_badge_margin', 'product_content_margin',
+			'product_width', 'title_weight', 'price_weight', 'hover_transition'
+		);
+		foreach ( $css_fields as $field ) {
+			if ( isset( $data[ $field ] ) ) {
+				$sanitized[ $field ] = $this->sanitize_css_field( $data[ $field ] );
+			}
+		}
+
+		// CSS border fields (includes width and style)
+		if ( isset( $data['button_border'] ) ) {
+			$sanitized['button_border'] = $this->sanitize_css_field( $data['button_border'] );
+		}
+		if ( isset( $data['button_hover_border'] ) ) {
+			$sanitized['button_hover_border'] = $this->sanitize_css_field( $data['button_hover_border'] );
+		}
+
+		// Gradient/complex background field
+		if ( isset( $data['caption_hover_bg'] ) ) {
+			$sanitized['caption_hover_bg'] = $this->sanitize_css_field( $data['caption_hover_bg'] );
+		}
+
+		return $sanitized;
+	}
+
+	/**
+	 * Sanitize color field (supports hex, rgb, rgba, hsl, hsla)
+	 */
+	private function sanitize_color_field( $value ) {
+		$value = sanitize_text_field( $value );
+		
+		// Allow hex colors (#fff, #ffffff, #ffffff00)
+		if ( preg_match( '/^#([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$/', $value ) ) {
+			return $value;
+		}
+		
+		// Allow rgb/rgba values
+		if ( preg_match( '/^rgba?\s*\([^)]+\)$/i', $value ) ) {
+			return $value;
+		}
+		
+		// Allow hsl/hsla values
+		if ( preg_match( '/^hsla?\s*\([^)]+\)$/i', $value ) ) {
+			return $value;
+		}
+		
+		// Allow CSS color keywords (transparent, inherit, currentColor, etc.)
+		if ( preg_match( '/^(transparent|inherit|initial|unset|currentColor)$/i', $value ) ) {
+			return strtolower( $value );
+		}
+		
+		return sanitize_text_field( $value );
+	}
+
+	/**
+	 * Sanitize CSS field (supports sizes, borders, gradients, etc.)
+	 */
+	private function sanitize_css_field( $value ) {
+		$value = sanitize_text_field( $value );
+		
+		// Allow CSS units: px, em, rem, %, vw, vh, auto, etc.
+		if ( preg_match( '/^[\d.]+\s*(px|em|rem|%|vw|vh|vmin|vmax|ch|ex)?$/i', $value ) ) {
+			return $value;
+		}
+		
+		// Allow 'auto', 'inherit', 'initial', 'unset', 'none'
+		if ( preg_match( '/^(auto|inherit|initial|unset|none)$/i', $value ) ) {
+			return strtolower( $value );
+		}
+		
+		// Allow complex CSS values (gradients, borders, box-shadow, etc.)
+		// For gradients: linear-gradient, radial-gradient
+		if ( preg_match( '/^(linear|radial|conic)-gradient\s*\([^)]+\)$/i', $value ) ) {
+			return $value;
+		}
+		
+		// Allow border syntax (1px solid #ddd)
+		if ( preg_match( '/^[\d.]+\s*(px|em|rem)?\s+(solid|dashed|dotted|double|groove|ridge|inset|outset|none|hidden)\s+.+$/i', $value ) ) {
+			return $value;
+		}
+		
+		// Allow space-separated values (padding, margin, etc.)
+		if ( preg_match( '/^([\d.]+\s*(px|em|rem|%)?(\s+|$))+$/i', $value ) ) {
+			return $value;
+		}
+		
+		// For numeric values without units (like font-weight)
+		if ( is_numeric( $value ) ) {
+			return $value;
+		}
+		
+		return sanitize_text_field( $value );
 	}
 
 	/**
@@ -376,7 +584,7 @@ class PRODDISP_Admin {
 
 		wp_send_json_success( array(
 			'message' => sprintf(__( '%d showcases deleted successfully', 'product-display' ), $deleted_count),
-			'deleted_count' => $deleted_count
+			'deleted_count' => $deleted_count,
 		) );
 	}
 
@@ -422,8 +630,8 @@ class PRODDISP_Admin {
 
 		// Generate new numeric ID (consistent with save method)
 		$max_id = 0;
-		foreach ($showcases as $id => $data) {
-			if (is_numeric($id) && intval($id) > $max_id) {
+		foreach ( $showcases as $id => $data ) {
+			if ( is_numeric($id) && intval($id) > $max_id ) {
 				$max_id = intval($id);
 			}
 		}
@@ -446,12 +654,12 @@ class PRODDISP_Admin {
 			'id' => $new_id,
 			'name' => $duplicate_showcase['name'],
 			'layout' => isset($duplicate_showcase['layout']) ? $duplicate_showcase['layout'] : 'grid',
-			'created' => $duplicate_showcase['created']
+			'created' => $duplicate_showcase['created'],
 		);
 
 		wp_send_json_success( array(
 			'message' => __( 'Showcase duplicated successfully', 'product-display' ),
-			'showcase' => $response_showcase
+			'showcase' => $response_showcase,
 		) );
 	}
 
@@ -484,16 +692,16 @@ class PRODDISP_Admin {
 
 		// Get default values
 		$defaults = $this->get_default_values_from_json();
-		
+
 		// Get preset values for the specific layout mode
 		$preset_values = $this->get_preset_values_from_json($layout_mode);
-		
+
 		// Merge defaults with preset values (preset values override defaults)
 		$merged_values = array_merge($defaults, $preset_values);
 
 		wp_send_json_success( array(
 			'preset_values' => $merged_values,
-			'layout_mode' => $layout_mode
+			'layout_mode' => $layout_mode,
 		) );
 	}
 
@@ -539,7 +747,7 @@ class PRODDISP_Admin {
 			while ( $query->have_posts() ) {
 				$query->the_post();
 				$product = wc_get_product(get_the_ID());
-				
+
 				if ( $product ) {
 					$products[] = array(
 						'id' => $product->get_id(),
@@ -547,7 +755,7 @@ class PRODDISP_Admin {
 						'price' => $product->get_price_html(),
 						'image' => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail'),
 						'sku' => $product->get_sku(),
-						'status' => $product->get_status()
+						'status' => $product->get_status(),
 					);
 				}
 			}
@@ -560,8 +768,8 @@ class PRODDISP_Admin {
 				'current_page' => $page,
 				'per_page' => $per_page,
 				'total_items' => $query->found_posts,
-				'total_pages' => $query->max_num_pages
-			)
+				'total_pages' => $query->max_num_pages,
+			),
 		) );
 	}
 
@@ -585,7 +793,7 @@ class PRODDISP_Admin {
 
 		// Get product IDs
 		$product_ids = isset($_POST['product_ids']) ? sanitize_text_field(wp_unslash($_POST['product_ids'])) : '';
-		
+
 		if ( empty($product_ids) ) {
 			wp_send_json_success( array( 'products' => array() ) );
 		}
@@ -598,7 +806,7 @@ class PRODDISP_Admin {
 
 		foreach ( $ids as $product_id ) {
 			$product = wc_get_product($product_id);
-			
+
 			if ( $product && $product->get_status() === 'publish' ) {
 				$products[] = array(
 					'id' => $product->get_id(),
@@ -606,7 +814,7 @@ class PRODDISP_Admin {
 					'price' => $product->get_price_html(),
 					'image' => wp_get_attachment_image_url($product->get_image_id(), 'thumbnail'),
 					'sku' => $product->get_sku(),
-					'status' => $product->get_status()
+					'status' => $product->get_status(),
 				);
 			}
 		}
@@ -645,13 +853,13 @@ class PRODDISP_Admin {
 					'id' => $category->term_id,
 					'name' => $category->name,
 					'slug' => $category->slug,
-					'count' => $category->count
+					'count' => $category->count,
 				);
 			}
 		}
 
 		wp_send_json_success( array(
-			'categories' => $formatted_categories
+			'categories' => $formatted_categories,
 		) );
 	}
 
@@ -686,13 +894,13 @@ class PRODDISP_Admin {
 					'id' => $tag->term_id,
 					'name' => $tag->name,
 					'slug' => $tag->slug,
-					'count' => $tag->count
+					'count' => $tag->count,
 				);
 			}
 		}
 
 		wp_send_json_success( array(
-			'tags' => $formatted_tags
+			'tags' => $formatted_tags,
 		) );
 	}
 
@@ -727,13 +935,13 @@ class PRODDISP_Admin {
 					'id' => $brand->term_id,
 					'name' => $brand->name,
 					'slug' => $brand->slug,
-					'count' => $brand->count
+					'count' => $brand->count,
 				);
 			}
 		}
 
 		wp_send_json_success( array(
-			'brands' => $formatted_brands
+			'brands' => $formatted_brands,
 		) );
 	}
 
@@ -764,12 +972,12 @@ class PRODDISP_Admin {
 				'id' => $attribute->attribute_id,
 				'name' => $attribute->attribute_label,
 				'slug' => $attribute->attribute_name,
-				'type' => $attribute->attribute_type
+				'type' => $attribute->attribute_type,
 			);
 		}
 
 		wp_send_json_success( array(
-			'attributes' => $formatted_attributes
+			'attributes' => $formatted_attributes,
 		) );
 	}
 
@@ -814,13 +1022,13 @@ class PRODDISP_Admin {
 					'id' => $term->term_id,
 					'name' => $term->name,
 					'slug' => $term->slug,
-					'count' => $term->count
+					'count' => $term->count,
 				);
 			}
 		}
 
 		wp_send_json_success( array(
-			'terms' => $formatted_terms
+			'terms' => $formatted_terms,
 		) );
 	}
 
@@ -844,13 +1052,24 @@ class PRODDISP_Admin {
 
 		// Get showcase data (React sends 'data', not 'settings')
 		$data_key = isset($_POST['data']) ? 'data' : 'settings';
-		if ( ! isset($_POST[$data_key]) ) {
+		if ( ! isset($_POST[ $data_key ]) ) {
 			wp_send_json_error( array(
 				'message' => __( 'No showcase data provided', 'product-display' ),
 			) );
 		}
 
-		$showcase_data = json_decode(stripslashes($_POST[$data_key]), true);
+		// $showcase_data = json_decode(stripslashes($_POST[ $data_key ]), true);
+		$showcase_data = json_decode( wp_unslash( $_POST[ $data_key ] ), true ); // Its sanitize below with sanitize_showcase_data
+		
+		if ( json_last_error() !== JSON_ERROR_NONE ) {
+			wp_send_json_error( array(
+				'message' => __( 'Invalid showcase data format', 'product-display' ),
+			) );
+		}
+
+		// Sanitize the decoded data
+		$showcase_data = $this->sanitize_showcase_data( $showcase_data );
+
 		if ( json_last_error() !== JSON_ERROR_NONE ) {
 			wp_send_json_error( array(
 				'message' => __( 'Invalid showcase data format', 'product-display' ),
@@ -870,14 +1089,14 @@ class PRODDISP_Admin {
 		}
 
 		wp_send_json_success( array(
-			'html' => $preview_html
+			'html' => $preview_html,
 		) );
 	}
 
 	/**
 	 * Convert React showcase data to shortcode attributes
 	 */
-	private function convert_showcase_data_to_shortcode_atts($showcase_data) {
+	private function convert_showcase_data_to_shortcode_atts( $showcase_data ) {
 		// Get default values
 		$defaults = $this->get_default_values_from_json();
 
@@ -890,45 +1109,45 @@ class PRODDISP_Admin {
 		$atts['product_source'] = isset($showcase_data['product_source']) ? $showcase_data['product_source'] : 'manual';
 
 		// Handle products based on source
-		switch ($atts['product_source']) {
+		switch ( $atts['product_source'] ) {
 			case 'manual':
 			case 'specific':
 				// React sends 'products' array
-				if (isset($showcase_data['products']) && !empty($showcase_data['products'])) {
-					$atts['products'] = is_array($showcase_data['products']) 
-						? implode(',', $showcase_data['products']) 
+				if ( isset($showcase_data['products']) && ! empty($showcase_data['products']) ) {
+					$atts['products'] = is_array($showcase_data['products'])
+						? implode(',', $showcase_data['products'])
 						: $showcase_data['products'];
 				}
 				break;
 			case 'category':
 				// React sends 'category' array
-				if (isset($showcase_data['category']) && !empty($showcase_data['category'])) {
-					$atts['category'] = is_array($showcase_data['category']) 
-						? implode(',', $showcase_data['category']) 
+				if ( isset($showcase_data['category']) && ! empty($showcase_data['category']) ) {
+					$atts['category'] = is_array($showcase_data['category'])
+						? implode(',', $showcase_data['category'])
 						: $showcase_data['category'];
 				}
 				break;
 			case 'tag':
 				// React sends 'tag' array
-				if (isset($showcase_data['tag']) && !empty($showcase_data['tag'])) {
-					$atts['tag'] = is_array($showcase_data['tag']) 
-						? implode(',', $showcase_data['tag']) 
+				if ( isset($showcase_data['tag']) && ! empty($showcase_data['tag']) ) {
+					$atts['tag'] = is_array($showcase_data['tag'])
+						? implode(',', $showcase_data['tag'])
 						: $showcase_data['tag'];
 				}
 				break;
 			case 'brand':
 				// React sends 'brand' array
-				if (isset($showcase_data['brand']) && !empty($showcase_data['brand'])) {
-					$atts['brand'] = is_array($showcase_data['brand']) 
-						? implode(',', $showcase_data['brand']) 
+				if ( isset($showcase_data['brand']) && ! empty($showcase_data['brand']) ) {
+					$atts['brand'] = is_array($showcase_data['brand'])
+						? implode(',', $showcase_data['brand'])
 						: $showcase_data['brand'];
 				}
 				break;
 			case 'attribute':
 				$atts['attribute'] = isset($showcase_data['attribute']) ? $showcase_data['attribute'] : '';
-				if (isset($showcase_data['attribute_terms']) && !empty($showcase_data['attribute_terms'])) {
-					$atts['attribute_terms'] = is_array($showcase_data['attribute_terms']) 
-						? implode(',', $showcase_data['attribute_terms']) 
+				if ( isset($showcase_data['attribute_terms']) && ! empty($showcase_data['attribute_terms']) ) {
+					$atts['attribute_terms'] = is_array($showcase_data['attribute_terms'])
+						? implode(',', $showcase_data['attribute_terms'])
 						: $showcase_data['attribute_terms'];
 				}
 				break;
@@ -954,201 +1173,201 @@ class PRODDISP_Admin {
 		$atts['show_wishlist'] = isset($showcase_data['show_wishlist']) ? $showcase_data['show_wishlist'] : $defaults['show_wishlist'];
 
 		// Action button display modes
-		if (isset($showcase_data['addtocart_display_mode'])) {
+		if ( isset($showcase_data['addtocart_display_mode']) ) {
 			$atts['addtocart_display_mode'] = $showcase_data['addtocart_display_mode'];
 		}
-		if (isset($showcase_data['compare_display_mode'])) {
+		if ( isset($showcase_data['compare_display_mode']) ) {
 			$atts['compare_display_mode'] = $showcase_data['compare_display_mode'];
 		}
-		if (isset($showcase_data['quickview_display_mode'])) {
+		if ( isset($showcase_data['quickview_display_mode']) ) {
 			$atts['quickview_display_mode'] = $showcase_data['quickview_display_mode'];
 		}
-		if (isset($showcase_data['wishlist_display_mode'])) {
+		if ( isset($showcase_data['wishlist_display_mode']) ) {
 			$atts['wishlist_display_mode'] = $showcase_data['wishlist_display_mode'];
 		}
 
 		// Action button icons
-		if (isset($showcase_data['addtocart_icon'])) {
+		if ( isset($showcase_data['addtocart_icon']) ) {
 			$atts['addtocart_icon'] = $showcase_data['addtocart_icon'];
 		}
-		if (isset($showcase_data['compare_icon'])) {
+		if ( isset($showcase_data['compare_icon']) ) {
 			$atts['compare_icon'] = $showcase_data['compare_icon'];
 		}
-		if (isset($showcase_data['quickview_icon'])) {
+		if ( isset($showcase_data['quickview_icon']) ) {
 			$atts['quickview_icon'] = $showcase_data['quickview_icon'];
 		}
-		if (isset($showcase_data['wishlist_icon'])) {
+		if ( isset($showcase_data['wishlist_icon']) ) {
 			$atts['wishlist_icon'] = $showcase_data['wishlist_icon'];
 		}
 
 		// Action position
-		if (isset($showcase_data['action_position'])) {
+		if ( isset($showcase_data['action_position']) ) {
 			$atts['action_position'] = $showcase_data['action_position'];
 		}
 
 		// Style settings - map React data to shortcode attributes
 		// Container styles
-		if (isset($showcase_data['container_background'])) {
+		if ( isset($showcase_data['container_background']) ) {
 			$atts['container_background'] = $showcase_data['container_background'];
 		}
-		if (isset($showcase_data['container_padding'])) {
+		if ( isset($showcase_data['container_padding']) ) {
 			$atts['container_padding'] = $showcase_data['container_padding'];
 		}
-		if (isset($showcase_data['container_margin'])) {
+		if ( isset($showcase_data['container_margin']) ) {
 			$atts['container_margin'] = $showcase_data['container_margin'];
 		}
-		
+
 		// Grid styles
-		if (isset($showcase_data['grid_gap'])) {
+		if ( isset($showcase_data['grid_gap']) ) {
 			$atts['grid_gap'] = $showcase_data['grid_gap'];
 		}
-		if (isset($showcase_data['grid_width'])) {
+		if ( isset($showcase_data['grid_width']) ) {
 			$atts['grid_width'] = $showcase_data['grid_width'];
 		}
-		
+
 		// Product styles
-		if (isset($showcase_data['product_background'])) {
+		if ( isset($showcase_data['product_background']) ) {
 			$atts['product_background'] = $showcase_data['product_background'];
 		}
-		if (isset($showcase_data['product_content_padding'])) {
+		if ( isset($showcase_data['product_content_padding']) ) {
 			$atts['product_content_padding'] = $showcase_data['product_content_padding'];
 		}
-		if (isset($showcase_data['product_title'])) {
+		if ( isset($showcase_data['product_title']) ) {
 			$atts['product_title'] = $showcase_data['product_title'];
 		}
-		if (isset($showcase_data['product_title_hover_color'])) {
+		if ( isset($showcase_data['product_title_hover_color']) ) {
 			$atts['product_title_hover_color'] = $showcase_data['product_title_hover_color'];
 		}
-		if (isset($showcase_data['title_size'])) {
+		if ( isset($showcase_data['title_size']) ) {
 			$atts['title_size'] = $showcase_data['title_size'];
 		}
-		if (isset($showcase_data['title_weight'])) {
+		if ( isset($showcase_data['title_weight']) ) {
 			$atts['title_weight'] = $showcase_data['title_weight'];
 		}
-		if (isset($showcase_data['description_color'])) {
+		if ( isset($showcase_data['description_color']) ) {
 			$atts['description_color'] = $showcase_data['description_color'];
 		}
-		if (isset($showcase_data['desc_size'])) {
+		if ( isset($showcase_data['desc_size']) ) {
 			$atts['desc_size'] = $showcase_data['desc_size'];
 		}
-		if (isset($showcase_data['price_delete_color'])) {
+		if ( isset($showcase_data['price_delete_color']) ) {
 			$atts['price_delete_color'] = $showcase_data['price_delete_color'];
 		}
-		if (isset($showcase_data['price_color'])) {
+		if ( isset($showcase_data['price_color']) ) {
 			$atts['price_color'] = $showcase_data['price_color'];
 		}
-		if (isset($showcase_data['price_size'])) {
+		if ( isset($showcase_data['price_size']) ) {
 			$atts['price_size'] = $showcase_data['price_size'];
 		}
-		if (isset($showcase_data['price_weight'])) {
+		if ( isset($showcase_data['price_weight']) ) {
 			$atts['price_weight'] = $showcase_data['price_weight'];
 		}
-		if (isset($showcase_data['star_size'])) {
+		if ( isset($showcase_data['star_size']) ) {
 			$atts['star_size'] = $showcase_data['star_size'];
 		}
-		if (isset($showcase_data['star_color'])) {
+		if ( isset($showcase_data['star_color']) ) {
 			$atts['star_color'] = $showcase_data['star_color'];
 		}
-		if (isset($showcase_data['text_align'])) {
+		if ( isset($showcase_data['text_align']) ) {
 			$atts['text_align'] = $showcase_data['text_align'];
 		}
-		
+
 		// Border styles
-		if (isset($showcase_data['border_radius'])) {
+		if ( isset($showcase_data['border_radius']) ) {
 			$atts['border_radius'] = $showcase_data['border_radius'];
 		}
-		if (isset($showcase_data['border_style'])) {
+		if ( isset($showcase_data['border_style']) ) {
 			$atts['border_style'] = $showcase_data['border_style'];
 		}
-		if (isset($showcase_data['border_width'])) {
+		if ( isset($showcase_data['border_width']) ) {
 			$atts['border_width'] = $showcase_data['border_width'];
 		}
-		
+
 		// Image styles
-		if (isset($showcase_data['product_image_width'])) {
+		if ( isset($showcase_data['product_image_width']) ) {
 			$atts['product_image_width'] = $showcase_data['product_image_width'];
 		}
-		if (isset($showcase_data['product_image_height'])) {
+		if ( isset($showcase_data['product_image_height']) ) {
 			$atts['product_image_height'] = $showcase_data['product_image_height'];
 		}
-		if (isset($showcase_data['image_aspect_ratio'])) {
+		if ( isset($showcase_data['image_aspect_ratio']) ) {
 			$atts['image_aspect_ratio'] = $showcase_data['image_aspect_ratio'];
 		}
-		if (isset($showcase_data['image_border_radius'])) {
+		if ( isset($showcase_data['image_border_radius']) ) {
 			$atts['image_border_radius'] = $showcase_data['image_border_radius'];
 		}
-		
+
 		// Badge styles
-		if (isset($showcase_data['product_badge_background'])) {
+		if ( isset($showcase_data['product_badge_background']) ) {
 			$atts['product_badge_background'] = $showcase_data['product_badge_background'];
 		}
-		if (isset($showcase_data['product_badge_font_color'])) {
+		if ( isset($showcase_data['product_badge_font_color']) ) {
 			$atts['product_badge_font_color'] = $showcase_data['product_badge_font_color'];
 		}
-		if (isset($showcase_data['product_badge_font_size'])) {
+		if ( isset($showcase_data['product_badge_font_size']) ) {
 			$atts['product_badge_font_size'] = $showcase_data['product_badge_font_size'];
 		}
-		if (isset($showcase_data['product_badge_font_weight'])) {
+		if ( isset($showcase_data['product_badge_font_weight']) ) {
 			$atts['product_badge_font_weight'] = $showcase_data['product_badge_font_weight'];
 		}
-		if (isset($showcase_data['product_badge_text_align'])) {
+		if ( isset($showcase_data['product_badge_text_align']) ) {
 			$atts['product_badge_text_align'] = $showcase_data['product_badge_text_align'];
 		}
-		if (isset($showcase_data['product_badge_text_transform'])) {
+		if ( isset($showcase_data['product_badge_text_transform']) ) {
 			$atts['product_badge_text_transform'] = $showcase_data['product_badge_text_transform'];
 		}
-		if (isset($showcase_data['product_badge_border_radius'])) {
+		if ( isset($showcase_data['product_badge_border_radius']) ) {
 			$atts['product_badge_border_radius'] = $showcase_data['product_badge_border_radius'];
 		}
-		if (isset($showcase_data['product_badge_padding'])) {
+		if ( isset($showcase_data['product_badge_padding']) ) {
 			$atts['product_badge_padding'] = $showcase_data['product_badge_padding'];
 		}
-		if (isset($showcase_data['product_badge_margin'])) {
+		if ( isset($showcase_data['product_badge_margin']) ) {
 			$atts['product_badge_margin'] = $showcase_data['product_badge_margin'];
 		}
-		
+
 		// Button styles
-		if (isset($showcase_data['button_border_radius'])) {
+		if ( isset($showcase_data['button_border_radius']) ) {
 			$atts['button_border_radius'] = $showcase_data['button_border_radius'];
 		}
-		if (isset($showcase_data['button_bg_color'])) {
+		if ( isset($showcase_data['button_bg_color']) ) {
 			$atts['button_bg_color'] = $showcase_data['button_bg_color'];
 		}
-		if (isset($showcase_data['button_text_color'])) {
+		if ( isset($showcase_data['button_text_color']) ) {
 			$atts['button_text_color'] = $showcase_data['button_text_color'];
 		}
-		if (isset($showcase_data['button_hover_bg'])) {
+		if ( isset($showcase_data['button_hover_bg']) ) {
 			$atts['button_hover_bg'] = $showcase_data['button_hover_bg'];
 		}
-		if (isset($showcase_data['button_hover_text_color'])) {
+		if ( isset($showcase_data['button_hover_text_color']) ) {
 			$atts['button_hover_text_color'] = $showcase_data['button_hover_text_color'];
 		}
-		if (isset($showcase_data['button_font_size'])) {
+		if ( isset($showcase_data['button_font_size']) ) {
 			$atts['button_font_size'] = $showcase_data['button_font_size'];
 		}
-		if (isset($showcase_data['button_padding'])) {
+		if ( isset($showcase_data['button_padding']) ) {
 			$atts['button_padding'] = $showcase_data['button_padding'];
 		}
-		if (isset($showcase_data['button_margin'])) {
+		if ( isset($showcase_data['button_margin']) ) {
 			$atts['button_margin'] = $showcase_data['button_margin'];
 		}
 
 		// AJAX settings
-		if (isset($showcase_data['enable_ajax'])) {
+		if ( isset($showcase_data['enable_ajax']) ) {
 			$atts['enable_ajax'] = $showcase_data['enable_ajax'];
 		}
-		if (isset($showcase_data['enable_filters'])) {
+		if ( isset($showcase_data['enable_filters']) ) {
 			$atts['enable_filters'] = $showcase_data['enable_filters'];
 		}
-		if (isset($showcase_data['enable_pagination'])) {
+		if ( isset($showcase_data['enable_pagination']) ) {
 			$atts['enable_pagination'] = $showcase_data['enable_pagination'];
 		}
-		if (isset($showcase_data['pagination_per_page'])) {
+		if ( isset($showcase_data['pagination_per_page']) ) {
 			$atts['pagination_per_page'] = $showcase_data['pagination_per_page'];
 		}
 
 		// Custom CSS class
-		if (isset($showcase_data['custom_class']) && !empty($showcase_data['custom_class'])) {
+		if ( isset($showcase_data['custom_class']) && ! empty($showcase_data['custom_class']) ) {
 			$atts['custom_class'] = $showcase_data['custom_class'];
 		}
 
@@ -1159,16 +1378,16 @@ class PRODDISP_Admin {
 	/**
 	 * Generate basic preview when shortcode class is not available
 	 */
-	private function generate_basic_preview($showcase_data) {
+	private function generate_basic_preview( $showcase_data ) {
 		$preview_html = '<div class="proddisp-basic-preview" style="padding: 20px; border: 1px solid #ddd; border-radius: 4px; background: #f9f9f9;">';
 		$preview_html .= '<h4 style="margin-top: 0;">Preview</h4>';
 		$preview_html .= '<p><strong>Layout:</strong> ' . esc_html($showcase_data['layout'] ?? 'Grid') . '</p>';
 		$preview_html .= '<p><strong>Mode:</strong> ' . esc_html($showcase_data['proddisp_layout_mode'] ?? 'basic-grid') . '</p>';
 		$preview_html .= '<p><strong>Product Source:</strong> ' . esc_html($showcase_data['product_source'] ?? 'manual') . '</p>';
-		
+
 		// Show product count based on source
 		$product_count = 0;
-		switch ($showcase_data['product_source'] ?? 'manual') {
+		switch ( $showcase_data['product_source'] ?? 'manual' ) {
 			case 'manual':
 				$product_count = count($showcase_data['product_ids'] ?? []);
 				break;
@@ -1179,7 +1398,7 @@ class PRODDISP_Admin {
 				$product_count = count($showcase_data['tag_ids'] ?? []);
 				break;
 		}
-		
+
 		$preview_html .= '<p><strong>Selected Items:</strong> ' . $product_count . '</p>';
 		$preview_html .= '<p style="color: #666; font-style: italic;">Full preview will be available when products are selected and shortcode system is integrated.</p>';
 		$preview_html .= '</div>';
@@ -1192,7 +1411,7 @@ class PRODDISP_Admin {
 	 */
 	private function get_default_values_from_json() {
 		$json_file = PRODDISP_PLUGIN_DIR . 'inc/admin/style-presets-defaults.json';
-		
+
 		if ( ! file_exists($json_file) ) {
 			return array();
 		}
@@ -1210,9 +1429,9 @@ class PRODDISP_Admin {
 	/**
 	 * Get preset values for specific layout mode
 	 */
-	private function get_preset_values_from_json($layout_mode) {
+	private function get_preset_values_from_json( $layout_mode ) {
 		$json_file = PRODDISP_PLUGIN_DIR . 'inc/admin/style-presets-defaults.json';
-		
+
 		if ( ! file_exists($json_file) ) {
 			return array();
 		}
@@ -1220,11 +1439,11 @@ class PRODDISP_Admin {
 		$json_content = file_get_contents($json_file);
 		$data = json_decode($json_content, true);
 
-		if ( json_last_error() !== JSON_ERROR_NONE || ! isset($data['presets'][$layout_mode]) ) {
+		if ( json_last_error() !== JSON_ERROR_NONE || ! isset($data['presets'][ $layout_mode ]) ) {
 			return array();
 		}
 
-		return $data['presets'][$layout_mode];
+		return $data['presets'][ $layout_mode ];
 	}
 
 	/**
@@ -1257,21 +1476,21 @@ class PRODDISP_Admin {
 
 		// Get default values
 		$defaults = $this->get_default_values_from_json();
-		
+
 		// Get preset values for the specific layout mode
 		$preset_values = $this->get_preset_values_from_json($mode);
-		
+
 		// Merge defaults with preset values (preset values override defaults)
 		$merged_values = array_merge($defaults, $preset_values);
 
 		wp_send_json_success( array(
 			'defaults' => $merged_values,
 			'layout' => $layout,
-			'mode' => $mode
+			'mode' => $mode,
 		) );
 	}
 
-	
+
 	/**
 	 * AJAX handler to get custom icons
 	 */
@@ -1294,7 +1513,7 @@ class PRODDISP_Admin {
 		$custom_icons = get_option('proddisp_custom_icons', array());
 
 		wp_send_json_success( array(
-			'icons' => $custom_icons
+			'icons' => $custom_icons,
 		) );
 	}
 
@@ -1349,7 +1568,7 @@ class PRODDISP_Admin {
 		$new_icon = array(
 			'icon_class' => $icon_class,
 			'icon_name' => $icon_name,
-			'created' => time()
+			'created' => time(),
 		);
 
 		$custom_icons[] = $new_icon;
@@ -1359,7 +1578,7 @@ class PRODDISP_Admin {
 
 		wp_send_json_success( array(
 			'message' => __( 'Custom icon added successfully', 'product-display' ),
-			'icon' => $new_icon
+			'icon' => $new_icon,
 		) );
 	}
 
@@ -1397,7 +1616,7 @@ class PRODDISP_Admin {
 		$found = false;
 		foreach ( $custom_icons as $key => $icon ) {
 			if ( $icon['icon_class'] === $icon_class ) {
-				unset($custom_icons[$key]);
+				unset($custom_icons[ $key ]);
 				$found = true;
 				break;
 			}
@@ -1414,10 +1633,9 @@ class PRODDISP_Admin {
 		update_option('proddisp_custom_icons', $custom_icons);
 
 		wp_send_json_success( array(
-			'message' => __( 'Custom icon removed successfully', 'product-display' )
+			'message' => __( 'Custom icon removed successfully', 'product-display' ),
 		) );
 	}
-	
 }
 
 // Initialize admin class

@@ -26,12 +26,12 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('card-grid-2', 'PRODDISP_PRO_Card', 'card-grid-locked-style-2.gif', $products);
-		if ($pro_result !== false) {
+		if ( $pro_result !== false ) {
 			return $pro_result;
 		}
 
 		$pro_result = $this->handle_pro_layout_mode('card-grid-3', 'PRODDISP_PRO_Card', 'card-grid-locked-style-3.gif', $products);
-		if ($pro_result !== false) {
+		if ( $pro_result !== false ) {
 			return $pro_result;
 		}
 
@@ -63,11 +63,11 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 	private function render_product( $product ) {
 		$output = '<div class="wcps-card-item" itemscope itemtype="https://schema.org/Product">';
 		$output .= '<div class="wcps-product">';
-		
+
 		// Add structured data
 		$output .= '<meta itemprop="name" content="' . esc_attr($product->get_name()) . '">';
 		$output .= '<meta itemprop="url" content="' . esc_url(get_permalink($product->get_id())) . '">';
-		if ($product->get_sku()) {
+		if ( $product->get_sku() ) {
 			$output .= '<meta itemprop="sku" content="' . esc_attr($product->get_sku()) . '">';
 		}
 
@@ -89,18 +89,18 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 
 		if ( $product->get_image_id() ) {
 			$alt_text = get_post_meta($product->get_image_id(), '_wp_attachment_image_alt', true);
-			if (empty($alt_text)) {
+			if ( empty($alt_text) ) {
 				$alt_text = $product->get_name();
 			}
-			$output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'], false, array( 
+			$output .= wp_get_attachment_image($product->get_image_id(), $this->settings['image_size'], false, array(
 				'class' => 'wcps-image',
 				'loading' => 'lazy',
-				'alt' => esc_attr($alt_text)
+				'alt' => esc_attr($alt_text),
 			));
 		} else {
 			$output .= wc_placeholder_img($this->settings['image_size'], array(
 				'class' => 'wcps-image',
-				'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display'))
+				'alt' => esc_attr($product->get_name() . ' - ' . __('Product Image', 'product-display')),
 			));
 		}
 
@@ -132,22 +132,22 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 		}
 
 		// Product title.
-		if (isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes') {
+		if ( isset($this->settings['show_title']) && $this->settings['show_title'] === 'yes' ) {
 			$output .= '<h2 class="wcps-product-title" itemprop="name"><a href="' . esc_url(get_permalink($product->get_id())) . '">' . esc_html($product->get_name()) . '</a></h2>';
 		}
 
 		// Product price.
-		if (isset($this->settings['show_price']) && $this->settings['show_price'] === 'yes') {
+		if ( isset($this->settings['show_price']) && $this->settings['show_price'] === 'yes' ) {
 			$output .= '<div class="wcps-product-price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">';
 			$output .= '<meta itemprop="price" content="' . esc_attr($product->get_price()) . '">';
 			$output .= '<meta itemprop="priceCurrency" content="' . esc_attr(get_woocommerce_currency()) . '">';
-			$output .= '<meta itemprop="availability" content="' . ($product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock') . '">';
+			$output .= '<meta itemprop="availability" content="' . ( $product->is_in_stock() ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' ) . '">';
 			$output .= $product->get_price_html();
 			$output .= '</div>';
 		}
 
 		// Product rating.
-		if (isset($this->settings['show_rating']) && $this->settings['show_rating'] === 'yes' && $product->get_rating_count() > 0) {
+		if ( isset($this->settings['show_rating']) && $this->settings['show_rating'] === 'yes' && $product->get_rating_count() > 0 ) {
 			$output .= '<div class="wcps-product-rating" itemprop="aggregateRating" itemscope itemtype="https://schema.org/AggregateRating">';
 			$output .= '<meta itemprop="ratingValue" content="' . esc_attr($product->get_average_rating()) . '">';
 			$output .= '<meta itemprop="reviewCount" content="' . esc_attr($product->get_rating_count()) . '">';
@@ -159,9 +159,9 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 		}
 
 		// Product description.
-		if (isset($this->settings['show_description']) && $this->settings['show_description'] === 'yes') {
+		if ( isset($this->settings['show_description']) && $this->settings['show_description'] === 'yes' ) {
 			$short_description = $product->get_short_description();
-			if (!empty($short_description)) {
+			if ( ! empty($short_description) ) {
 				$output .= '<div class="wcps-product-description">' . wp_trim_words($short_description, 15, '...') . '</div>';
 			}
 		}

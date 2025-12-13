@@ -43,7 +43,7 @@ class PRODDISP_Assets {
 		$this->init_assets();
 		add_action('admin_enqueue_scripts', array( $this, 'register_admin_assets' ));
 		add_action('wp_enqueue_scripts', array( $this, 'register_frontend_assets' ));
-		add_action('admin_head', array($this, 'add_admin_menu_styles'));
+		add_action('admin_head', array( $this, 'add_admin_menu_styles' ));
 	}
 
 	/**
@@ -64,13 +64,14 @@ class PRODDISP_Assets {
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-caption.min.css',
 					'deps' => [],
 				],
-				
+
 				'wcps-slick' => [
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/library/slick.css',
 					'deps' => [],
 				],
 				'wcps-font-awesome' => [
-					/* 'src'  => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+					/*
+					 'src'  => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
 					'deps' => [], */
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/library/all.min.css',
 					'deps' => [],
@@ -87,7 +88,7 @@ class PRODDISP_Assets {
 					'deps'   => [ 'jquery' ],
 					'footer' => true,
 				],
-				
+
 				'wcps-slick' => [
 					'src'    => PRODDISP_PLUGIN_URL . 'assets/library/slick.min.js',
 					'deps'   => [ 'jquery' ],
@@ -108,7 +109,7 @@ class PRODDISP_Assets {
 					'deps'   => [ 'jquery' ],
 					'footer' => true,
 				],
-				
+
 				'wcps-isotope' => [
 					'src'    => PRODDISP_PLUGIN_URL . 'assets/library/isotope.pkgd.min.js',
 					'deps'   => [ 'jquery' ],
@@ -175,8 +176,8 @@ class PRODDISP_Assets {
 			'fontAwesome' => array(
 				'version' => '6.4.0',
 				'loaded' => true,
-				'icons' => $this->get_fontawesome_icons()
-			)
+				'icons' => $this->get_fontawesome_icons(),
+			),
 		));
 	}
 
@@ -207,7 +208,7 @@ class PRODDISP_Assets {
 				'error_occurred' => __('An error occurred. Please try again.', 'product-display'),
 			),
 		));
-		
+
 		wp_localize_script('wcps-features', 'proddisp_params', array(
 			'ajax_url' => admin_url('admin-ajax.php'),
 			'nonce' => wp_create_nonce('wcps-nonce'),
@@ -290,7 +291,7 @@ class PRODDISP_Assets {
 		wp_enqueue_style('wcps-slick');
 		wp_enqueue_script('wcps-slick');
 	}
-	
+
 	/**
 	 * Enqueue masonry assets for masonry layouts.
 	 */
@@ -345,7 +346,7 @@ class PRODDISP_Assets {
 				'fas fa-percentage' => 'Percentage',
 				'fas fa-wallet' => 'Wallet',
 				'fas fa-piggy-bank' => 'Piggy Bank',
-				'fas fa-hand-holding-usd' => 'Hand Holding USD'
+				'fas fa-hand-holding-usd' => 'Hand Holding USD',
 			),
 			'Actions & Interactions' => array(
 				'fas fa-heart' => 'Heart',
@@ -383,7 +384,7 @@ class PRODDISP_Assets {
 				'fas fa-bookmark' => 'Bookmark',
 				'far fa-bookmark' => 'Bookmark Outline',
 				'fas fa-flag' => 'Flag',
-				'far fa-flag' => 'Flag Outline'
+				'far fa-flag' => 'Flag Outline',
 			),
 			'Navigation & Arrows' => array(
 				'fas fa-arrow-right' => 'Arrow Right',
@@ -425,7 +426,7 @@ class PRODDISP_Assets {
 				'fas fa-caret-square-up' => 'Caret Square Up',
 				'far fa-caret-square-up' => 'Caret Square Up Outline',
 				'fas fa-caret-square-down' => 'Caret Square Down',
-				'far fa-caret-square-down' => 'Caret Square Down Outline'
+				'far fa-caret-square-down' => 'Caret Square Down Outline',
 			),
 			'Interface & Controls' => array(
 				'fas fa-search' => 'Search',
@@ -464,7 +465,7 @@ class PRODDISP_Assets {
 				'fas fa-step-forward' => 'Step Forward',
 				'fas fa-step-backward' => 'Step Backward',
 				'fas fa-fast-forward' => 'Fast Forward',
-				'fas fa-fast-backward' => 'Fast Backward'
+				'fas fa-fast-backward' => 'Fast Backward',
 			),
 			'Communication & Social' => array(
 				'fas fa-share' => 'Share',
@@ -498,7 +499,7 @@ class PRODDISP_Assets {
 				'fas fa-bell-slash' => 'Bell Slash',
 				'far fa-bell-slash' => 'Bell Slash Outline',
 				'fas fa-rss' => 'RSS',
-				'fas fa-rss-square' => 'RSS Square'
+				'fas fa-rss-square' => 'RSS Square',
 			),
 			'Media & Files' => array(
 				'fas fa-image' => 'Image',
@@ -543,7 +544,7 @@ class PRODDISP_Assets {
 				'fas fa-folder' => 'Folder',
 				'far fa-folder' => 'Folder Outline',
 				'fas fa-folder-open' => 'Folder Open',
-				'far fa-folder-open' => 'Folder Open Outline'
+				'far fa-folder-open' => 'Folder Open Outline',
 			),
 			'User & People' => array(
 				'fas fa-user' => 'User',
@@ -569,7 +570,7 @@ class PRODDISP_Assets {
 				'fas fa-id-card' => 'ID Card',
 				'far fa-id-card' => 'ID Card Outline',
 				'fas fa-id-badge' => 'ID Badge',
-				'far fa-id-badge' => 'ID Badge Outline'
+				'far fa-id-badge' => 'ID Badge Outline',
 			),
 			'Business & Office' => array(
 				'fas fa-briefcase' => 'Briefcase',
@@ -604,7 +605,7 @@ class PRODDISP_Assets {
 				'far fa-hourglass' => 'Hourglass Outline',
 				'fas fa-hourglass-start' => 'Hourglass Start',
 				'fas fa-hourglass-half' => 'Hourglass Half',
-				'fas fa-hourglass-end' => 'Hourglass End'
+				'fas fa-hourglass-end' => 'Hourglass End',
 			),
 			'Technology & Devices' => array(
 				'fas fa-laptop' => 'Laptop',
@@ -631,7 +632,7 @@ class PRODDISP_Assets {
 				'fas fa-battery-empty' => 'Battery Empty',
 				'fas fa-print' => 'Print',
 				'fas fa-fax' => 'Fax',
-				'fas fa-scanner' => 'Scanner'
+				'fas fa-scanner' => 'Scanner',
 			),
 			'Transportation' => array(
 				'fas fa-car' => 'Car',
@@ -658,7 +659,7 @@ class PRODDISP_Assets {
 				'fas fa-map-marker-alt' => 'Map Marker',
 				'fas fa-map-pin' => 'Map Pin',
 				'fas fa-compass' => 'Compass',
-				'far fa-compass' => 'Compass Outline'
+				'far fa-compass' => 'Compass Outline',
 			),
 			'Weather & Nature' => array(
 				'fas fa-sun' => 'Sun',
@@ -680,7 +681,7 @@ class PRODDISP_Assets {
 				'fas fa-mountain' => 'Mountain',
 				'fas fa-water' => 'Water',
 				'fas fa-fire' => 'Fire',
-				'fas fa-fire-alt' => 'Fire Alt'
+				'fas fa-fire-alt' => 'Fire Alt',
 			),
 			'Food & Drink' => array(
 				'fas fa-utensils' => 'Utensils',
@@ -704,7 +705,7 @@ class PRODDISP_Assets {
 				'fas fa-pepper-hot' => 'Pepper Hot',
 				'fas fa-fish' => 'Fish',
 				'fas fa-egg' => 'Egg',
-				'fas fa-cheese' => 'Cheese'
+				'fas fa-cheese' => 'Cheese',
 			),
 			'Sports & Recreation' => array(
 				'fas fa-football-ball' => 'Football',
@@ -726,7 +727,7 @@ class PRODDISP_Assets {
 				'fas fa-gamepad' => 'Gamepad',
 				'fas fa-dice' => 'Dice',
 				'fas fa-chess' => 'Chess',
-				'fas fa-puzzle-piece' => 'Puzzle Piece'
+				'fas fa-puzzle-piece' => 'Puzzle Piece',
 			),
 			'Health & Medical' => array(
 				'fas fa-heart' => 'Heart',
@@ -748,7 +749,7 @@ class PRODDISP_Assets {
 				'fas fa-wheelchair' => 'Wheelchair',
 				'fas fa-crutch' => 'Crutch',
 				'fas fa-tooth' => 'Tooth',
-				'fas fa-eye-dropper' => 'Eye Dropper'
+				'fas fa-eye-dropper' => 'Eye Dropper',
 			),
 			'Security & Safety' => array(
 				'fas fa-lock' => 'Lock',
@@ -769,8 +770,8 @@ class PRODDISP_Assets {
 				'far fa-question-circle' => 'Question Circle Outline',
 				'fas fa-question' => 'Question',
 				'fas fa-info-circle' => 'Info Circle',
-				'fas fa-info' => 'Info'
-			)
+				'fas fa-info' => 'Info',
+			),
 		);
 	}
 
@@ -811,5 +812,5 @@ class PRODDISP_Assets {
 }
 
 // Initialize assets class
-PRODDISP_Assets::get_instance();	
-	 
+PRODDISP_Assets::get_instance();
+

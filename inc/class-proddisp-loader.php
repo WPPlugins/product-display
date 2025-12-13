@@ -48,10 +48,10 @@ class PRODDISP_Loader {
 	private function includes() {
 		// Always include assets class
 		require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-assets.php';
-		
+
 		// Include base layout class
 		require_once PRODDISP_PLUGIN_DIR . 'inc/base/class-proddisp-layout-base.php';
-		
+
 		// Include layout classes
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/grid/class-proddisp-grid.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/card/class-proddisp-grid-card.php';
@@ -61,7 +61,7 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/table/class-proddisp-table.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/flip/class-proddisp-flip.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/gallery/class-proddisp-gallery.php';
-		
+
 		if ( $this->is_pro_active() ) {
 			require_once PRODDISP_PRO_PLUGIN_DIR . 'inc/layouts/showcase/class-proddisp-pro-showcase.php';
 		} else {
@@ -71,17 +71,21 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/category-tabs/class-proddisp-category-tabs.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/cta/class-proddisp-cta.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/caption/class-proddisp-caption.php';
-		
+
 		// Include shortcode class
 		require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-shortcode.php';
-		
+
 		// Include feature classes
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-compare.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-quickview.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-wishlist.php';
-		
+
+		// Include wishlist settings (needed for both frontend and admin)
+		require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-wishlist-settings.php';
+
 		if ( is_admin() ) {
 			require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-admin.php';
+			require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-recommendations.php';
 		}
 
 		// Include Elementor integration if Elementor is active
@@ -93,22 +97,21 @@ class PRODDISP_Loader {
 		if ( $this->is_gutenberg_active() ) {
 			require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-gutenberg.php';
 		}
-
 	}
 
 	/**
 	 * Initialize hooks.
 	 */
 	private function init_hooks() {
-		
+
 		// Initialize shortcode
 		PRODDISP_Shortcode::get_instance();
-		
+
 		// Initialize features
 		PRODDISP_Compare::get_instance();
 		PRODDISP_Quickview::get_instance();
 		PRODDISP_Wishlist::get_instance();
-		
+
 		// Initialize admin if in admin area.
 		if ( is_admin() ) {
 			PRODDISP_Admin::get_instance();
@@ -149,24 +152,24 @@ class PRODDISP_Loader {
 	public static function is_pro_active() {
 		// First check if the pro plugin file exists
 		$pro_file_exists = file_exists( WP_PLUGIN_DIR . '/product-display-pro/product-display-pro.php' );
-		
+
 		if ( ! $pro_file_exists ) {
 			return false;
 		}
-		
+
 		// Then check if it's active in WordPress
-		include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
-		$is_plugin_active = \is_plugin_active( 
-			defined('PRODDISP_PRO_PLUGIN_BASENAME') 
-				? PRODDISP_PRO_PLUGIN_BASENAME 
-				: 'product-display-pro/product-display-pro.php' 
+		include_once ABSPATH . 'wp-admin/includes/plugin.php';
+		$is_plugin_active = \is_plugin_active(
+			defined('PRODDISP_PRO_PLUGIN_BASENAME')
+				? PRODDISP_PRO_PLUGIN_BASENAME
+				: 'product-display-pro/product-display-pro.php'
 		);
-		
+
 		// If plugin is not active, return false
 		if ( ! $is_plugin_active ) {
 			return false;
 		}
-		
+
 		try {
 			return pd_fs()->can_use_premium_code__premium_only();
 		} catch ( Exception $e ) {
@@ -181,7 +184,7 @@ class PRODDISP_Loader {
 	 * @param string $image_filename The locked layout image filename.
 	 * @return string HTML output for locked layout.
 	 */
-	public static function render_locked_layout($image_filename) {
+	public static function render_locked_layout( $image_filename ) {
 		// Use external URL for locked layout images like the old version
 		$image_url = 'https://wpazleen.com/wp-content/uploads/2025/product-display/' . $image_filename;
 		$output = '<div class="proddisp-locked-layout">';
@@ -195,12 +198,12 @@ class PRODDISP_Loader {
 	 * Load pro layout class and render.
 	 *
 	 * @param string $layout_class Pro layout class name.
-	 * @param array $settings Layout settings.
-	 * @param array $products Products array.
+	 * @param array  $settings Layout settings.
+	 * @param array  $products Products array.
 	 * @return string HTML output from pro layout.
 	 */
-	public static function load_pro_layout($layout_class, $settings, $products) {
-		if ( !self::is_pro_active() ) {
+	public static function load_pro_layout( $layout_class, $settings, $products ) {
+		if ( ! self::is_pro_active() ) {
 			return '';
 		}
 
@@ -212,7 +215,7 @@ class PRODDISP_Loader {
 
 		// Fallback to manual require if class doesn't exist
 		$pro_file_path = PRODDISP_PRO_PLUGIN_DIR . 'inc/layouts/' . strtolower(str_replace('PRODDISP_PRO_', '', $layout_class)) . '/class-proddisp-pro-' . strtolower(str_replace('PRODDISP_PRO_', '', $layout_class)) . '.php';
-		
+
 		if ( file_exists($pro_file_path) ) {
 			require_once $pro_file_path;
 			if ( class_exists($layout_class) ) {
@@ -228,7 +231,7 @@ class PRODDISP_Loader {
 	 * Register custom query vars for pagination.
 	 */
 	private function register_query_vars() {
-		add_filter('query_vars', array($this, 'add_query_vars'));
+		add_filter('query_vars', array( $this, 'add_query_vars' ));
 	}
 
 	/**
@@ -237,7 +240,7 @@ class PRODDISP_Loader {
 	 * @param array $vars Existing query vars.
 	 * @return array Modified query vars.
 	 */
-	public function add_query_vars($vars) {
+	public function add_query_vars( $vars ) {
 		$vars[] = 'wcps_page';
 		return $vars;
 	}
@@ -247,8 +250,8 @@ class PRODDISP_Loader {
 	 */
 	private function is_elementor_active() {
 		// Check if Elementor plugin is active
-		include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
-		
+		include_once ABSPATH . 'wp-admin/includes/plugin.php';
+
 		if ( ! \is_plugin_active( 'elementor/elementor.php' ) ) {
 			return false;
 		}
