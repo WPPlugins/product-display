@@ -636,6 +636,165 @@
          * Initialize AJAX Add to Cart
          */
         initAjaxAddToCart: function () {
+            // Handle AJAX Add to Cart in Compare Modal
+            $(document).on('click', '.wcps-ajax-add-to-cart', function (e) {
+                e.preventDefault();
+                
+                var $button = $(this);
+                var productId = $button.data('product-id');
+                var quantity = 1;
+                
+                // Check if button is already loading
+                if ($button.hasClass('wcps-loading')) {
+                    return;
+                }
+                
+                // Store original button content
+                var originalButtonText = $button.find('.wcps-button-text').text();
+                
+                // Show loading state - only update text, don't add CSS loader
+                $button.addClass('wcps-loading').prop('disabled', true);
+                $button.find('.wcps-button-text').text('Adding...');
+                
+                // AJAX Add to Cart
+                $.ajax({
+                    url: proddisp_params.ajax_url,
+                    type: 'POST',
+                    data: {
+                        action: 'proddisp_compare_add_to_cart',
+                        nonce: proddisp_params.nonce,
+                        product_id: productId,
+                        quantity: quantity
+                    },
+                    success: function (response) {
+                        $button.removeClass('wcps-loading').prop('disabled', false);
+                        
+                        if (response.success) {
+                            // Show success message
+                            PRODDISP_Features.showNotification(response.data.message);
+                            
+                            // Update cart fragments if available
+                            if (response.data.fragments) {
+                                $.each(response.data.fragments, function (key, value) {
+                                    $(key).replaceWith(value);
+                                });
+                            }
+                            
+                            // Update button to show "Added" state
+                            $button.find('.wcps-button-text').text('Added!');
+                            $button.addClass('wcps-added');
+                            
+                            // Add View Cart button below Add to Cart
+                            var $actionsContainer = $button.closest('.wcps-compare-actions');
+                            var $existingViewCart = $actionsContainer.find('.wcps-view-cart-btn');
+                            
+                            if (!$existingViewCart.length) {
+                                var viewCartHtml = '<button type="button" class="button wcps-view-cart-btn">' +
+                                    '<span class="wcps-icon wcps-icon-cart"></span>' +
+                                    '<span class="wcps-button-text">View Cart</span>' +
+                                    '</button>';
+                                $actionsContainer.append(viewCartHtml);
+                            }
+                            
+                            // Reset add to cart button after 3 seconds
+                            setTimeout(function() {
+                                $button.find('.wcps-button-text').text(originalButtonText);
+                                $button.removeClass('wcps-added');
+                            }, 3000);
+                            
+                            // Trigger WooCommerce added to cart event
+                            $(document.body).trigger('added_to_cart', [response.data.fragments, response.data.cart_hash, $button]);
+                            
+                        } else {
+                            $button.find('.wcps-button-text').text(originalButtonText);
+                            PRODDISP_Features.showNotification(response.data.message || 'Error adding to cart', 'error');
+                        }
+                    },
+                    error: function () {
+                        $button.removeClass('wcps-loading').prop('disabled', false);
+                        $button.find('.wcps-button-text').text(originalButtonText);
+                        PRODDISP_Features.showNotification('Error adding to cart. Please try again.', 'error');
+                    }
+                });
+            });
+
+            // Handle View Cart button click in Compare Modal
+            $(document).on('click', '.wcps-view-cart-btn', function (e) {
+                e.preventDefault();
+                
+                // Get WooCommerce cart URL
+                var cartUrl = proddisp_params.cart_url || '/cart/';
+                window.location.href = cartUrl;
+            });
+
+            // Handle Wishlist in Compare Modal
+            $(document).on('click', '.wcps-compare-wishlist', function (e) {
+                e.preventDefault();
+                
+                var $button = $(this);
+                var productId = $button.data('product-id');
+                
+                // Check if button is already loading
+                if ($button.hasClass('wcps-loading')) {
+                    return;
+                }
+                
+                // Add loading class
+                $button.addClass('wcps-loading');
+                
+                // Toggle wishlist with AJAX
+                $.ajax({
+                    url: proddisp_params.ajax_url,
+                    type: 'POST',
+                    data: {
+                        action: 'proddisp_toggle_wishlist',
+                        nonce: proddisp_params.nonce,
+                        product_id: productId
+                    },
+                    success: function (response) {
+                        $button.removeClass('wcps-loading');
+                        
+                        if (response.success) {
+                            // Update button state
+                            if (response.data.in_wishlist) {
+                                $button.addClass('in-wishlist');
+                                $button.find('.wcps-button-text').text('Remove from Wishlist');
+                            } else {
+                                $button.removeClass('in-wishlist');
+                                $button.find('.wcps-button-text').text('Add to Wishlist');
+                            }
+                            
+                            // Update all wishlist buttons for this product
+                            var $allButtons = $('.wcps-wishlist[data-product-id="' + productId + '"]');
+                            if (response.data.in_wishlist) {
+                                $allButtons.addClass('in-wishlist');
+                                $allButtons.attr('title', 'Remove from Wishlist');
+                                $allButtons.find('.wcps-btn-cta').text('Remove from Wishlist');
+                            } else {
+                                $allButtons.removeClass('in-wishlist');
+                                $allButtons.attr('title', 'Add to Wishlist');
+                                $allButtons.find('.wcps-btn-cta').text('Add to Wishlist');
+                            }
+                            
+                            // Show notification
+                            PRODDISP_Features.showNotification(response.data.message);
+                            
+                            // Update wishlist counter if exists
+                            if (response.data.count !== undefined) {
+                                $('.wcps-wishlist-count').text(response.data.count);
+                            }
+                        } else {
+                            PRODDISP_Features.showNotification(response.data.message, 'error');
+                        }
+                    },
+                    error: function () {
+                        $button.removeClass('wcps-loading');
+                        PRODDISP_Features.showNotification('Error processing request. Please try again.', 'error');
+                    }
+                });
+            });
+
+            // Regular Add to Cart buttons (existing functionality)
             $(document).on('click', '.wcps-add-to-cart-button', function (e) {
                 e.preventDefault();
                 var $button = $(this);

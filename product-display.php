@@ -3,7 +3,7 @@
  * Plugin Name: Product Display
  * Plugin URI: https://wordpress.org/plugins/product-display
  * Description: Advanced product display with multiple layouts including Grid, Table with customization options.
- * Version: 2.1.0
+ * Version: 2.2.0
  * Requires at least: 5.9
  * Requires PHP: 7.2
  * Author: wpazleen
@@ -20,7 +20,7 @@ if ( ! defined('ABSPATH') ) {
 }
 
 // Define plugin constants.
-define('PRODDISP_VERSION', '2.1.0');
+define('PRODDISP_VERSION', '2.2.0');
 define('PRODDISP_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -84,7 +84,7 @@ if ( ! class_exists( 'PRODDISP_Free_Loader' ) ) {
 		public function __construct() {
 			// Register hooks
 			add_action('before_woocommerce_init', array( $this, 'declare_hpos_compatibility' ));
-			add_action('plugins_loaded', array( $this, 'init' ));
+			add_action('init', array( $this, 'init_loader' )); // Changed from plugins_loaded to init
 			add_action('admin_init', array( $this, 'activation_redirect' ));
 			register_activation_hook(__FILE__, array( 'PRODDISP_Free_Loader', 'activate' ));
 		}
@@ -94,6 +94,7 @@ if ( ! class_exists( 'PRODDISP_Free_Loader' ) ) {
 		 */
 		public function check_woocommerce_active() {
 			if ( ! class_exists('WooCommerce') ) {
+				// Hook the notice to admin_notices but ensure it runs after init
 				add_action('admin_notices', array( $this, 'woocommerce_missing_notice' ));
 				return false;
 			}
@@ -123,7 +124,7 @@ if ( ! class_exists( 'PRODDISP_Free_Loader' ) ) {
 		/**
 		 * Load plugin files and Initialize the plugin.
 		 */
-		public function init() {
+		public function init_loader() {
 			if ( $this->check_woocommerce_active() ) {
 				// Include required files.
 				require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-loader.php';

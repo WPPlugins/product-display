@@ -42,10 +42,34 @@ class PRODDISP_Compare {
 		add_action('wp_ajax_proddisp_get_compare_table', array( $this, 'get_compare_table' ));
 		add_action('wp_ajax_nopriv_proddisp_get_compare_table', array( $this, 'get_compare_table' ));
 
-		 add_action('wp_ajax_proddisp_toggle_compare', array( $this, 'toggle_compare' ));
-		 add_action('wp_ajax_nopriv_proddisp_toggle_compare', array( $this, 'toggle_compare' ));
-		 add_action('wp_ajax_proddisp_clear_compare', array( $this, 'clear_compare' ));
-		 add_action('wp_ajax_nopriv_proddisp_clear_compare', array( $this, 'clear_compare' ));
+		add_action('wp_ajax_proddisp_toggle_compare', array( $this, 'toggle_compare' ));
+		add_action('wp_ajax_nopriv_proddisp_toggle_compare', array( $this, 'toggle_compare' ));
+		add_action('wp_ajax_proddisp_clear_compare', array( $this, 'clear_compare' ));
+		add_action('wp_ajax_nopriv_proddisp_clear_compare', array( $this, 'clear_compare' ));
+		
+		// Enhanced AJAX handlers for compare modal
+		add_action('wp_ajax_proddisp_compare_add_to_cart', array( $this, 'ajax_add_to_cart' ));
+		add_action('wp_ajax_nopriv_proddisp_compare_add_to_cart', array( $this, 'ajax_add_to_cart' ));
+		
+		// Ensure assets are loaded when compare functionality is used
+		add_action('wp_enqueue_scripts', array( $this, 'maybe_enqueue_assets' ));
+	}
+
+	/**
+	 * Maybe enqueue assets if compare functionality might be used.
+	 */
+	public function maybe_enqueue_assets() {
+		// Only load on frontend
+		if ( is_admin() ) {
+			return;
+		}
+
+		// Only load if compare items exist (user has products in compare)
+		// This is more efficient than loading on all shop/product pages
+		if ( ! empty( $this->get_compare_items() ) ) {
+			// Ensure FontAwesome and feature assets are loaded
+			PRODDISP_Assets::get_instance()->enqueue_feature_assets();
+		}
 	}
 
 
@@ -334,30 +358,37 @@ class PRODDISP_Compare {
 					<?php } ?>
 				</tr>
 				<tr>
-					<td><?php esc_html_e('Add to Cart', 'product-display'); ?></td>
+					<td><?php esc_html_e('Actions', 'product-display'); ?></td>
 					<?php foreach ( $products as $product ) { ?>
 						<td>
-							<?php
-								echo wp_kses_post(
-									apply_filters(
-										'woocommerce_loop_add_to_cart_link',
-										sprintf(
-											'<a href="%s" data-quantity="%s" class="%s" %s>%s</a>',
-											esc_url($product->add_to_cart_url()),
-											esc_attr(1),
-											esc_attr('button wcps-compare-add-to-cart'),
-											wc_implode_html_attributes(array(
-												'data-product_id'  => $product->get_id(),
-												'data-product_sku' => $product->get_sku(),
-												'aria-label'       => $product->add_to_cart_description(),
-												'rel'              => 'nofollow',
-											)),
-											esc_html($product->add_to_cart_text())
-										),
-										$product
-									)
-								);
-							?>
+							<div class="wcps-compare-actions">
+								<!-- AJAX Add to Cart Button -->
+								<button type="button" 
+									class="button wcps-ajax-add-to-cart" 
+									data-product-id="<?php echo esc_attr($product->get_id()); ?>"
+									data-product-sku="<?php echo esc_attr($product->get_sku()); ?>"
+									<?php echo $product->is_purchasable() && $product->is_in_stock() ? '' : 'disabled'; ?>
+								>
+									<span class="wcps-button-text"><?php echo esc_html($product->add_to_cart_text()); ?></span>
+								</button>
+								
+								<!-- Wishlist Button -->
+								<?php if ( class_exists('PRODDISP_Wishlist') ) : ?>
+									<?php 
+									$wishlist = PRODDISP_Wishlist::get_instance();
+									$in_wishlist = $wishlist->is_in_wishlist($product->get_id());
+									$wishlist_class = $in_wishlist ? 'wcps-compare-wishlist in-wishlist' : 'wcps-compare-wishlist';
+									$wishlist_text = $in_wishlist ? __('Remove from Wishlist', 'product-display') : __('Add to Wishlist', 'product-display');
+									?>
+									<button type="button" 
+										class="button <?php echo esc_attr($wishlist_class); ?>" 
+										data-product-id="<?php echo esc_attr($product->get_id()); ?>"
+									>
+										<span class="wcps-icon wcps-icon-heart"></span>
+										<span class="wcps-button-text"><?php echo esc_html($wishlist_text); ?></span>
+									</button>
+								<?php endif; ?>
+							</div>
 						</td>
 					<?php } ?>
 				</tr>
@@ -416,5 +447,50 @@ class PRODDISP_Compare {
 			</tbody>
 		</table>
 		<?php
+	}
+
+	/**
+	 * AJAX Add to Cart from Compare Modal
+	 */
+	public function ajax_add_to_cart() {
+		check_ajax_referer('wcps-nonce', 'nonce');
+
+		$product_id = isset($_POST['product_id']) ? absint($_POST['product_id']) : 0;
+		$quantity = isset($_POST['quantity']) ? absint($_POST['quantity']) : 1;
+
+		if ( ! $product_id ) {
+			wp_send_json_error(array( 'message' => __('Invalid product ID', 'product-display') ));
+		}
+
+		$product = wc_get_product($product_id);
+
+		if ( ! $product ) {
+			wp_send_json_error(array( 'message' => __('Product not found', 'product-display') ));
+		}
+
+		if ( ! $product->is_purchasable() ) {
+			wp_send_json_error(array( 'message' => __('This product cannot be purchased', 'product-display') ));
+		}
+
+		if ( ! $product->is_in_stock() ) {
+			wp_send_json_error(array( 'message' => __('This product is out of stock', 'product-display') ));
+		}
+
+		// Add to cart
+		$cart_item_key = WC()->cart->add_to_cart($product_id, $quantity);
+
+		if ( $cart_item_key ) {
+			// Get cart fragments for updating cart count
+			WC_AJAX::get_refreshed_fragments();
+			
+			wp_send_json_success(array(
+				'message' => sprintf(__('%s has been added to your cart', 'product-display'), $product->get_name()),
+				'cart_count' => WC()->cart->get_cart_contents_count(),
+				'cart_total' => WC()->cart->get_cart_total(),
+				'fragments' => WC_AJAX::get_refreshed_fragments()
+			));
+		} else {
+			wp_send_json_error(array( 'message' => __('Failed to add product to cart', 'product-display') ));
+		}
 	}
 }

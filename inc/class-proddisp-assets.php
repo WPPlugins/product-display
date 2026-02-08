@@ -76,6 +76,10 @@ class PRODDISP_Assets {
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/library/all.min.css',
 					'deps' => [],
 				],
+				'wcps-shop-integration' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/css/shop-integration-frontend.css',
+					'deps' => [],
+				],
 			],
 			'scripts' => [
 				'wcps-admin-styles' => [
@@ -212,6 +216,7 @@ class PRODDISP_Assets {
 		wp_localize_script('wcps-features', 'proddisp_params', array(
 			'ajax_url' => admin_url('admin-ajax.php'),
 			'nonce' => wp_create_nonce('wcps-nonce'),
+			'cart_url' => function_exists('wc_get_cart_url') ? wc_get_cart_url() : home_url('/cart/'),
 			'i18n' => array(
 				'empty_wishlist' => __('Your wishlist is empty', 'product-display'),
 				'added_to_cart' => __('Product added to cart!', 'product-display'),
@@ -265,7 +270,6 @@ class PRODDISP_Assets {
 	public function enqueue_frontend_assets() {
 		wp_enqueue_style('wcps-styles');
 		wp_enqueue_style('wcps-style-caption');
-		wp_enqueue_style('wcps-font-awesome');
 		wp_enqueue_script('wcps-scripts');
 		wp_enqueue_script('wcps-features');
 
@@ -275,6 +279,52 @@ class PRODDISP_Assets {
 		wp_enqueue_script('wcps-slick');
 
 		wp_enqueue_script('toastmaster');
+
+		// Enqueue shop integration styles if on shop pages
+		if ( $this->is_shop_page() ) {
+			wp_enqueue_style('wcps-shop-integration');
+		}
+	}
+
+	/**
+	 * Conditionally enqueue FontAwesome based on shortcode settings.
+	 * 
+	 * @param array $settings Shortcode settings to check for features that need FontAwesome.
+	 */
+	public function maybe_enqueue_fontawesome_for_shortcode( $settings ) {
+		$needs_fontawesome = false;
+
+		// Check if any features that need FontAwesome are enabled
+		if ( isset($settings['show_compare']) && $settings['show_compare'] === 'yes' ) {
+			$needs_fontawesome = true;
+		}
+		
+		if ( isset($settings['show_quickview']) && $settings['show_quickview'] === 'yes' ) {
+			$needs_fontawesome = true;
+		}
+		
+		if ( isset($settings['show_wishlist']) && $settings['show_wishlist'] === 'yes' ) {
+			$needs_fontawesome = true;
+		}
+
+		// Load FontAwesome only if needed
+		if ( $needs_fontawesome ) {
+			wp_enqueue_style('wcps-font-awesome');
+		}
+	}
+
+	/**
+	 * Check if current page is a shop-related page
+	 */
+	private function is_shop_page() {
+		return is_shop() || is_product_category() || is_product_tag() || is_product_taxonomy();
+	}
+
+	/**
+	 * Enqueue shop integration assets
+	 */
+	public function enqueue_shop_integration_assets() {
+		wp_enqueue_style('wcps-shop-integration');
 	}
 
 	/**

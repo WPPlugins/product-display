@@ -123,7 +123,18 @@ class PRODDISP_Wishlist_Settings {
 				'settings' => $sanitized_settings,
 			) );
 		} else {
-			wp_send_json_error( array( 'message' => __( 'Failed to save settings', 'product-display' ) ) );
+			// Check if settings are already the same (update_option returns false if no change)
+			$existing_settings = get_option( 'proddisp_wishlist_settings', array() );
+			$is_same = ( $existing_settings === $sanitized_settings );
+			
+			if ( $is_same ) {
+				wp_send_json_success( array(
+					'message' => __( 'Settings are already up to date', 'product-display' ),
+					'settings' => $sanitized_settings,
+				) );
+			} else {
+				wp_send_json_error( array( 'message' => __( 'Failed to save settings', 'product-display' ) ) );
+			}
 		}
 	}
 
@@ -178,7 +189,12 @@ class PRODDISP_Wishlist_Settings {
 		);
 
 		foreach ( $color_keys as $key => $default ) {
-			$sanitized[ $key ] = isset( $settings[ $key ] ) ? sanitize_hex_color( $settings[ $key ] ) : $default;
+			if ( isset( $settings[ $key ] ) ) {
+				$color = sanitize_hex_color( $settings[ $key ] );
+				$sanitized[ $key ] = $color ? $color : $default;
+			} else {
+				$sanitized[ $key ] = $default;
+			}
 		}
 
 		// Numeric settings
@@ -306,7 +322,8 @@ class PRODDISP_Wishlist_Settings {
 	 */
 	public static function is_wishlist_enabled() {
 		$settings = self::get_frontend_settings();
-		return $settings['enable_wishlist'];
+		$enabled = isset($settings['enable_wishlist']) ? $settings['enable_wishlist'] : false;
+		return $enabled;
 	}
 
 	/**

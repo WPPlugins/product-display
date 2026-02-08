@@ -62,11 +62,8 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/flip/class-proddisp-flip.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/gallery/class-proddisp-gallery.php';
 
-		if ( $this->is_pro_active() ) {
-			require_once PRODDISP_PRO_PLUGIN_DIR . 'inc/layouts/showcase/class-proddisp-pro-showcase.php';
-		} else {
-			require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/showcase/class-proddisp-showcase-free.php';
-		}
+		// Always include the free showcase class (it handles PRO detection internally)
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/showcase/class-proddisp-showcase-free.php';
 
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/category-tabs/class-proddisp-category-tabs.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/cta/class-proddisp-cta.php';
@@ -79,6 +76,7 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-compare.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-quickview.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-wishlist.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-shop-integration.php';
 
 		// Include wishlist settings (needed for both frontend and admin)
 		require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-wishlist-settings.php';
@@ -110,7 +108,11 @@ class PRODDISP_Loader {
 		// Initialize features
 		PRODDISP_Compare::get_instance();
 		PRODDISP_Quickview::get_instance();
-		PRODDISP_Wishlist::get_instance();
+		
+		// Initialize wishlist after WordPress is fully loaded
+		add_action('wp_loaded', array( $this, 'init_wishlist' ));
+		
+		PRODDISP_Shop_Integration::get_instance();
 
 		// Initialize admin if in admin area.
 		if ( is_admin() ) {
@@ -134,6 +136,13 @@ class PRODDISP_Loader {
 
 		// Add plugin action links.
 		add_filter('plugin_action_links_' . PRODDISP_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ));
+	}
+
+	/**
+	 * Initialize wishlist feature.
+	 */
+	public function init_wishlist() {
+		PRODDISP_Wishlist::get_instance();
 	}
 
 	/**

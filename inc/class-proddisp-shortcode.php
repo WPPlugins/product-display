@@ -203,6 +203,9 @@ class PRODDISP_Shortcode {
 			'custom_class' => '',
 		), $atts, 'product_display');
 
+		// Conditionally enqueue FontAwesome based on shortcode settings
+		PRODDISP_Assets::get_instance()->maybe_enqueue_fontawesome_for_shortcode($atts);
+
 		// Handle URL parameters for non-AJAX filtering
 		if ( 'no' === $atts['enable_ajax'] && 'yes' === $atts['enable_filters'] ) {
     

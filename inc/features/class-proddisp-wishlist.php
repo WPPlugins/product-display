@@ -52,8 +52,8 @@ class PRODDISP_Wishlist {
 		add_action('wp_footer', array( $this, 'render_wishlist_modal' ));
 		add_action('wp_enqueue_scripts', array( $this, 'enqueue_scripts' ));
 
-		// Hook into WooCommerce to display wishlist buttons
-		add_action('init', array( $this, 'init_woocommerce_hooks' ));
+		// Initialize WooCommerce hooks immediately since we're now called at wp_loaded
+		$this->init_woocommerce_hooks();
 	}
 
 	/**
@@ -99,18 +99,13 @@ class PRODDISP_Wishlist {
 		// Always load base wishlist assets when wishlist is enabled
 		// This ensures floating button and modal work on all pages
 
-		// Enqueue FontAwesome for icons
-		wp_enqueue_style(
-			'font-awesome',
-			'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-			array(),
-			'6.4.0'
-		);
+		// Enqueue local FontAwesome for icons (consistent with main plugin)
+		wp_enqueue_style('wcps-font-awesome');
 
 		wp_enqueue_style(
 			'proddisp-wishlist-style',
 			PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-wishlist-style.min.css',
-			array( 'font-awesome' ),
+			array( 'wcps-font-awesome' ),
 			'1.0.0'
 		);
 

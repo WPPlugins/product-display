@@ -57,6 +57,12 @@ class PRODDISP_Admin {
 		add_action('wp_ajax_proddisp_get_custom_icons', array( $this, 'ajax_get_custom_icons' ));
 		add_action('wp_ajax_proddisp_add_custom_icon', array( $this, 'ajax_add_custom_icon' ));
 		add_action('wp_ajax_proddisp_remove_custom_icon', array( $this, 'ajax_remove_custom_icon' ));
+		
+		// Shop Integration AJAX handlers
+		add_action('wp_ajax_proddisp_get_shop_integrations', array( $this, 'ajax_get_shop_integrations' ));
+		add_action('wp_ajax_proddisp_save_shop_integration', array( $this, 'ajax_save_shop_integration' ));
+		add_action('wp_ajax_proddisp_delete_shop_integration', array( $this, 'ajax_delete_shop_integration' ));
+		add_action('wp_ajax_proddisp_get_shop_integration', array( $this, 'ajax_get_shop_integration' ));
 	}
 
 
@@ -85,6 +91,17 @@ class PRODDISP_Admin {
 			array( $this, 'render_main_page' )
 		);
 
+		// Add submenu for Shop Integration
+		add_submenu_page(
+			'product-display',
+			__('Shop Integration', 'product-display'),
+			__('Shop Integration', 'product-display'),
+			'manage_options',
+			'product-display&view=shop-integration',
+			array( $this, 'render_main_page' )
+		);
+
+
 		// Add submenu for Wishlist Settings
 		add_submenu_page(
 			'product-display',
@@ -94,7 +111,6 @@ class PRODDISP_Admin {
 			'product-display&view=wishlist',
 			array( $this, 'render_main_page' )
 		);
-
 
 		// Add submenu for Get Started
 		add_submenu_page(
@@ -116,6 +132,8 @@ class PRODDISP_Admin {
 			'product-display&view=recommendations',
 			array( $this, 'render_main_page' )
 		);
+
+		
 	}
 
 
@@ -149,6 +167,8 @@ class PRODDISP_Admin {
 			$initial_view = 'get-started';
 		} elseif ( $view === 'wishlist' ) {
 			$initial_view = 'wishlist';
+		} elseif ( $view === 'shop-integration' ) {
+			$initial_view = 'shop-integration';
 		}
 
 		?>
@@ -1635,6 +1655,173 @@ class PRODDISP_Admin {
 		wp_send_json_success( array(
 			'message' => __( 'Custom icon removed successfully', 'product-display' ),
 		) );
+	}
+
+	/**
+	 * AJAX handler to get shop integrations
+	 */
+	public function ajax_get_shop_integrations() {
+		// Check permissions
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'You do not have permission to perform this action', 'product-display' ),
+			) );
+		}
+
+		// Check nonce
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'Security check failed', 'product-display' ),
+			) );
+		}
+
+		$shop_integration = PRODDISP_Shop_Integration::get_instance();
+		$integrations = $shop_integration->get_integrations();
+		$available_positions = $shop_integration->get_available_positions();
+
+		wp_send_json_success( array(
+			'integrations' => $integrations,
+			'available_positions' => $available_positions,
+		) );
+	}
+
+	/**
+	 * AJAX handler to save shop integration
+	 */
+	public function ajax_save_shop_integration() {
+		// Check permissions
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'You do not have permission to perform this action', 'product-display' ),
+			) );
+		}
+
+		// Check nonce
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'Security check failed', 'product-display' ),
+			) );
+		}
+
+		$integration_data = array(
+			'title' => sanitize_text_field($_POST['title'] ?? ''),
+			'layout_id' => sanitize_text_field($_POST['layout_id'] ?? ''),
+			'position' => sanitize_text_field($_POST['position'] ?? ''),
+			'enabled' => !empty($_POST['enabled']),
+			'custom_class' => sanitize_html_class($_POST['custom_class'] ?? ''),
+			'page_conditions' => array()
+		);
+
+		// Process page conditions
+		if ( !empty($_POST['page_conditions']) && is_array($_POST['page_conditions']) ) {
+			foreach ( $_POST['page_conditions'] as $condition ) {
+				$integration_data['page_conditions'][] = array(
+					'type' => sanitize_text_field($condition)
+				);
+			}
+		}
+
+		$shop_integration = PRODDISP_Shop_Integration::get_instance();
+		
+		$integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
+		
+		if ( empty($integration_id) ) {
+			// Add new integration
+			$result = $shop_integration->add_integration($integration_data);
+		} else {
+			// Update existing integration
+			$result = $shop_integration->update_integration($integration_id, $integration_data);
+		}
+
+		if ( $result ) {
+			wp_send_json_success(array(
+				'message' => __('Integration saved successfully!', 'product-display')
+			));
+		} else {
+			wp_send_json_error(array(
+				'message' => __('Failed to save integration', 'product-display')
+			));
+		}
+	}
+
+	/**
+	 * AJAX handler to delete shop integration
+	 */
+	public function ajax_delete_shop_integration() {
+		// Check permissions
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'You do not have permission to perform this action', 'product-display' ),
+			) );
+		}
+
+		// Check nonce
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'Security check failed', 'product-display' ),
+			) );
+		}
+
+		$integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
+		
+		if ( empty($integration_id) ) {
+			wp_send_json_error(array(
+				'message' => __('Invalid integration ID', 'product-display')
+			));
+		}
+
+		$shop_integration = PRODDISP_Shop_Integration::get_instance();
+		$result = $shop_integration->delete_integration($integration_id);
+
+		if ( $result ) {
+			wp_send_json_success(array(
+				'message' => __('Integration deleted successfully!', 'product-display')
+			));
+		} else {
+			wp_send_json_error(array(
+				'message' => __('Failed to delete integration', 'product-display')
+			));
+		}
+	}
+
+	/**
+	 * AJAX handler to get single shop integration
+	 */
+	public function ajax_get_shop_integration() {
+		// Check permissions
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'You do not have permission to perform this action', 'product-display' ),
+			) );
+		}
+
+		// Check nonce
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'Security check failed', 'product-display' ),
+			) );
+		}
+
+		$integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
+		
+		if ( empty($integration_id) ) {
+			wp_send_json_error(array(
+				'message' => __('Invalid integration ID', 'product-display')
+			));
+		}
+
+		$shop_integration = PRODDISP_Shop_Integration::get_instance();
+		$integrations = $shop_integration->get_integrations();
+
+		foreach ( $integrations as $integration ) {
+			if ( $integration['id'] === $integration_id ) {
+				wp_send_json_success($integration);
+			}
+		}
+
+		wp_send_json_error(array(
+			'message' => __('Integration not found', 'product-display')
+		));
 	}
 }
 
