@@ -156,7 +156,7 @@ class PRODDISP_Loader {
 	}
 
 	/**
-	 * Check if Pro version is active.
+	 * Check if Pro version is active and compatible.
 	 */
 	public static function is_pro_active() {
 		// First check if the pro plugin file exists
@@ -179,13 +179,26 @@ class PRODDISP_Loader {
 			return false;
 		}
 
-		try {
-			return pd_fs()->can_use_premium_code__premium_only();
-		} catch ( Exception $e ) {
-			// If there's an error checking the license, assume no premium access
-			return false;
+		// Check version compatibility - Free 2.2.1 requires Pro 1.2.2+
+		if ( defined( 'PRODDISP_VERSION' ) && defined( 'PRODDISP_MIN_PRO_VERSION' ) && defined( 'PRODDISP_PRO_VERSION' ) ) {
+			if ( version_compare( PRODDISP_VERSION, '2.2.1', '>=' ) ) {
+				// Free version is 2.2.1+, check if Pro is 1.2.2+
+				if ( version_compare( PRODDISP_PRO_VERSION, PRODDISP_MIN_PRO_VERSION, '<' ) ) {
+					// Pro version is too old
+					return false;
+				}
+			}
 		}
+
+		// Check Freemius premium status
+		if ( function_exists( 'pd_fs' ) ) {
+			return pd_fs()->can_use_premium_code__premium_only();
+		}
+
+		return false;
+
 	}
+
 
 	/**
 	 * Render locked layout for pro features.

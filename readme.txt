@@ -4,7 +4,7 @@ Tags: woocommerce product grid, woocommerce product slider, product carousel for
 Requires at least: 5.9
 Tested up to: 6.9
 Requires PHP: 7.2
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -382,6 +382,9 @@ Support is available through the WordPress.org support forum, comprehensive docu
 == Changelog ==
 
 For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display-changelog).
+
+### 2.2.1 – 12 Feb 2026
+- 🐞 Fixed the licenses activation issues. 
 
 ### 2.2.0 – 25 Dec 2025
 - ✨ Introduced a new **Shop Page Layout Selector** for better customization.
