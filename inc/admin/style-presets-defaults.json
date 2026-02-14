@@ -106,7 +106,7 @@
     },
     "presets": {
         "basic-grid": {
-            "columns": 4,
+            "columns": 3,
             "background": "#ffffff",
             "border_radius": 4,
             "padding": 15,
@@ -126,7 +126,37 @@
             "price_size": "16px"
         },
         "basic-grid-3": {
-            "columns": 5,
+            "columns": 3,
+            "background": "#ffffff",
+            "border_radius": 0,
+            "padding": 10,
+            "button_style": "minimal",
+            "image_aspect_ratio": "1:1",
+            "title_size": "14px",
+            "price_size": "12px"
+        },
+        "gallery": {
+            "columns": 3,
+            "background": "#ffffff",
+            "border_radius": 4,
+            "padding": 15,
+            "button_style": "rounded",
+            "image_aspect_ratio": "1:1",
+            "title_size": "16px",
+            "price_size": "14px"
+        },
+        "gallery-2": {
+            "columns": 3,
+            "background": "#f8f9fa",
+            "border_radius": 8,
+            "padding": 20,
+            "button_style": "square",
+            "image_aspect_ratio": "4:3",
+            "title_size": "18px",
+            "price_size": "16px"
+        },
+        "gallery-3": {
+            "columns": 3,
             "background": "#ffffff",
             "border_radius": 0,
             "padding": 10,
@@ -158,7 +188,7 @@
             "show_addtocart": "no"
         },
         "cta-layout-3": {
-            "columns": 2,
+            "columns": 3,
             "background": "#ffffff",
             "border_radius": 0,
             "padding": 10,
@@ -221,7 +251,7 @@
             "price_size": "16px"
         },
         "card-grid-2": {
-            "columns": 2,
+            "columns": 3,
             "background": "#ffffff",
             "border_radius": 12,
             "padding": 25,
@@ -231,7 +261,7 @@
             "price_size": "18px"
         },
         "card-grid-3": {
-            "columns": 4,
+            "columns": 3,
             "background": "#f0f0f0",
             "border_radius": 6,
             "padding": 15,
@@ -241,7 +271,7 @@
             "price_size": "14px"
         },
         "flip-layout": {
-            "columns": 2,
+            "columns": 3,
             "background": "#f0f0f0",
             "border_radius": 6,
             "padding": 15,
@@ -251,7 +281,7 @@
             "price_size": "14px"
         },
         "flip-layout-2": {
-            "columns": 2,
+            "columns": 3,
             "background": "#f0f0f0",
             "border_radius": 6,
             "padding": 15,
@@ -261,7 +291,7 @@
             "price_size": "14px"
         },
         "flip-layout-3": {
-            "columns": 2,
+            "columns": 3,
             "background": "#f0f0f0",
             "border_radius": 6,
             "padding": 15,
@@ -271,7 +301,7 @@
             "price_size": "14px"
         },
         "flip-layout-4": {
-            "columns": 2,
+            "columns": 3,
             "background": "#f0f0f0",
             "border_radius": 6,
             "padding": 15,
@@ -281,7 +311,7 @@
             "price_size": "14px"
         },
         "flip-layout-5": {
-            "columns": 2,
+            "columns": 3,
             "background": "#f0f0f0",
             "border_radius": 6,
             "padding": 15,
@@ -373,7 +403,7 @@
             "price_size": "12px"
         },
         "slider-3": {
-            "columns": 5,
+            "columns": 3,
             "limit": 6,
             "background": "#ffffff",
             "border_radius": 8,

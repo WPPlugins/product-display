@@ -1302,6 +1302,9 @@ class PRODDISP_Admin {
 		if ( isset($showcase_data['border_width']) ) {
 			$atts['border_width'] = $showcase_data['border_width'];
 		}
+		if ( isset($showcase_data['border_color']) ) {
+			$atts['border_color'] = $showcase_data['border_color'];
+		}
 
 		// Image styles
 		if ( isset($showcase_data['product_image_width']) ) {
@@ -1370,6 +1373,49 @@ class PRODDISP_Admin {
 		}
 		if ( isset($showcase_data['button_margin']) ) {
 			$atts['button_margin'] = $showcase_data['button_margin'];
+		}
+		if ( isset($showcase_data['button_border']) ) {
+			$atts['button_border'] = $showcase_data['button_border'];
+		}
+		if ( isset($showcase_data['button_hover_border']) ) {
+			$atts['button_hover_border'] = $showcase_data['button_hover_border'];
+		}
+		if ( isset($showcase_data['button_animation']) ) {
+			$atts['button_animation'] = $showcase_data['button_animation'];
+		}
+
+		// Product layout styles
+		if ( isset($showcase_data['product_width']) ) {
+			$atts['product_width'] = $showcase_data['product_width'];
+		}
+		if ( isset($showcase_data['product_flex']) ) {
+			$atts['product_flex'] = $showcase_data['product_flex'];
+		}
+		if ( isset($showcase_data['product_content_background']) ) {
+			$atts['product_content_background'] = $showcase_data['product_content_background'];
+		}
+		if ( isset($showcase_data['product_content_margin']) ) {
+			$atts['product_content_margin'] = $showcase_data['product_content_margin'];
+		}
+		if ( isset($showcase_data['product_content_direction']) ) {
+			$atts['product_content_direction'] = $showcase_data['product_content_direction'];
+		}
+
+		// Effects styles
+		if ( isset($showcase_data['box_shadow']) ) {
+			$atts['box_shadow'] = $showcase_data['box_shadow'];
+		}
+		if ( isset($showcase_data['image_hover_effect']) ) {
+			$atts['image_hover_effect'] = $showcase_data['image_hover_effect'];
+		}
+		if ( isset($showcase_data['hover_effect']) ) {
+			$atts['hover_effect'] = $showcase_data['hover_effect'];
+		}
+		if ( isset($showcase_data['hover_transition']) ) {
+			$atts['hover_transition'] = $showcase_data['hover_transition'];
+		}
+		if ( isset($showcase_data['caption_hover_bg']) ) {
+			$atts['caption_hover_bg'] = $showcase_data['caption_hover_bg'];
 		}
 
 		// AJAX settings

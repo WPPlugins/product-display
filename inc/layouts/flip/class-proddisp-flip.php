@@ -23,6 +23,8 @@ class PRODDISP_Flip extends PRODDISP_Layout_Base {
 	 * @return string HTML output.
 	 */
 	public function render( $products ) {
+		// Enqueue flip-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_flip_style_assets();
 
 		$pro_result = $this->handle_pro_layout_mode('flip-layout-3', 'PRODDISP_PRO_Flip', 'flip-layout-locked-style-3.gif', $products);
 		if ( $pro_result !== false ) {

@@ -23,6 +23,8 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 	 * @return string HTML output.
 	 */
 	public function render( $products ) {
+		// Enqueue card-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_card_style_assets();
 
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('card-grid-2', 'PRODDISP_PRO_Card', 'card-grid-locked-style-2.gif', $products);

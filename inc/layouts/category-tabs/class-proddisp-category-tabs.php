@@ -25,6 +25,8 @@ class PRODDISP_Category_Tabs extends PRODDISP_Layout_Base {
 	 * @return string HTML output
 	 */
 	public function render( $products ) {
+		// Enqueue category tabs-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_category_tabs_style_assets();
 
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('category_tabs_2', 'PRODDISP_PRO_Category_Tabs', 'category-tabs-2-locked-style-2.gif', $products);

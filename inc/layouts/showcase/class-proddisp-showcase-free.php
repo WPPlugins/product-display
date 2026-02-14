@@ -22,6 +22,9 @@ class PRODDISP_Showcase extends PRODDISP_Layout_Base {
 		parent::__construct($settings);
 	}
 	public function render( $products ) {
+		// Enqueue showcase-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_showcase_style_assets();
+
 		// Check if PRO is active and PRO showcase class is available
 		if ( PRODDISP_Loader::is_pro_active() && $this->should_use_pro_layout() ) {
 			return $this->render_pro_layout( $products );

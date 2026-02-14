@@ -23,6 +23,8 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 	 * @return string HTML output.
 	 */
 	public function render( $products ) {
+		// Enqueue table-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_table_style_assets();
 
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('table-2', 'PRODDISP_PRO_Table', 'table-2-locked-style-2.gif', $products);
@@ -72,7 +74,7 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 	}
 
 	/**
-	 * Initialize the table with DataTables.
+	 * Initialize the table with simple jQuery functionality.
 	 *
 	 * @param string $table_id The ID of the table.
 	 * @param array  $products The products to display.
@@ -82,38 +84,46 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 		// Generate a unique handle.
 		$handle = 'wcps-table-init-' . $table_id;
 
-		// Register and enqueue the script.
-		wp_register_script($handle, '', array( 'jquery', 'jquery-datatables' ), PRODDISP_VERSION, true);
+		// Register and enqueue the script with only jQuery dependency.
+		wp_register_script($handle, '', array( 'jquery' ), PRODDISP_VERSION, true);
 		wp_enqueue_script($handle);
 
-		// Add the inline initialization script.
+		// Add the inline initialization script for basic table functionality.
 		$script_code = '
 			jQuery(document).ready(function($) {
-				// Initialize table sorting and filtering
-				var $table = $("#' . esc_js($table_id) . ' .wcps-table").DataTable({
-					"paging": ' . ( count($products) > 10 ? 'true' : 'false' ) . ',
-					"searching": true,
-					"ordering": true,
-					"info": true,
-					"responsive": true,
-					"pageLength": 10,
-					"language": {
-						"search": "' . esc_js(__('Search:', 'product-display')) . '",
-						"lengthMenu": "' . esc_js(__('Show _MENU_ products', 'product-display')) . '",
-						"info": "' . esc_js(__('Showing _START_ to _END_ of _TOTAL_ products', 'product-display')) . '",
-						"infoEmpty": "' . esc_js(__('No products available', 'product-display')) . '",
-						"infoFiltered": "' . esc_js(__('(filtered from _MAX_ total products)', 'product-display')) . '",
-						"paginate": {
-							"first": "' . esc_js(__('First', 'product-display')) . '",
-							"last": "' . esc_js(__('Last', 'product-display')) . '",
-							"next": "' . esc_js(__('Next', 'product-display')) . '",
-							"previous": "' . esc_js(__('Previous', 'product-display')) . '"
-						}
+				var $container = $("#' . esc_js($table_id) . '");
+				var isDown = false;
+				var startX;
+				var scrollLeft;
+
+				// Mouse drag scrolling
+				$container.on("mousedown", function(e) {
+					// Only enable drag on the container, not on interactive elements
+					if ($(e.target).is("a, button, input, select, textarea") || $(e.target).closest("a, button, input, select, textarea").length) {
+						return;
 					}
+					isDown = true;
+					$container.addClass("active-drag");
+					startX = e.pageX - $container.offset().left;
+					scrollLeft = $container.scrollLeft();
+					e.preventDefault();
 				});
-				
+
+				$container.on("mouseleave mouseup", function() {
+					isDown = false;
+					$container.removeClass("active-drag");
+				});
+
+				$container.on("mousemove", function(e) {
+					if (!isDown) return;
+					e.preventDefault();
+					var x = e.pageX - $container.offset().left;
+					var walk = (x - startX) * 2; // Scroll speed multiplier
+					$container.scrollLeft(scrollLeft - walk);
+				});
+
 				// Handle action button events
-				$("#' . esc_js($table_id) . '").on("click", ".wcps-action-btn", function(e) {
+				$container.on("click", ".wcps-action-btn", function(e) {
 					var $btn = $(this);
 					
 					if ($btn.hasClass("wcps-compare-btn")) {
@@ -153,9 +163,7 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 	private function render_table_controls() {
 		$output = '<div class="wcps-table-controls">';
 
-		// Search box will be rendered by DataTables.
-
-		// Additional filters can be added here if needed.
+		// Simple controls can be added here if needed in the future.
 
 		$output .= '</div>';
 
@@ -315,7 +323,7 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 	 * @return string HTML for pagination.
 	 */
 	private function render_pagination() {
-		// Pagination will be handled by DataTables.
+		// Simple pagination can be added here if needed in the future.
 		return '';
 	}
 }

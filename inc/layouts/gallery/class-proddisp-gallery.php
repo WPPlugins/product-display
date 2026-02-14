@@ -26,6 +26,8 @@ class PRODDISP_Gallery extends PRODDISP_Layout_Base {
 	 * @return string HTML output
 	 */
 	public function render( $products ) {
+		// Enqueue gallery-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_gallery_style_assets();
 
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('gallery-2', 'PRODDISP_PRO_Gallery', 'gallery-2-locked-style-2.gif', $products);

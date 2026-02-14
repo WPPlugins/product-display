@@ -64,6 +64,50 @@ class PRODDISP_Assets {
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-caption.min.css',
 					'deps' => [],
 				],
+				'wcps-style-slider' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-slider.min.css',
+					'deps' => [],
+				],
+				'wcps-style-table' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-table.min.css',
+					'deps' => [],
+				],
+				'wcps-style-flip' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-flip.min.css',
+					'deps' => [],
+				],
+				'wcps-style-card' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-card.min.css',
+					'deps' => [],
+				],
+				'wcps-style-cta' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-cta.min.css',
+					'deps' => [],
+				],
+				'wcps-style-list' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-list.min.css',
+					'deps' => [],
+				],
+				'wcps-style-grid' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-grid.min.css',
+					'deps' => [],
+				],
+				'wcps-style-showcase' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-showcase.min.css',
+					'deps' => [],
+				],
+				'wcps-style-masonry' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-masonry.min.css',
+					'deps' => [],
+				],
+				'wcps-style-gallery' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-gallery.min.css',
+					'deps' => [],
+				],
+				'wcps-style-category-tabs' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-category-tabs.min.css',
+					'deps' => [],
+				],
 
 				'wcps-slick' => [
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/library/slick.css',
@@ -84,7 +128,7 @@ class PRODDISP_Assets {
 			'scripts' => [
 				'wcps-admin-styles' => [
 					'src'    => PRODDISP_PLUGIN_URL . 'assets/build/js/react-admin.min.js',
-					'deps'   => [ 'wp-element', 'jquery', 'wp-color-picker', 'jquery-ui-sortable' ],
+					'deps'   => [ 'wp-element', 'jquery', 'wp-color-picker', 'jquery-ui-sortable', 'wp-util' ],
 					'footer' => true,
 				],
 				'wcps-scripts' => [
@@ -161,6 +205,19 @@ class PRODDISP_Assets {
 		$this->register_style('wcps-style-caption');
 		$this->register_style('wcps-slick');
 		$this->register_style('wcps-font-awesome');
+		
+		// Load all layout-specific styles for admin preview and layout selection
+		$this->register_style('wcps-style-slider');
+		$this->register_style('wcps-style-table');
+		$this->register_style('wcps-style-flip');
+		$this->register_style('wcps-style-card');
+		$this->register_style('wcps-style-cta');
+		$this->register_style('wcps-style-list');
+		$this->register_style('wcps-style-grid');
+		$this->register_style('wcps-style-showcase');
+		$this->register_style('wcps-style-masonry');
+		$this->register_style('wcps-style-gallery');
+		$this->register_style('wcps-style-category-tabs');
 
 		// Frontend scripts for preview functionality
 		$this->register_script('wcps-scripts');
@@ -362,6 +419,83 @@ class PRODDISP_Assets {
 	 */
 	public function enqueue_caption_assets() {
 		wp_enqueue_style('wcps-style-caption');
+	}
+
+	/**
+	 * Enqueue slider assets for slider layouts.
+	 */
+	public function enqueue_slider_style_assets() {
+		wp_enqueue_style('wcps-style-slider');
+	}
+
+	/**
+	 * Enqueue table assets for table layouts.
+	 */
+	public function enqueue_table_style_assets() {
+		wp_enqueue_style('wcps-style-table');
+	}
+
+	/**
+	 * Enqueue flip assets for flip layouts.
+	 */
+	public function enqueue_flip_style_assets() {
+		wp_enqueue_style('wcps-style-flip');
+	}
+
+	/**
+	 * Enqueue card assets for card layouts.
+	 */
+	public function enqueue_card_style_assets() {
+		wp_enqueue_style('wcps-style-card');
+	}
+
+	/**
+	 * Enqueue cta assets for cta layouts.
+	 */
+	public function enqueue_cta_style_assets() {
+		wp_enqueue_style('wcps-style-cta');
+	}
+
+	/**
+	 * Enqueue list assets for list layouts.
+	 */
+	public function enqueue_list_style_assets() {
+		wp_enqueue_style('wcps-style-list');
+	}
+
+	/**
+	 * Enqueue grid assets for grid layouts.
+	 */
+	public function enqueue_grid_style_assets() {
+		wp_enqueue_style('wcps-style-grid');
+	}
+
+	/**
+	 * Enqueue showcase assets for showcase layouts.
+	 */
+	public function enqueue_showcase_style_assets() {
+		wp_enqueue_style('wcps-style-showcase');
+	}
+
+	/**
+	 * Enqueue masonry assets for masonry layouts.
+	 */
+	public function enqueue_masonry_style_assets() {
+		wp_enqueue_style('wcps-style-masonry');
+	}
+
+	/**
+	 * Enqueue gallery assets for gallery layouts.
+	 */
+	public function enqueue_gallery_style_assets() {
+		wp_enqueue_style('wcps-style-gallery');
+	}
+
+	/**
+	 * Enqueue category tabs assets for category tabs layouts.
+	 */
+	public function enqueue_category_tabs_style_assets() {
+		wp_enqueue_style('wcps-style-category-tabs');
 	}
 
 	/**

@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2025-12-25 21:43+0600\n"
+"POT-Creation-Date: 2026-02-15 00:06+0600\n"
 "PO-Revision-Date: 2023-11-15 13:18+0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -73,14 +73,14 @@ msgstr ""
 #: inc/admin/class-proddisp-admin.php:975
 #: inc/admin/class-proddisp-admin.php:1011
 #: inc/admin/class-proddisp-admin.php:1062
-#: inc/admin/class-proddisp-admin.php:1476
-#: inc/admin/class-proddisp-admin.php:1521
-#: inc/admin/class-proddisp-admin.php:1547
-#: inc/admin/class-proddisp-admin.php:1612
-#: inc/admin/class-proddisp-admin.php:1667
-#: inc/admin/class-proddisp-admin.php:1695
-#: inc/admin/class-proddisp-admin.php:1754
-#: inc/admin/class-proddisp-admin.php:1794
+#: inc/admin/class-proddisp-admin.php:1522
+#: inc/admin/class-proddisp-admin.php:1567
+#: inc/admin/class-proddisp-admin.php:1593
+#: inc/admin/class-proddisp-admin.php:1658
+#: inc/admin/class-proddisp-admin.php:1713
+#: inc/admin/class-proddisp-admin.php:1741
+#: inc/admin/class-proddisp-admin.php:1800
+#: inc/admin/class-proddisp-admin.php:1840
 msgid "You do not have permission to perform this action"
 msgstr ""
 
@@ -98,14 +98,14 @@ msgstr ""
 #: inc/admin/class-proddisp-admin.php:982
 #: inc/admin/class-proddisp-admin.php:1018
 #: inc/admin/class-proddisp-admin.php:1069
-#: inc/admin/class-proddisp-admin.php:1483
-#: inc/admin/class-proddisp-admin.php:1528
-#: inc/admin/class-proddisp-admin.php:1554
-#: inc/admin/class-proddisp-admin.php:1619
-#: inc/admin/class-proddisp-admin.php:1674
-#: inc/admin/class-proddisp-admin.php:1702
-#: inc/admin/class-proddisp-admin.php:1761
-#: inc/admin/class-proddisp-admin.php:1801
+#: inc/admin/class-proddisp-admin.php:1529
+#: inc/admin/class-proddisp-admin.php:1574
+#: inc/admin/class-proddisp-admin.php:1600
+#: inc/admin/class-proddisp-admin.php:1665
+#: inc/admin/class-proddisp-admin.php:1720
+#: inc/admin/class-proddisp-admin.php:1748
+#: inc/admin/class-proddisp-admin.php:1807
+#: inc/admin/class-proddisp-admin.php:1847
 #: inc/admin/class-proddisp-recommendations.php:39
 #: inc/class-proddisp-elementor.php:242
 msgid "Security check failed"
@@ -165,168 +165,168 @@ msgstr ""
 msgid "Attribute not specified"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1404
+#: inc/admin/class-proddisp-admin.php:1450
 msgid "Grid"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1405
+#: inc/admin/class-proddisp-admin.php:1451
 msgid "basic-grid"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1406
+#: inc/admin/class-proddisp-admin.php:1452
 msgid "manual"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1490
+#: inc/admin/class-proddisp-admin.php:1536
 msgid "Layout and mode are required"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1561
+#: inc/admin/class-proddisp-admin.php:1607
 msgid "Icon class and name are required"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1571
+#: inc/admin/class-proddisp-admin.php:1617
 msgid "Invalid FontAwesome class format"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1582
+#: inc/admin/class-proddisp-admin.php:1628
 msgid "This icon already exists"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1600
+#: inc/admin/class-proddisp-admin.php:1646
 msgid "Custom icon added successfully"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1626
+#: inc/admin/class-proddisp-admin.php:1672
 msgid "Icon class is required"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1647
+#: inc/admin/class-proddisp-admin.php:1693
 msgid "Icon not found"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1656
+#: inc/admin/class-proddisp-admin.php:1702
 msgid "Custom icon removed successfully"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1738
+#: inc/admin/class-proddisp-admin.php:1784
 msgid "Integration saved successfully!"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1742
+#: inc/admin/class-proddisp-admin.php:1788
 msgid "Failed to save integration"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1769
-#: inc/admin/class-proddisp-admin.php:1809
+#: inc/admin/class-proddisp-admin.php:1815
+#: inc/admin/class-proddisp-admin.php:1855
 msgid "Invalid integration ID"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1778
+#: inc/admin/class-proddisp-admin.php:1824
 msgid "Integration deleted successfully!"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1782
+#: inc/admin/class-proddisp-admin.php:1828
 msgid "Failed to delete integration"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1823
+#: inc/admin/class-proddisp-admin.php:1869
 msgid "Integration not found"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:137
+#: inc/admin/class-proddisp-recommendations.php:155
 msgid "Shop Explorer – Powerful Bulk Tools and Smooth WooCommerce Management System"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:138
+#: inc/admin/class-proddisp-recommendations.php:156
 msgid "Powerful bulk tools and smooth management system for your WooCommerce store. Manage products efficiently with advanced bulk operations."
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:156
+#: inc/admin/class-proddisp-recommendations.php:174
 msgid "Product Display for WooCommerce"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:157
+#: inc/admin/class-proddisp-recommendations.php:175
 msgid "Display your WooCommerce products beautifully with customizable layouts and advanced filtering options."
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:176
+#: inc/admin/class-proddisp-recommendations.php:194
 msgid "Activity Guard – Complete Security, Activity Log & WooCommerce Analytics Tracker"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:177
+#: inc/admin/class-proddisp-recommendations.php:195
 msgid "Complete security solution with activity logging and WooCommerce analytics tracking to keep your site safe and monitored."
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:195
+#: inc/admin/class-proddisp-recommendations.php:213
 msgid "Simple Forms — Drag and Drop Form Builder with Quizzes, Polls & Integrations"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:196
+#: inc/admin/class-proddisp-recommendations.php:214
 msgid "Create beautiful forms with drag and drop. Includes Telegram, WhatsApp, Mailchimp, and Google Sheets integrations."
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:213
+#: inc/admin/class-proddisp-recommendations.php:231
 msgid "AskAny – AI-Powered Chat Assistant"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:214
+#: inc/admin/class-proddisp-recommendations.php:232
 msgid "Add an AI-powered chat assistant to your website. Help visitors find answers and improve engagement with intelligent conversations."
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:254
+#: inc/admin/class-proddisp-recommendations.php:272
 #, php-format
 msgid "By %s"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:280
+#: inc/admin/class-proddisp-recommendations.php:298
 msgid "Install Now"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:302
+#: inc/admin/class-proddisp-recommendations.php:320
 msgid "Update Now"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:321
+#: inc/admin/class-proddisp-recommendations.php:339
 msgid "Activate"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:334
+#: inc/admin/class-proddisp-recommendations.php:352
 msgid "Network Activate"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:365
+#: inc/admin/class-proddisp-recommendations.php:383
 #, php-format
 msgid "More information about %s"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:367
+#: inc/admin/class-proddisp-recommendations.php:385
 msgid "More Details"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:395
+#: inc/admin/class-proddisp-recommendations.php:413
 msgid "This plugin doesn&#8217;t work with your versions of WordPress and PHP."
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:425
+#: inc/admin/class-proddisp-recommendations.php:443
 msgid "This plugin doesn&#8217;t work with your version of WordPress."
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:436
+#: inc/admin/class-proddisp-recommendations.php:454
 msgid "This plugin doesn&#8217;t work with your version of PHP."
-msgstr ""
-
-#: inc/admin/class-proddisp-recommendations.php:493
-#, php-format
-msgid "%s ago"
 msgstr ""
 
 #: inc/admin/class-proddisp-recommendations.php:511
 #, php-format
+msgid "%s ago"
+msgstr ""
+
+#: inc/admin/class-proddisp-recommendations.php:529
+#, php-format
 msgid "%s Active Installations"
 msgstr ""
 
-#: inc/admin/class-proddisp-recommendations.php:517
+#: inc/admin/class-proddisp-recommendations.php:535
 msgid "Untested with your version of WordPress"
 msgstr ""
 
@@ -361,43 +361,43 @@ msgstr ""
 msgid "Failed to save settings"
 msgstr ""
 
-#: inc/base/class-proddisp-layout-base.php:133
+#: inc/base/class-proddisp-layout-base.php:137
 #: inc/layouts/caption/class-proddisp-caption.php:229
 msgid "Quick View"
 msgstr ""
 
-#: inc/base/class-proddisp-layout-base.php:154
-#: inc/base/class-proddisp-layout-base.php:167
+#: inc/base/class-proddisp-layout-base.php:158
+#: inc/base/class-proddisp-layout-base.php:171
 #: inc/features/class-proddisp-compare.php:381
 #: inc/features/class-proddisp-wishlist.php:264
 #: inc/features/class-proddisp-wishlist.php:265
 msgid "Add to Wishlist"
 msgstr ""
 
-#: inc/base/class-proddisp-layout-base.php:166
+#: inc/base/class-proddisp-layout-base.php:170
 #: inc/features/class-proddisp-compare.php:381
 #: inc/features/class-proddisp-wishlist.php:264
 #: inc/features/class-proddisp-wishlist.php:265
 msgid "Remove from Wishlist"
 msgstr ""
 
-#: inc/base/class-proddisp-layout-base.php:204
+#: inc/base/class-proddisp-layout-base.php:208
 #: inc/features/class-proddisp-compare.php:88
 #: inc/layouts/caption/class-proddisp-caption.php:243
 msgid "Compare"
 msgstr ""
 
-#: inc/class-proddisp-assets.php:210 inc/class-proddisp-assets.php:221
+#: inc/class-proddisp-assets.php:267 inc/class-proddisp-assets.php:278
 #: inc/features/class-proddisp-wishlist.php:453
 msgid "Your wishlist is empty"
 msgstr ""
 
-#: inc/class-proddisp-assets.php:211 inc/class-proddisp-assets.php:222
+#: inc/class-proddisp-assets.php:268 inc/class-proddisp-assets.php:279
 #: inc/features/class-proddisp-wishlist.php:555
 msgid "Product added to cart!"
 msgstr ""
 
-#: inc/class-proddisp-assets.php:212 inc/class-proddisp-assets.php:223
+#: inc/class-proddisp-assets.php:269 inc/class-proddisp-assets.php:280
 msgid "An error occurred. Please try again."
 msgstr ""
 
@@ -420,40 +420,38 @@ msgstr ""
 msgid "Showcase ID \"%s\" not found. It may have been deleted."
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:244 inc/class-proddisp-shortcode.php:1371
+#: inc/class-proddisp-shortcode.php:245 inc/class-proddisp-shortcode.php:1391
 #: inc/layouts/caption/class-proddisp-caption.php:112
-#: inc/layouts/card/class-proddisp-grid-card.php:46
-#: inc/layouts/cta/class-proddisp-cta.php:39
-#: inc/layouts/flip/class-proddisp-flip.php:44
-#: inc/layouts/grid/class-proddisp-grid.php:46
-#: inc/layouts/list/class-proddisp-list.php:36
+#: inc/layouts/card/class-proddisp-grid-card.php:48
+#: inc/layouts/cta/class-proddisp-cta.php:41
+#: inc/layouts/flip/class-proddisp-flip.php:46
+#: inc/layouts/grid/class-proddisp-grid.php:49
+#: inc/layouts/list/class-proddisp-list.php:38
 msgid "No products found."
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:251
+#: inc/class-proddisp-shortcode.php:252
 msgid "Invalid layout type."
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:390
-#: inc/layouts/table/class-proddisp-table.php:110
+#: inc/class-proddisp-shortcode.php:391
 msgid "Previous"
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:391
-#: inc/layouts/table/class-proddisp-table.php:109
+#: inc/class-proddisp-shortcode.php:392
 msgid "Next"
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:463
-#: inc/layouts/gallery/class-proddisp-gallery.php:121
+#: inc/class-proddisp-shortcode.php:464
+#: inc/layouts/gallery/class-proddisp-gallery.php:123
 msgid "All"
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:1155
+#: inc/class-proddisp-shortcode.php:1175
 msgid "Invalid action"
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:1363
+#: inc/class-proddisp-shortcode.php:1383
 msgid "Invalid layout type"
 msgstr ""
 
@@ -555,13 +553,13 @@ msgstr ""
 
 #: inc/elementor/class-proddisp-elementor-widget.php:263
 #: inc/features/class-proddisp-compare.php:408
-#: inc/layouts/table/class-proddisp-table.php:188
+#: inc/layouts/table/class-proddisp-table.php:196
 msgid "Rating"
 msgstr ""
 
 #: inc/elementor/class-proddisp-elementor-widget.php:264
 #: inc/features/class-proddisp-compare.php:355
-#: inc/layouts/table/class-proddisp-table.php:183
+#: inc/layouts/table/class-proddisp-table.php:191
 msgid "Price"
 msgstr ""
 
@@ -959,17 +957,17 @@ msgid "No valid products to compare"
 msgstr ""
 
 #: inc/features/class-proddisp-compare.php:330
-#: inc/layouts/table/class-proddisp-table.php:178
+#: inc/layouts/table/class-proddisp-table.php:186
 msgid "Product"
 msgstr ""
 
 #: inc/features/class-proddisp-compare.php:345
-#: inc/layouts/table/class-proddisp-table.php:174
+#: inc/layouts/table/class-proddisp-table.php:182
 msgid "Image"
 msgstr ""
 
 #: inc/features/class-proddisp-compare.php:361
-#: inc/layouts/table/class-proddisp-table.php:198
+#: inc/layouts/table/class-proddisp-table.php:206
 msgid "Actions"
 msgstr ""
 
@@ -1101,14 +1099,14 @@ msgid "No valid products in your wishlist"
 msgstr ""
 
 #: inc/features/class-proddisp-wishlist.php:498
-#: inc/layouts/list/class-proddisp-list.php:108
-#: inc/layouts/table/class-proddisp-table.php:291
+#: inc/layouts/list/class-proddisp-list.php:110
+#: inc/layouts/table/class-proddisp-table.php:299
 msgid "In Stock"
 msgstr ""
 
 #: inc/features/class-proddisp-wishlist.php:503
-#: inc/layouts/list/class-proddisp-list.php:110
-#: inc/layouts/table/class-proddisp-table.php:293
+#: inc/layouts/list/class-proddisp-list.php:112
+#: inc/layouts/table/class-proddisp-table.php:301
 msgid "Out of Stock"
 msgstr ""
 
@@ -1130,71 +1128,78 @@ msgid "View Wishlist Page"
 msgstr ""
 
 #: inc/layouts/caption/class-proddisp-caption.php:144
-#: inc/layouts/card/class-proddisp-grid-card.php:84
-#: inc/layouts/grid/class-proddisp-grid.php:78
+#: inc/layouts/card/class-proddisp-grid-card.php:86
+#: inc/layouts/grid/class-proddisp-grid.php:81
 msgid "Sale"
 msgstr ""
 
 #: inc/layouts/caption/class-proddisp-caption.php:162
-#: inc/layouts/card/class-proddisp-grid-card.php:103
-#: inc/layouts/category-tabs/class-proddisp-category-tabs.php:307
-#: inc/layouts/category-tabs/class-proddisp-category-tabs.php:365
-#: inc/layouts/gallery/class-proddisp-gallery.php:198
-#: inc/layouts/grid/class-proddisp-grid.php:96
-#: inc/layouts/masonry/class-proddisp-grid-masonry.php:183
-#: inc/layouts/slider/class-proddisp-slider.php:130
-#: inc/layouts/table/class-proddisp-table.php:236
+#: inc/layouts/card/class-proddisp-grid-card.php:105
+#: inc/layouts/category-tabs/class-proddisp-category-tabs.php:309
+#: inc/layouts/category-tabs/class-proddisp-category-tabs.php:367
+#: inc/layouts/gallery/class-proddisp-gallery.php:200
+#: inc/layouts/grid/class-proddisp-grid.php:99
+#: inc/layouts/masonry/class-proddisp-grid-masonry.php:185
+#: inc/layouts/slider/class-proddisp-slider.php:133
+#: inc/layouts/table/class-proddisp-table.php:244
 msgid "Product Image"
 msgstr ""
 
-#: inc/layouts/category-tabs/class-proddisp-category-tabs.php:44
+#: inc/layouts/category-tabs/class-proddisp-category-tabs.php:46
 msgid "No categories found for the selected products."
 msgstr ""
 
-#: inc/layouts/category-tabs/class-proddisp-category-tabs.php:121
+#: inc/layouts/category-tabs/class-proddisp-category-tabs.php:123
 msgid "Uncategorized"
 msgstr ""
 
-#: inc/layouts/table/class-proddisp-table.php:101
-msgid "Search:"
-msgstr ""
-
-#: inc/layouts/table/class-proddisp-table.php:102
-msgid "Show _MENU_ products"
-msgstr ""
-
-#: inc/layouts/table/class-proddisp-table.php:103
-msgid "Showing _START_ to _END_ of _TOTAL_ products"
-msgstr ""
-
-#: inc/layouts/table/class-proddisp-table.php:104
-msgid "No products available"
-msgstr ""
-
-#: inc/layouts/table/class-proddisp-table.php:105
-msgid "(filtered from _MAX_ total products)"
-msgstr ""
-
-#: inc/layouts/table/class-proddisp-table.php:107
-msgid "First"
-msgstr ""
-
-#: inc/layouts/table/class-proddisp-table.php:108
-msgid "Last"
-msgstr ""
-
-#: inc/layouts/table/class-proddisp-table.php:192
+#: inc/layouts/table/class-proddisp-table.php:200
 msgid "Stock"
 msgstr ""
 
-#: inc/layouts/table/class-proddisp-table.php:195
+#: inc/layouts/table/class-proddisp-table.php:203
 msgid "Quantity"
 msgstr ""
 
-#: inc/layouts/table/class-proddisp-table.php:282
+#: inc/layouts/table/class-proddisp-table.php:290
 msgid " ☆ ☆ ☆ ☆ ☆"
 msgstr ""
 
-#: product-display.php:110
+#: product-display.php:161
+#, php-format
+msgid "<strong>Product Display Pro v%s has been deactivated!</strong> It's incompatible with Product Display Free v%s. Please upgrade to Pro v%s or higher."
+msgstr ""
+
+#: product-display.php:211
+msgid "Product Display Pro Upgrade Required!"
+msgstr ""
+
+#: product-display.php:216
+#, php-format
+msgid "Your Product Display Pro v%s is incompatible with the new Product Display Free v%s. The Pro version has been automatically deactivated to prevent conflicts."
+msgstr ""
+
+#: product-display.php:224
+msgid "🔄 Download Pro v"
+msgstr ""
+
+#: product-display.php:227
+msgid "Login to your Freemius account to get the latest version"
+msgstr ""
+
+#: product-display.php:232
+msgid "Dismiss this notice."
+msgstr ""
+
+#: product-display.php:321
+#, php-format
+msgid "<h1>Activation Failed!</h1><p><strong>Product Display Pro v%s</strong> is incompatible with <strong>Product Display Free v%s</strong>.</p><p>Please upgrade to <strong>Pro v%s or higher</strong> from your <a href=\"https://customers.freemius.com/\" target=\"_blank\">Freemius account</a>.</p><p><a href=\"%s\" class=\"button\">← Go Back</a></p>"
+msgstr ""
+
+#: product-display.php:327
+msgid "Plugin Activation Error"
+msgstr ""
+
+#: product-display.php:414
 msgid "Product Display requires WooCommerce to be installed and active."
 msgstr ""

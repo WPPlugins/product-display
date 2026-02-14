@@ -26,6 +26,9 @@ class PRODDISP_Slider extends PRODDISP_Layout_Base {
 	 * @return string HTML output
 	 */
 	public function render( $products ) {
+		// Enqueue slider-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_slider_style_assets();
+
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('slider-2', 'PRODDISP_PRO_Slider', 'slider-2-locked-style-2.gif', $products);
 		if ( $pro_result !== false ) {

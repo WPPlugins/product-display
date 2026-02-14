@@ -23,6 +23,9 @@ class PRODDISP_Grid extends PRODDISP_Layout_Base {
 	 * @return string HTML output.
 	 */
 	public function render( $products ) {
+		// Enqueue grid-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_grid_style_assets();
+
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('basic-grid-2', 'PRODDISP_Pro_Grid', 'grid-locked-style-2.gif', $products);
 		if ( $pro_result !== false ) {

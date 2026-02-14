@@ -23,6 +23,8 @@ class PRODDISP_Masonry extends PRODDISP_Layout_Base {
 	 * @return string HTML output.
 	 */
 	public function render( $products ) {
+		// Enqueue masonry-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_masonry_style_assets();
 
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('masonry-grid', 'PRODDISP_PRO_Masonry', 'masonry-grid-locked-style-1.gif', $products);

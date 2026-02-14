@@ -23,6 +23,8 @@ class PRODDISP_CTA extends PRODDISP_Layout_Base {
 	 * @return string HTML output.
 	 */
 	public function render( $products ) {
+		// Enqueue CTA-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_cta_style_assets();
 
 		$pro_result = $this->handle_pro_layout_mode('cta-layout-2', 'PRODDISP_PRO_CTA', 'cta-layout-locked-style-2.gif', $products);
 		if ( $pro_result !== false ) {

@@ -43,6 +43,18 @@ class PRODDISP_RecommendedProducts {
 		// Check if WooCommerce is active
 		$is_woocommerce_active = class_exists( 'WooCommerce' ) || is_plugin_active( 'woocommerce/woocommerce.php' );
 
+		// Create a unique transient key based on WooCommerce status
+		$transient_key = 'proddisp_recommendations_' . ( $is_woocommerce_active ? 'woo' : 'no_woo' );
+
+		// Try to get cached data
+		$cached_data = get_transient( $transient_key );
+
+		if ( false !== $cached_data ) {
+			// Return cached data
+			wp_send_json_success( $cached_data );
+			wp_die();
+		}
+
 		// Get filtered products based on WooCommerce status
 		ob_start();
 		$this->get_other_products( $is_woocommerce_active );
@@ -78,12 +90,18 @@ class PRODDISP_RecommendedProducts {
 			'content' => 'Discover additional tools and plugins to enhance your WordPress experience with improved functionality, better performance, and enhanced user engagement.',
 		];
 
-		// Return the HTML content and header data within the JSON response.
-		wp_send_json_success([
+		// Prepare response data
+		$response_data = [
 			'plugin_cards_html' => $plugin_cards_html,
 			'is_woocommerce_active' => $is_woocommerce_active,
 			'header_data' => $header_data,
-		]);
+		];
+
+		// Cache the data for 1 day (DAY_IN_SECONDS = 86400)
+		set_transient( $transient_key, $response_data, DAY_IN_SECONDS );
+
+		// Return the HTML content and header data within the JSON response.
+		wp_send_json_success( $response_data );
 		wp_die();
 	}
 

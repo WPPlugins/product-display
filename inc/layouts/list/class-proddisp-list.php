@@ -21,6 +21,8 @@ class PRODDISP_List extends PRODDISP_Layout_Base {
 	 * Render the layout for all products.
 	 */
 	public function render( $products ) {
+		// Enqueue list-specific assets
+		PRODDISP_Assets::get_instance()->enqueue_list_style_assets();
 
 		$pro_result = $this->handle_pro_layout_mode('list-layout-2', 'PRODDISP_PRO_List', 'list-layout-locked-style-2.gif', $products);
 		if ( $pro_result !== false ) {

@@ -88,9 +88,13 @@ abstract class PRODDISP_Layout_Base {
 
 		$icon_class_load = $this->settings['addtocart_display_mode'] === 'icon_only' ? 'wcps-addtocart-icon-only' : '';
 
+		// Add product type class for proper handling of variable/grouped products
+		$product_type = $product->get_type();
+		$product_type_class = 'product_type_' . $product_type;
+
 		$args = array(
 			'quantity' => 1,
-			'class'    => trim('wcps-add-to-cart ' . $icon_class_load),
+			'class'    => trim('wcps-add-to-cart ' . $icon_class_load . ' ' . $product_type_class),
 		);
 
 		$button_content = $this->format_button_content_with_cta(
