@@ -76,6 +76,7 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-compare.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-quickview.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-wishlist.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-wishlist-analytics.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-shop-integration.php';
 
 		// Include wishlist settings (needed for both frontend and admin)
@@ -129,11 +130,6 @@ class PRODDISP_Loader {
 			PRODDISP_Gutenberg::get_instance();
 		}
 
-		// Initialize Gutenberg integration if Gutenberg is active
-		if ( $this->is_gutenberg_active() ) {
-			PRODDISP_Gutenberg::get_instance();
-		}
-
 		// Add plugin action links.
 		add_filter('plugin_action_links_' . PRODDISP_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ));
 	}
@@ -143,6 +139,18 @@ class PRODDISP_Loader {
 	 */
 	public function init_wishlist() {
 		PRODDISP_Wishlist::get_instance();
+
+		// Only initialize analytics if Pro is active
+		if ( self::is_pro_active() ) {
+			PRODDISP_Wishlist_Analytics::get_instance();
+
+			// Create table only when needed (check via option to avoid dbDelta on every load)
+			$db_version = get_option( 'proddisp_analytics_db_version', '0' );
+			if ( version_compare( $db_version, '1.0', '<' ) ) {
+				PRODDISP_Wishlist_Analytics::create_table();
+				update_option( 'proddisp_analytics_db_version', '1.0' );
+			}
+		}
 	}
 
 	/**

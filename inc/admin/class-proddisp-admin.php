@@ -52,6 +52,8 @@ class PRODDISP_Admin {
 		add_action('wp_ajax_proddisp_get_attribute_terms', array( $this, 'ajax_get_attribute_terms' ));
 		add_action('wp_ajax_proddisp_get_shortcode_preview', array( $this, 'ajax_get_shortcode_preview' ));
 		add_action('wp_ajax_proddisp_duplicate_showcase', array( $this, 'ajax_duplicate_showcase' ));
+		add_action('wp_ajax_proddisp_export_showcases', array( $this, 'ajax_export_showcases' ));
+		add_action('wp_ajax_proddisp_import_showcases', array( $this, 'ajax_import_showcases' ));
 		add_action('wp_ajax_proddisp_get_preset_values', array( $this, 'ajax_get_preset_values' ));
 		add_action('wp_ajax_proddisp_get_layout_defaults', array( $this, 'ajax_get_layout_defaults' ));
 		add_action('wp_ajax_proddisp_get_custom_icons', array( $this, 'ajax_get_custom_icons' ));
@@ -680,6 +682,105 @@ class PRODDISP_Admin {
 		wp_send_json_success( array(
 			'message' => __( 'Showcase duplicated successfully', 'product-display' ),
 			'showcase' => $response_showcase,
+		) );
+	}
+
+	/**
+	 * AJAX handler to export showcases (all or selected IDs).
+	 */
+	public function ajax_export_showcases() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied', 'product-display' ) ) );
+		}
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Security check failed', 'product-display' ) ) );
+		}
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
+			wp_send_json_error( array( 'message' => __( 'Pro version required', 'product-display' ), 'pro_required' => true ) );
+		}
+
+		$showcases = get_option( 'proddisp_saved_showcases', array() );
+
+		// Filter by specific IDs if provided
+		if ( ! empty( $_POST['ids'] ) ) {
+			$ids_raw = json_decode( wp_unslash( $_POST['ids'] ), true );
+			if ( is_array( $ids_raw ) ) {
+				$ids = array_map( 'intval', $ids_raw );
+				$showcases = array_filter(
+					$showcases,
+					function( $key ) use ( $ids ) {         // ← key passed correctly
+						return in_array( (int) $key, $ids, true );
+					},
+					ARRAY_FILTER_USE_KEY
+				);
+			}
+		}
+
+		$export = array_values( $showcases );
+
+		// Include per-item summary for the response (mirrors import details format)
+		$details = array_map( function( $item ) {
+			return array(
+				'id'   => $item['id'] ?? null,
+				'name' => $item['name'] ?? 'Untitled',
+			);
+		}, $export );
+
+		wp_send_json_success( array(
+			'showcases' => $export,
+			'count'     => count( $export ),
+			'details'   => $details,           // ← per-item detail, matches import response
+		) );
+	}
+
+	/**
+	 * AJAX handler to import showcases from JSON (Pro only).
+	 */
+	public function ajax_import_showcases() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied', 'product-display' ) ) );
+		}
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Security check failed', 'product-display' ) ) );
+		}
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
+			wp_send_json_error( array( 'message' => __( 'Pro version required', 'product-display' ), 'pro_required' => true ) );
+		}
+
+		if ( ! isset( $_POST['showcases'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'No data provided', 'product-display' ) ) );
+		}
+
+		$raw = json_decode( wp_unslash( $_POST['showcases'] ), true );
+		if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $raw ) ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid JSON data', 'product-display' ) ) );
+		}
+
+		$showcases = get_option( 'proddisp_saved_showcases', array() );
+		$max_id    = empty( $showcases ) ? 0 : max( array_map( 'intval', array_keys( $showcases ) ) );
+		$imported  = 0;
+		$details   = array();
+
+		foreach ( $raw as $item ) {
+			if ( ! is_array( $item ) ) continue;
+			$max_id++;
+			$item = $this->sanitize_showcase_data( $item );
+			$name            = isset( $item['name'] ) ? $item['name'] . ' (Imported)' : 'Imported Layout';
+			$item['id']      = $max_id;
+			$item['name']    = $name;
+			$item['created'] = time();
+			$item['updated'] = time();
+			$showcases[ $max_id ] = $item;
+			$details[] = array( 'id' => $max_id, 'name' => $name );
+			$imported++;
+		}
+
+		update_option( 'proddisp_saved_showcases', $showcases );
+
+		wp_send_json_success( array(
+			'message'  => sprintf( __( '%d layout(s) imported successfully', 'product-display' ), $imported ),
+			'imported' => $imported,
+			'details'  => $details,
 		) );
 	}
 

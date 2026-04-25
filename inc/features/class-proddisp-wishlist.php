@@ -331,11 +331,17 @@ class PRODDISP_Wishlist {
 		if ( $in_wishlist ) {
 			$wishlist_items = array_diff($wishlist_items, array( $product_id ));
 			$message = __('Product removed from wishlist', 'product-display');
+			if ( class_exists('PRODDISP_Wishlist_Analytics') ) {
+				PRODDISP_Wishlist_Analytics::record_event( $product_id, 'remove' );
+			}
 		}
 		// If product is not in wishlist, add it.
 		else {
 			$wishlist_items[] = $product_id;
 			$message = __('Product added to wishlist', 'product-display');
+			if ( class_exists('PRODDISP_Wishlist_Analytics') ) {
+				PRODDISP_Wishlist_Analytics::record_event( $product_id, 'add' );
+			}
 		}
 
 		// Save wishlist items.
@@ -365,6 +371,9 @@ class PRODDISP_Wishlist {
 		if ( ! in_array($product_id, $wishlist_items) ) {
 			$wishlist_items[] = $product_id;
 			$this->save_wishlist_items($wishlist_items);
+			if ( class_exists('PRODDISP_Wishlist_Analytics') ) {
+				PRODDISP_Wishlist_Analytics::record_event( $product_id, 'add' );
+			}
 		}
 
 		wp_send_json_success(array(
@@ -390,6 +399,9 @@ class PRODDISP_Wishlist {
 		if ( in_array($product_id, $wishlist_items) ) {
 			$wishlist_items = array_diff($wishlist_items, array( $product_id ));
 			$this->save_wishlist_items($wishlist_items);
+			if ( class_exists('PRODDISP_Wishlist_Analytics') ) {
+				PRODDISP_Wishlist_Analytics::record_event( $product_id, 'remove' );
+			}
 		}
 
 		wp_send_json_success(array(

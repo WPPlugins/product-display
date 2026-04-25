@@ -229,6 +229,7 @@ class PRODDISP_Assets {
 		wp_localize_script('wcps-admin-styles', 'proddispAdmin', array(
 			'ajaxUrl' => admin_url('admin-ajax.php'),
 			'adminUrl' => admin_url(),
+			'siteUrl'     => get_site_url(),
 			'nonce' => wp_create_nonce('proddisp_admin_nonce'),
 			'pluginUrl' => PRODDISP_PLUGIN_URL,
 			'restUrl' => rest_url('wp/v2/'),
