@@ -1,10 +1,10 @@
-=== StoreDisplay - Product Display for WooCommerce, Grid, Wishlist Analytics & Compare ===
+=== StoreDisplay - Product Display Layouts for WooCommerce ===
 Contributors: wpazleen, sambyte
 Tags: woocommerce product grid, woocommerce product slider, product table, woocommerce product gallery, product display
 Requires at least: 5.9
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 7.2
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,9 +12,9 @@ WooCommerce product showcase plugin with 12+ layouts, wishlist analytics, compar
 
 === Description ===
 
-**Product Display for WooCommerce** is the only product display plugin that combines 12+ professional layouts with a built-in wishlist analytics dashboard, side-by-side product compare, quick view popup, direct shop page integration, layout cloning, and JSON export/import - all in a single free plugin.
+**Store Display** is the only product display plugin that combines 12+ professional layouts with a built-in wishlist analytics, side-by-side product compare, quick view popup, direct shop page integration, layout cloning, and JSON export/import all in a single plugin.
  
-Most store owners install four or five separate plugins to get grids, wishlists, comparison tables, shop page control, and quick-view popups working together. Product Display replaces all of them. Build stunning **WooCommerce product grids**, responsive **product sliders**, scannable **product tables**, and animated **product galleries** - then assign them directly to your shop page, category pages, and tag pages with 8 position options, no coding required.
+Most store owners install four or five separate plugins to get unique slider, grids, wishlists, comparison tables, shop page control, and quick-view popups. Product Display replaces all of them. Build stunning **WooCommerce product sliders, grids**, responsive **product Flip**, scannable **product tables**, and animated **product galleries** with Premium showcase - then assign them directly to your shop, category, and tag pages with multi position options, no coding required.
 
 [youtube https://youtu.be/M4T0jubp9h8] 
  
@@ -305,6 +305,11 @@ Yes. The table layouts with sortable columns, bulk features, and product compare
 == Changelog ==
 
 For a detailed list of updates, refer to our [Changelog](https://headwayapp.co/product-display-changelog).
+
+### 2.4.0 – 05 June 2026
+- New Custom CSS feature to change layout style.
+- Fixed styling issues in the Quick View and Compare features.
+- Added compatibility support for WordPress 7.0.
 
 ### 2.3.0 – 25 Apr 2026
 - Introduced Wishlist Activity Trend, Most Wishlisted Products, Top Users, and Restock Opportunities with Recent Activity

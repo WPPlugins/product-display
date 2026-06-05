@@ -44,6 +44,8 @@ class PRODDISP_Assets {
 		add_action('admin_enqueue_scripts', array( $this, 'register_admin_assets' ));
 		add_action('wp_enqueue_scripts', array( $this, 'register_frontend_assets' ));
 		add_action('admin_head', array( $this, 'add_admin_menu_styles' ));
+		// Always output custom CSS in <head> on frontend, priority 999 = last stylesheet.
+		add_action('wp_head', array( $this, 'output_custom_css_in_head' ), 999);
 	}
 
 	/**
@@ -54,6 +56,14 @@ class PRODDISP_Assets {
 			'styles' => [
 				'wcps-admin-styles' => [
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/react-admin.min.css',
+					'deps' => [],
+				],
+				'wcps-admin-styles-2' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-admin-style-2.min.css',
+					'deps' => [],
+				],
+				'wcps-get-started' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-get-started.min.css',
 					'deps' => [],
 				],
 				'wcps-styles' => [
@@ -341,6 +351,33 @@ class PRODDISP_Assets {
 		// Enqueue shop integration styles if on shop pages
 		if ( $this->is_shop_page() ) {
 			wp_enqueue_style('wcps-shop-integration');
+		}
+	}
+
+	/**
+	 * Output all saved per-showcase custom CSS into <head> at priority 999.
+	 * Fires after every enqueued stylesheet, so any selector — even with low
+	 * specificity — wins without needing !important.
+	 */
+	public function output_custom_css_in_head() {
+		$all_css = get_option( 'proddisp_custom_css', array() );
+
+		if ( empty( $all_css ) || ! is_array( $all_css ) ) {
+			return;
+		}
+
+		$combined = '';
+		foreach ( $all_css as $showcase_id => $css ) {
+			$showcase_id = absint( $showcase_id );
+			$css         = trim( $css );
+			if ( $showcase_id && $css ) {
+				$combined .= "\n/* Product Display — Showcase #" . $showcase_id . " */\n" . $css . "\n";
+			}
+		}
+
+		if ( $combined ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS is stored by admin-only AJAX handler; HTML tags are stripped with preg_replace on save.
+			echo "<style id=\"product-display-custom-style\">\n" . $combined . "\n</style>\n";
 		}
 	}
 

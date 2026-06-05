@@ -65,6 +65,10 @@ class PRODDISP_Admin {
 		add_action('wp_ajax_proddisp_save_shop_integration', array( $this, 'ajax_save_shop_integration' ));
 		add_action('wp_ajax_proddisp_delete_shop_integration', array( $this, 'ajax_delete_shop_integration' ));
 		add_action('wp_ajax_proddisp_get_shop_integration', array( $this, 'ajax_get_shop_integration' ));
+
+		// Custom CSS AJAX handlers
+		add_action('wp_ajax_proddisp_get_custom_css', array( $this, 'ajax_get_custom_css' ));
+		add_action('wp_ajax_proddisp_save_custom_css', array( $this, 'ajax_save_custom_css' ));
 	}
 
 
@@ -135,6 +139,16 @@ class PRODDISP_Admin {
 			array( $this, 'render_main_page' )
 		);
 
+		// Add submenu for Custom CSS
+		add_submenu_page(
+			'product-display',
+			__('Custom CSS', 'product-display'),
+			__('Custom CSS', 'product-display'),
+			'manage_options',
+			'product-display&view=custom-css',
+			array( $this, 'render_main_page' )
+		);
+
 		
 	}
 
@@ -151,9 +165,9 @@ class PRODDISP_Admin {
 		}
 
 		// Get URL parameters
-		$edit_id = isset($_GET['edit']) ? sanitize_text_field(wp_unslash($_GET['edit'])) : '';
-		$view = isset($_GET['view']) ? sanitize_text_field(wp_unslash($_GET['view'])) : '';
-		$create = isset($_GET['create']) ? sanitize_text_field(wp_unslash($_GET['create'])) : '';
+		$edit_id = isset( $_GET['edit'] ) ? sanitize_text_field( wp_unslash( $_GET['edit'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL param for page routing, no state change.
+		$view    = isset( $_GET['view'] ) ? sanitize_text_field( wp_unslash( $_GET['view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL param for page routing, no state change.
+		$create  = isset( $_GET['create'] ) ? sanitize_text_field( wp_unslash( $_GET['create'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only URL param for page routing, no state change.
 
 		// Determine initial view
 		$initial_view = 'list';
@@ -171,6 +185,8 @@ class PRODDISP_Admin {
 			$initial_view = 'wishlist';
 		} elseif ( $view === 'shop-integration' ) {
 			$initial_view = 'shop-integration';
+		} elseif ( $view === 'custom-css' ) {
+			$initial_view = 'custom-css';
 		}
 
 		?>
@@ -289,7 +305,8 @@ class PRODDISP_Admin {
 		}
 
 		// Unslash and decode JSON data
-		$showcase_data = json_decode( wp_unslash( $_POST['showcase_data'] ), true ); // Its sanitize below with sanitize_showcase_data
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Data is sanitized below via sanitize_showcase_data() after JSON decoding.
+		$showcase_data = json_decode( wp_unslash( $_POST['showcase_data'] ), true );
 		
 		if ( json_last_error() !== JSON_ERROR_NONE ) {
 			wp_send_json_error( array(
@@ -703,6 +720,7 @@ class PRODDISP_Admin {
 
 		// Filter by specific IDs if provided
 		if ( ! empty( $_POST['ids'] ) ) {
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON-decoded array values are cast to int via array_map( 'intval', ... ) below.
 			$ids_raw = json_decode( wp_unslash( $_POST['ids'] ), true );
 			if ( is_array( $ids_raw ) ) {
 				$ids = array_map( 'intval', $ids_raw );
@@ -751,6 +769,7 @@ class PRODDISP_Admin {
 			wp_send_json_error( array( 'message' => __( 'No data provided', 'product-display' ) ) );
 		}
 
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON-decoded array items are sanitized individually via sanitize_showcase_data() in the foreach loop below.
 		$raw = json_decode( wp_unslash( $_POST['showcases'] ), true );
 		if ( json_last_error() !== JSON_ERROR_NONE || ! is_array( $raw ) ) {
 			wp_send_json_error( array( 'message' => __( 'Invalid JSON data', 'product-display' ) ) );
@@ -1180,7 +1199,8 @@ class PRODDISP_Admin {
 		}
 
 		// $showcase_data = json_decode(stripslashes($_POST[ $data_key ]), true);
-		$showcase_data = json_decode( wp_unslash( $_POST[ $data_key ] ), true ); // Its sanitize below with sanitize_showcase_data
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Data is sanitized below via sanitize_showcase_data() after JSON decoding.
+		$showcase_data = json_decode( wp_unslash( $_POST[ $data_key ] ), true );
 		
 		if ( json_last_error() !== JSON_ERROR_NONE ) {
 			wp_send_json_error( array(
@@ -1851,26 +1871,26 @@ class PRODDISP_Admin {
 		}
 
 		$integration_data = array(
-			'title' => sanitize_text_field($_POST['title'] ?? ''),
-			'layout_id' => sanitize_text_field($_POST['layout_id'] ?? ''),
-			'position' => sanitize_text_field($_POST['position'] ?? ''),
-			'enabled' => !empty($_POST['enabled']),
-			'custom_class' => sanitize_html_class($_POST['custom_class'] ?? ''),
-			'page_conditions' => array()
+			'title'           => sanitize_text_field( wp_unslash( $_POST['title'] ?? '' ) ),
+			'layout_id'       => sanitize_text_field( wp_unslash( $_POST['layout_id'] ?? '' ) ),
+			'position'        => sanitize_text_field( wp_unslash( $_POST['position'] ?? '' ) ),
+			'enabled'         => ! empty( $_POST['enabled'] ),
+			'custom_class'    => sanitize_html_class( wp_unslash( $_POST['custom_class'] ?? '' ) ),
+			'page_conditions' => array(),
 		);
 
 		// Process page conditions
-		if ( !empty($_POST['page_conditions']) && is_array($_POST['page_conditions']) ) {
-			foreach ( $_POST['page_conditions'] as $condition ) {
+		if ( ! empty( $_POST['page_conditions'] ) && is_array( $_POST['page_conditions'] ) ) {
+			foreach ( wp_unslash( $_POST['page_conditions'] ) as $condition ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each item sanitized via sanitize_text_field() below.
 				$integration_data['page_conditions'][] = array(
-					'type' => sanitize_text_field($condition)
+					'type' => sanitize_text_field( $condition ),
 				);
 			}
 		}
 
 		$shop_integration = PRODDISP_Shop_Integration::get_instance();
-		
-		$integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
+
+		$integration_id = sanitize_text_field( wp_unslash( $_POST['integration_id'] ?? '' ) );
 		
 		if ( empty($integration_id) ) {
 			// Add new integration
@@ -1909,8 +1929,8 @@ class PRODDISP_Admin {
 			) );
 		}
 
-		$integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
-		
+		$integration_id = sanitize_text_field( wp_unslash( $_POST['integration_id'] ?? '' ) );
+
 		if ( empty($integration_id) ) {
 			wp_send_json_error(array(
 				'message' => __('Invalid integration ID', 'product-display')
@@ -1949,7 +1969,7 @@ class PRODDISP_Admin {
 			) );
 		}
 
-		$integration_id = sanitize_text_field($_POST['integration_id'] ?? '');
+		$integration_id = sanitize_text_field( wp_unslash( $_POST['integration_id'] ?? '' ) );
 		
 		if ( empty($integration_id) ) {
 			wp_send_json_error(array(
@@ -1969,6 +1989,67 @@ class PRODDISP_Admin {
 		wp_send_json_error(array(
 			'message' => __('Integration not found', 'product-display')
 		));
+	}
+
+	/**
+	 * AJAX handler to get saved custom CSS for a showcase.
+	 */
+	public function ajax_get_custom_css() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied', 'product-display' ) ) );
+		}
+
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Security check failed', 'product-display' ) ) );
+		}
+
+		$showcase_id = isset( $_POST['showcase_id'] ) ? absint( wp_unslash( $_POST['showcase_id'] ) ) : 0;
+
+		if ( ! $showcase_id ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid showcase ID', 'product-display' ) ) );
+		}
+
+		$all_css = get_option( 'proddisp_custom_css', array() );
+		$css     = isset( $all_css[ $showcase_id ] ) ? $all_css[ $showcase_id ] : '';
+
+		wp_send_json_success( array( 'css' => $css ) );
+	}
+
+	/**
+	 * AJAX handler to save custom CSS for a showcase.
+	 */
+	public function ajax_save_custom_css() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied', 'product-display' ) ) );
+		}
+
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Security check failed', 'product-display' ) ) );
+		}
+
+		$showcase_id = isset( $_POST['showcase_id'] ) ? absint( wp_unslash( $_POST['showcase_id'] ) ) : 0;
+
+		if ( ! $showcase_id ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid showcase ID', 'product-display' ) ) );
+		}
+
+		// Strip only literal HTML tags from the CSS, leaving all valid CSS syntax intact.
+		// wp_strip_all_tags() is too aggressive and corrupts selectors/values.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- CSS is stored as plain text and output via wp_add_inline_style(); not echoed directly.
+		$raw_css = isset( $_POST['css'] ) ? wp_unslash( $_POST['css'] ) : '';
+		$css     = preg_replace( '/<[^>]*>/', '', $raw_css );
+
+		$all_css = get_option( 'proddisp_custom_css', array() );
+
+		if ( '' === $css ) {
+			unset( $all_css[ $showcase_id ] );
+		} else {
+			$all_css[ $showcase_id ] = $css;
+		}
+
+		update_option( 'proddisp_custom_css', $all_css );
+
+		wp_send_json_success( array( 'message' => __( 'Custom CSS saved', 'product-display' ) ) );
 	}
 }
 

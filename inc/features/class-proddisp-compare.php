@@ -305,8 +305,13 @@ class PRODDISP_Compare {
 	 * @param array $product_ids Array of product IDs.
 	 */
 	public function render_compare_table( $product_ids ) {
-		if ( empty($product_ids) ) {
-			echo '<p>' . esc_html__('No products added to compare', 'product-display') . '</p>';
+		if ( empty( $product_ids ) ) {
+			echo '<div style="padding:48px;text-align:center;color:#6b7280;">';
+			echo '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="width:48px;height:48px;margin:0 auto 12px;display:block;opacity:.3;">';
+			echo '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12M8 12h12M8 17h12M3 7h.01M3 12h.01M3 17h.01"/>';
+			echo '</svg>';
+			echo '<p style="font-size:15px;font-weight:500;">' . esc_html__( 'No products added to compare', 'product-display' ) . '</p>';
+			echo '</div>';
 			return;
 		}
 
@@ -318,11 +323,14 @@ class PRODDISP_Compare {
 			}
 		}
 
-		if ( empty($products) ) {
-			echo '<p>' . esc_html__('No valid products to compare', 'product-display') . '</p>';
+		if ( empty( $products ) ) {
+			echo '<p style="padding:30px;text-align:center;">' . esc_html__( 'No valid products to compare', 'product-display' ) . '</p>';
 			return;
 		}
 
+		$icon_cart   = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m5-9v9m4-9v9m5-9l2 9"/></svg>';
+		$icon_heart  = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>';
+		
 		?>
 		<table class="wcps-compare-table">
 			<thead>
@@ -341,109 +349,216 @@ class PRODDISP_Compare {
 				</tr>
 			</thead>
 			<tbody>
+
+				<!-- Image -->
 				<tr>
-					<td><?php esc_html_e('Image', 'product-display'); ?></td>
-					<?php foreach ( $products as $product ) { ?>
+					<td><?php esc_html_e( 'Image', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) :
+						$full_src = wp_get_attachment_image_url( $product->get_image_id(), 'full' ) ?: wc_placeholder_img_src();
+						$thumb_src = wp_get_attachment_image_url( $product->get_image_id(), 'woocommerce_single' ) ?: wc_placeholder_img_src();
+					?>
 						<td>
-							<a href="<?php echo esc_url(get_permalink($product->get_id())); ?>">
-								<?php echo wp_kses_post($product->get_image('thumbnail')); ?>
-							</a>
+							<img class="wcps-compare-product-img wcps-compare-img-lightbox"
+								 src="<?php echo esc_url( $thumb_src ); ?>"
+								 alt="<?php echo esc_attr( $product->get_name() ); ?>"
+								 data-full="<?php echo esc_url( $full_src ); ?>"
+								 style="cursor:zoom-in;">
 						</td>
-					<?php } ?>
+					<?php endforeach; ?>
 				</tr>
+
+				<!-- Price -->
 				<tr>
-					<td><?php esc_html_e('Price', 'product-display'); ?></td>
-					<?php foreach ( $products as $product ) { ?>
-						<td><?php echo wp_kses_post($product->get_price_html()); ?></td>
-					<?php } ?>
+					<td><?php esc_html_e( 'Price', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
+						<td><?php echo wp_kses_post( $product->get_price_html() ); ?></td>
+					<?php endforeach; ?>
 				</tr>
+
+				<!-- Availability -->
 				<tr>
-					<td><?php esc_html_e('Actions', 'product-display'); ?></td>
-					<?php foreach ( $products as $product ) { ?>
+					<td><?php esc_html_e( 'Availability', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
+						<td>
+							<?php if ( $product->is_in_stock() ) : ?>
+								<span class="wcps-badge wcps-badge-in-stock">
+									<?php esc_html_e( 'In Stock', 'product-display' ); ?>
+								</span>
+							<?php else : ?>
+								<span class="wcps-badge wcps-badge-out-stock">
+									<?php esc_html_e( 'Out of Stock', 'product-display' ); ?>
+								</span>
+							<?php endif; ?>
+						</td>
+					<?php endforeach; ?>
+				</tr>
+
+				<!-- Rating -->
+				<tr>
+					<td><?php esc_html_e( 'Rating', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
+						<td>
+							<?php
+							$rating = $product->get_average_rating();
+							$count  = $product->get_review_count();
+							if ( $rating > 0 ) {
+								echo wp_kses_post( wc_get_rating_html( $rating ) );
+								echo '<span style="font-size:12px;color:#9ca3af;margin-left:4px;">(' . absint( $count ) . ')</span>';
+							} else {
+								echo '<span style="color:#d1d5db;">&mdash;</span>';
+							}
+							?>
+						</td>
+					<?php endforeach; ?>
+				</tr>
+
+				<!-- Actions -->
+				<tr>
+					<td><?php esc_html_e( 'Actions', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
 						<td>
 							<div class="wcps-compare-actions">
-								<!-- AJAX Add to Cart Button -->
-								<button type="button" 
-									class="button wcps-ajax-add-to-cart" 
-									data-product-id="<?php echo esc_attr($product->get_id()); ?>"
-									data-product-sku="<?php echo esc_attr($product->get_sku()); ?>"
-									<?php echo $product->is_purchasable() && $product->is_in_stock() ? '' : 'disabled'; ?>
-								>
-									<span class="wcps-button-text"><?php echo esc_html($product->add_to_cart_text()); ?></span>
+								<!-- Add to Cart -->
+								<button type="button"
+										class="button wcps-ajax-add-to-cart"
+										data-product-id="<?php echo esc_attr( $product->get_id() ); ?>"
+										<?php echo ( $product->is_purchasable() && $product->is_in_stock() ) ? '' : 'disabled'; ?>>
+									<?php echo wp_kses_post( $icon_cart ); ?>
+									<span class="wcps-button-text"><?php echo esc_html( $product->add_to_cart_text() ); ?></span>
 								</button>
-								
-								<!-- Wishlist Button -->
-								<?php if ( class_exists('PRODDISP_Wishlist') ) : ?>
-									<?php 
-									$wishlist = PRODDISP_Wishlist::get_instance();
-									$in_wishlist = $wishlist->is_in_wishlist($product->get_id());
-									$wishlist_class = $in_wishlist ? 'wcps-compare-wishlist in-wishlist' : 'wcps-compare-wishlist';
-									$wishlist_text = $in_wishlist ? __('Remove from Wishlist', 'product-display') : __('Add to Wishlist', 'product-display');
+
+								<!-- Wishlist -->
+								<?php if ( class_exists( 'PRODDISP_Wishlist' ) ) : ?>
+									<?php
+									$wishlist    = PRODDISP_Wishlist::get_instance();
+									$in_wishlist = $wishlist->is_in_wishlist( $product->get_id() );
+									$wl_class    = $in_wishlist ? 'wcps-compare-wishlist in-wishlist' : 'wcps-compare-wishlist';
+									$wl_text     = $in_wishlist
+										? __( 'Remove from Wishlist', 'product-display' )
+										: __( 'Add to Wishlist', 'product-display' );
 									?>
-									<button type="button" 
-										class="button <?php echo esc_attr($wishlist_class); ?>" 
-										data-product-id="<?php echo esc_attr($product->get_id()); ?>"
-									>
-										<span class="wcps-icon wcps-icon-heart"></span>
-										<span class="wcps-button-text"><?php echo esc_html($wishlist_text); ?></span>
+									<button type="button"
+											class="button <?php echo esc_attr( $wl_class ); ?>"
+											data-product-id="<?php echo esc_attr( $product->get_id() ); ?>">
+										<?php echo wp_kses_post( $icon_heart ); ?>
+										<span class="wcps-button-text"><?php echo esc_html( $wl_text ); ?></span>
 									</button>
 								<?php endif; ?>
 							</div>
 						</td>
-					<?php } ?>
+					<?php endforeach; ?>
 				</tr>
-				<tr>
-					<td><?php esc_html_e('Description', 'product-display'); ?></td>
-					<?php foreach ( $products as $product ) { ?>
-						<td><?php echo wp_kses_post($product->get_short_description()); ?></td>
-					<?php } ?>
-				</tr>
-				<tr>
-					<td><?php esc_html_e('SKU', 'product-display'); ?></td>
-					<?php foreach ( $products as $product ) { ?>
-						<td><?php echo esc_html($product->get_sku() ? $product->get_sku() : '—'); ?></td>
-					<?php } ?>
-				</tr>
-				<tr>
-					<td><?php esc_html_e('Rating', 'product-display'); ?></td>
-					<?php foreach ( $products as $product ) { ?>
+
+				<!-- Description -->
+				<tr class="wcps-compare-description">
+					<td><?php esc_html_e( 'Description', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
 						<td>
-							<?php if ( $product->get_average_rating() > 0 ) : ?>
-								<?php echo wp_kses_post(wc_get_rating_html($product->get_average_rating())); ?>
-							<?php else : ?>
-								—
-							<?php endif; ?>
+							<?php
+							$excerpt = $product->get_short_description();
+							echo $excerpt
+								? wp_kses_post( $excerpt )
+								: '<span style="color:#d1d5db;">&mdash;</span>';
+							?>
 						</td>
-					<?php } ?>
+					<?php endforeach; ?>
 				</tr>
+
+				<!-- SKU -->
 				<tr>
-					<td><?php esc_html_e('Weight', 'product-display'); ?></td>
-					<?php foreach ( $products as $product ) { ?>
+					<td><?php esc_html_e( 'SKU', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
+						<td>
+							<code style="background:#f1f3f8;padding:2px 6px;border-radius:4px;font-size:12px;">
+								<?php echo $product->get_sku() ? esc_html( $product->get_sku() ) : '&mdash;'; ?>
+							</code>
+						</td>
+					<?php endforeach; ?>
+				</tr>
+
+				<!-- Weight -->
+				<tr>
+					<td><?php esc_html_e( 'Weight', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
 						<td>
 							<?php
 							if ( $product->get_weight() ) {
-								echo esc_html($product->get_weight() . ' ' . get_option('woocommerce_weight_unit'));
+								echo esc_html( $product->get_weight() . ' ' . get_option( 'woocommerce_weight_unit' ) );
 							} else {
-								echo '—';
+								echo '<span style="color:#d1d5db;">&mdash;</span>';
 							}
 							?>
 						</td>
-					<?php } ?>
+					<?php endforeach; ?>
 				</tr>
+
+				<!-- Dimensions -->
 				<tr>
-					<td><?php esc_html_e('Dimensions', 'product-display'); ?></td>
-					<?php foreach ( $products as $product ) { ?>
+					<td><?php esc_html_e( 'Dimensions', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
 						<td>
 							<?php
 							if ( $product->has_dimensions() ) {
-								echo esc_html(wc_format_dimensions($product->get_dimensions(false)));
+								echo esc_html( wc_format_dimensions( $product->get_dimensions( false ) ) );
 							} else {
-								echo '—';
+								echo '<span style="color:#d1d5db;">&mdash;</span>';
 							}
 							?>
 						</td>
-					<?php } ?>
+					<?php endforeach; ?>
 				</tr>
+
+				<!-- Product Type -->
+				<tr>
+					<td><?php esc_html_e( 'Type', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
+						<td>
+							<span style="text-transform:capitalize;">
+								<?php echo esc_html( $product->get_type() ); ?>
+							</span>
+						</td>
+					<?php endforeach; ?>
+				</tr>
+
+				<!-- Categories -->
+				<tr>
+					<td><?php esc_html_e( 'Categories', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
+						<td>
+							<?php
+							$terms = get_the_terms( $product->get_id(), 'product_cat' );
+							if ( $terms && ! is_wp_error( $terms ) ) {
+								$cat_links = array();
+								foreach ( $terms as $term ) {
+									$cat_links[] = '<a href="' . esc_url( get_term_link( $term ) ) . '" style="color:#0f3460;text-decoration:none;" target="_blank" rel="noopener noreferrer">' . esc_html( $term->name ) . '</a>';
+								}
+								echo implode( ', ', $cat_links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- links are esc'd above
+							} else {
+								echo '<span style="color:#d1d5db;">&mdash;</span>';
+							}
+							?>
+						</td>
+					<?php endforeach; ?>
+				</tr>
+
+				<!-- Tags -->
+				<tr>
+					<td><?php esc_html_e( 'Tags', 'product-display' ); ?></td>
+					<?php foreach ( $products as $product ) : ?>
+						<td>
+							<?php
+							$tags = get_the_terms( $product->get_id(), 'product_tag' );
+							if ( $tags && ! is_wp_error( $tags ) ) {
+								$tag_names = wp_list_pluck( $tags, 'name' );
+								echo esc_html( implode( ', ', $tag_names ) );
+							} else {
+								echo '<span style="color:#d1d5db;">&mdash;</span>';
+							}
+							?>
+						</td>
+					<?php endforeach; ?>
+				</tr>
+
 			</tbody>
 		</table>
 		<?php

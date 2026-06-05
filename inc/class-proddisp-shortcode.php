@@ -209,19 +209,19 @@ class PRODDISP_Shortcode {
 
 		// Handle URL parameters for non-AJAX filtering
 		if ( 'no' === $atts['enable_ajax'] && 'yes' === $atts['enable_filters'] ) {
-    
+
 			// Check for category filter in URL
-			if ( isset($_GET['wcps_category']) && ! empty($_GET['wcps_category']) ) {
+			if ( isset( $_GET['wcps_category'] ) && ! empty( $_GET['wcps_category'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Shortcode URL filter param, no nonce applicable.
 				$atts['category'] = sanitize_text_field( wp_unslash( $_GET['wcps_category'] ) );
 			}
 
 			// Check for tag filter in URL
-			if ( isset($_GET['wcps_tag']) && ! empty($_GET['wcps_tag']) ) {
+			if ( isset( $_GET['wcps_tag'] ) && ! empty( $_GET['wcps_tag'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Shortcode URL filter param, no nonce applicable.
 				$atts['tag'] = sanitize_text_field( wp_unslash( $_GET['wcps_tag'] ) );
 			}
 
 			// Check for brand filter in URL
-			if ( isset($_GET['wcps_brand']) && ! empty($_GET['wcps_brand']) ) {
+			if ( isset( $_GET['wcps_brand'] ) && ! empty( $_GET['wcps_brand'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Shortcode URL filter param, no nonce applicable.
 				$atts['brand'] = sanitize_text_field( wp_unslash( $_GET['wcps_brand'] ) );
 			}
 		}
@@ -249,7 +249,7 @@ class PRODDISP_Shortcode {
 		$layout_class = $this->get_layout_class($atts['layout'], $atts['proddisp_layout_mode']);
 
 		if ( ! $layout_class ) {
-			return '<p>' . __('Invalid layout type.', 'product-display') . '</p>';
+			return '<p>' . esc_html__( 'Invalid layout type.', 'product-display' ) . '</p>';
 		}
 
 		// Get layout instance.
@@ -270,6 +270,7 @@ class PRODDISP_Shortcode {
 			$container_classes = array(
 				'wcps-container',
 				'wcps-layout-' . $layout_mode_class,
+				$showcase_id, // e.g. wcps-2 — mirrors the ID as a class for flexible CSS targeting
 			);
 
 			// Add custom class if provided.
@@ -329,8 +330,8 @@ class PRODDISP_Shortcode {
 		$current_page = 1;
 
 		// Check for custom pagination parameter first (most reliable for shortcodes)
-		if ( isset($_GET['wcps_page']) && intval($_GET['wcps_page']) > 0 ) {
-			$current_page = intval($_GET['wcps_page']);
+		if ( isset($_GET['wcps_page']) && intval($_GET['wcps_page']) > 0 ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Pagination param in shortcode, no nonce applicable
+			$current_page = absint( wp_unslash( $_GET['wcps_page'] ) );
 		}
 		// Check for page query var (works on static pages)
 		elseif ( get_query_var('page') && intval(get_query_var('page')) > 0 ) {
@@ -388,15 +389,15 @@ class PRODDISP_Shortcode {
 			'format' => $format,
 			'current' => max(1, $current_page),
 			'total' => $query->max_num_pages,
-			'prev_text' => '&larr; ' . __('Previous', 'product-display'),
-			'next_text' => __('Next', 'product-display') . ' &rarr;',
+			'prev_text' => '&larr; ' . esc_html__( 'Previous', 'product-display' ),
+			'next_text' => esc_html__( 'Next', 'product-display' ) . ' &rarr;',
 			'type' => 'list',
 			'end_size' => 3,
 			'mid_size' => 3,
 		));
 
 		if ( $pagination ) {
-			return '<div class="wcps-pagination">' . $pagination . '</div>';
+			return '<div class="wcps-pagination">' . $pagination . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- paginate_links() is a trusted WordPress core function.
 		}
 
 		return '';
@@ -446,8 +447,8 @@ class PRODDISP_Shortcode {
 
 		// Get current filter from URL (for non-AJAX mode) or from attributes
 		$current_filter = '';
-		if ( 'no' === $atts['enable_ajax'] && isset($_GET['wcps_category']) ) {
-			$current_filter = sanitize_text_field($_GET['wcps_category']);
+		if ( 'no' === $atts['enable_ajax'] && isset( $_GET['wcps_category'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Shortcode URL filter param, no nonce applicable.
+			$current_filter = sanitize_text_field( wp_unslash( $_GET['wcps_category'] ) );
 		} elseif ( ! empty($atts['category']) ) {
 			$current_filter = $atts['category'];
 		}
@@ -461,7 +462,7 @@ class PRODDISP_Shortcode {
 			'padding: 8px 16px; background-color: #4a6cf7; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; text-decoration: none;' :
 			'padding: 8px 16px; background-color: #f5f5f5; color: #333333; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; text-decoration: none;';
 
-		$output .= '<a href="#" class="wcps-filter ' . $all_active_class . '" data-filter-type="category" data-filter-value="" style="' . $all_style . '">' . esc_html__('All', 'product-display') . '</a>';
+		$output .= '<a href="#" class="wcps-filter ' . sanitize_html_class( $all_active_class ) . '" data-filter-type="category" data-filter-value="" style="' . esc_attr( $all_style ) . '">' . esc_html__('All', 'product-display') . '</a>';
 
 		foreach ( $categories as $slug => $name ) {
 			// Check if this category is currently active
@@ -471,7 +472,7 @@ class PRODDISP_Shortcode {
 				'padding: 8px 16px; background-color: #4a6cf7; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; text-decoration: none;' :
 				'padding: 8px 16px; background-color: #f5f5f5; color: #333333; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; transition: all 0.3s ease; text-decoration: none;';
 
-			$output .= '<a href="#" class="wcps-filter ' . $active_class . '" data-filter-type="category" data-filter-value="' . esc_attr($slug) . '" style="' . $style . '">' . esc_html($name) . '</a>';
+			$output .= '<a href="#" class="wcps-filter ' . sanitize_html_class( $active_class ) . '" data-filter-type="category" data-filter-value="' . esc_attr($slug) . '" style="' . esc_attr( $style ) . '">' . esc_html($name) . '</a>';
 		}
 
 		$output .= '</div>';
@@ -1172,7 +1173,7 @@ class PRODDISP_Shortcode {
 		// Verify nonce.
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'wcps-nonce' ) ) {
 			wp_send_json_error([
-				'message' => __( 'Invalid action', 'product-display' ),
+				'message' => esc_html__( 'Invalid action', 'product-display' ),
 			]);
 		}
 
@@ -1380,7 +1381,7 @@ class PRODDISP_Shortcode {
 
 		if ( ! $layout_class ) {
 			wp_send_json_error([
-				'message' => __( 'Invalid layout type', 'product-display' ),
+				'message' => esc_html__( 'Invalid layout type', 'product-display' ),
 			]);
 		}
 
@@ -1388,7 +1389,7 @@ class PRODDISP_Shortcode {
 		$layout = new $layout_class($sanitized_settings);
 
 		// Generate products HTML
-		$products_html = empty($products) ? '<p class="wcps-no-products">' . __('No products found.', 'product-display') . '</p>' : $layout->render($products);
+		$products_html = empty($products) ? '<p class="wcps-no-products">' . esc_html__( 'No products found.', 'product-display' ) . '</p>' : $layout->render($products);
 
 		// Generate pagination HTML
 		$pagination_html = '';
@@ -1399,7 +1400,7 @@ class PRODDISP_Shortcode {
 
 		// Debug info (only for admins)
 		$debug_info = array();
-		if ( current_user_can('manage_options') && isset($_GET['debug_wcps']) ) {
+		if ( current_user_can('manage_options') && isset($_GET['debug_wcps']) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin-only debug utility, capability check is sufficient
 			$debug_info = array(
 				'query_args' => $args,
 				'settings' => $sanitized_settings,

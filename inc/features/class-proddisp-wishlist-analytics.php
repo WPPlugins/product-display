@@ -87,13 +87,13 @@ class PRODDISP_Wishlist_Analytics {
 	 */
 	public function get_analytics() {
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
-			wp_send_json_error( array( 'message' => 'Security check failed' ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed', 'product-display' ) ) );
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => 'Insufficient permissions' ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Insufficient permissions', 'product-display' ) ) );
 		}
 		if ( ! PRODDISP_Loader::is_pro_active() ) {
-			wp_send_json_error( array( 'message' => 'Pro version required', 'pro_required' => true ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Pro version required', 'product-display' ), 'pro_required' => true ) );
 		}
 
 		$period = isset( $_POST['period'] ) ? sanitize_text_field( wp_unslash( $_POST['period'] ) ) : '30';
@@ -120,13 +120,19 @@ class PRODDISP_Wishlist_Analytics {
 		$table = self::get_table_name();
 		$since = gmdate( 'Y-m-d H:i:s', strtotime( "-{$days} days" ) );
 
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$adds    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE action='add' AND created_at >= %s", $since ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$removes = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE action='remove' AND created_at >= %s", $since ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$unique_products = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT product_id) FROM {$table} WHERE action='add' AND created_at >= %s", $since ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$unique_users    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT user_id) FROM {$table} WHERE action='add' AND created_at >= %s AND user_id > 0", $since ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$guest_adds      = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE action='add' AND created_at >= %s AND user_id = 0", $since ) );
 
 		// Current active wishlists (all-time adds minus removes per product)
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$active = (int) $wpdb->get_var( "SELECT COUNT(*) FROM (
 			SELECT product_id, SUM(CASE WHEN action='add' THEN 1 WHEN action='remove' THEN -1 ELSE 0 END) as net
 			FROM {$table} GROUP BY product_id HAVING net > 0
@@ -346,17 +352,18 @@ class PRODDISP_Wishlist_Analytics {
 	 */
 	public function clear_analytics() {
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
-			wp_send_json_error( array( 'message' => 'Security check failed' ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed', 'product-display' ) ) );
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => 'Insufficient permissions' ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Insufficient permissions', 'product-display' ) ) );
 		}
 		if ( ! PRODDISP_Loader::is_pro_active() ) {
-			wp_send_json_error( array( 'message' => 'Pro version required', 'pro_required' => true ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Pro version required', 'product-display' ), 'pro_required' => true ) );
 		}
 
 		global $wpdb;
-		$wpdb->query( "TRUNCATE TABLE " . self::get_table_name() );
-		wp_send_json_success( array( 'message' => 'Analytics data cleared.' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Table name is a trusted, pre-escaped constant from $wpdb->prefix.
+		$wpdb->query( 'TRUNCATE TABLE ' . self::get_table_name() );
+		wp_send_json_success( array( 'message' => esc_html__( 'Analytics data cleared.', 'product-display' ) ) );
 	}
 }

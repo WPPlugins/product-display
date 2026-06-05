@@ -3,7 +3,7 @@
  * Plugin Name: Product Display
  * Plugin URI: https://wordpress.org/plugins/product-display
  * Description: Advanced product display with multiple layouts including Grid, Table with customization options.
- * Version: 2.3.0
+ * Version: 2.4.0
  * Requires at least: 5.9
  * Requires PHP: 7.2
  * Author: wpazleen
@@ -20,7 +20,7 @@ if ( ! defined('ABSPATH') ) {
 }
 
 // Define plugin constants.
-define('PRODDISP_VERSION', '2.3.0');
+define('PRODDISP_VERSION', '2.4.0');
 define('PRODDISP_MIN_PRO_VERSION', '1.2.2'); // Minimum required PRO version for compatibility
 define('PRODDISP_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_DIR', plugin_dir_path(__FILE__));
@@ -157,12 +157,12 @@ function product_display_check_pro_version_compatibility() {
 		// Add admin notice
 		add_action( 'admin_notices', function() use ( $pro_version ) {
 			echo '<div class="notice notice-error"><p>';
-			printf( 
+			echo wp_kses_post( sprintf(
 				__( '<strong>Product Display Pro v%s has been deactivated!</strong> It\'s incompatible with Product Display Free v%s. Please upgrade to Pro v%s or higher.', 'product-display' ),
 				esc_html( $pro_version ),
 				esc_html( PRODDISP_VERSION ),
 				esc_html( PRODDISP_MIN_PRO_VERSION )
-			);
+			) );
 			echo '</p></div>';
 		});
 	}
@@ -208,28 +208,28 @@ function product_display_show_pro_upgrade_notice() {
 			<div style="font-size: 24px;">🚀</div>
 			<div style="flex: 1;">
 				<h3 style="margin: 0 0 10px 0; color: #d63638;">
-					<?php _e( 'Product Display Pro Upgrade Required!', 'product-display' ); ?>
+					<?php esc_html_e( 'Product Display Pro Upgrade Required!', 'product-display' ); ?>
 				</h3>
 				<p style="margin: 0 0 15px 0; font-size: 14px;">
 					<?php 
-					printf( 
+					echo wp_kses_post( sprintf(
 						__( 'Your Product Display Pro v%s is incompatible with the new Product Display Free v%s. The Pro version has been automatically deactivated to prevent conflicts.', 'product-display' ),
 						'<strong>' . esc_html( $old_version ) . '</strong>',
 						'<strong>' . esc_html( PRODDISP_VERSION ) . '</strong>'
-					);
+					) );
 					?>
 				</p>
 				<div style="display: flex; gap: 10px; align-items: center;">
 					<a href="https://customers.freemius.com/" target="_blank" class="button button-primary" style="background: #d63638; border-color: #d63638;">
-						<?php _e( '🔄 Download Pro v' . PRODDISP_MIN_PRO_VERSION . '+', 'product-display' ); ?>
+						<?php echo esc_html( sprintf( __( '🔄 Download Pro v%s+', 'product-display' ), PRODDISP_MIN_PRO_VERSION ) ); ?>
 					</a>
 					<span style="color: #666; font-size: 12px;">
-						<?php _e( 'Login to your Freemius account to get the latest version', 'product-display' ); ?>
+						<?php esc_html_e( 'Login to your Freemius account to get the latest version', 'product-display' ); ?>
 					</span>
 				</div>
 			</div>
 			<button type="button" class="notice-dismiss" onclick="productDisplayDismissProUpgradeNotice()">
-				<span class="screen-reader-text"><?php _e( 'Dismiss this notice.', 'product-display' ); ?></span>
+				<span class="screen-reader-text"><?php esc_html_e( 'Dismiss this notice.', 'product-display' ); ?></span>
 			</button>
 		</div>
 	</div>
@@ -238,7 +238,7 @@ function product_display_show_pro_upgrade_notice() {
 	function productDisplayDismissProUpgradeNotice() {
 		jQuery.post(ajaxurl, {
 			action: 'product_display_dismiss_pro_upgrade_notice',
-			nonce: '<?php echo wp_create_nonce( 'product_display_dismiss_notice' ); ?>'
+			nonce: <?php echo wp_json_encode( wp_create_nonce( 'product_display_dismiss_notice' ) ); ?>
 		}, function(response) {
 			if (response.success) {
 				jQuery('#product-display-pro-upgrade-notice').fadeOut();
@@ -317,14 +317,14 @@ function product_display_prevent_old_pro_activation() {
 		
 		// Show error message with wp_die
 		wp_die(
-			sprintf(
+			wp_kses_post( sprintf(
 				__( '<h1>Activation Failed!</h1><p><strong>Product Display Pro v%s</strong> is incompatible with <strong>Product Display Free v%s</strong>.</p><p>Please upgrade to <strong>Pro v%s or higher</strong> from your <a href="https://customers.freemius.com/" target="_blank">Freemius account</a>.</p><p><a href="%s" class="button">← Go Back</a></p>', 'product-display' ),
 				esc_html( $pro_version ),
 				esc_html( $free_version ),
 				esc_html( PRODDISP_MIN_PRO_VERSION ),
 				esc_url( admin_url( 'plugins.php' ) )
-			),
-			__( 'Plugin Activation Error', 'product-display' ),
+			) ),
+			esc_html__( 'Plugin Activation Error', 'product-display' ),
 			array( 'back_link' => true )
 		);
 	} else if ( version_compare( $free_version, '2.2.1', '>=' ) && version_compare( $pro_version, PRODDISP_MIN_PRO_VERSION, '>=' ) ) {
@@ -363,9 +363,9 @@ add_action( 'plugins_loaded', 'product_display_clear_flags_on_plugins_loaded', 2
  * @since 1.7.0
  */
 function product_display_manual_clear_flags() {
-	if ( isset( $_GET['proddisp_clear_flags'] ) && current_user_can( 'manage_options' ) ) {
+	if ( isset( $_GET['proddisp_clear_flags'] ) && current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin-only debug utility, capability check is sufficient
 		product_display_clear_pro_upgrade_flags();
-		wp_die( 'Product Display: All upgrade flags have been cleared. <a href="' . admin_url() . '">Go to Dashboard</a>' );
+		wp_die( 'Product Display: All upgrade flags have been cleared. <a href="' . esc_url( admin_url() ) . '">Go to Dashboard</a>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static string with escaped URL.
 	}
 }
 add_action( 'admin_init', 'product_display_manual_clear_flags', 1 );

@@ -183,7 +183,7 @@ class PRODDISP_Wishlist {
 		}
 
 		echo '<div class="proddisp-wishlist-single-wrapper">';
-		echo $this->render_wishlist_button_wc( $product );
+		echo wp_kses_post( $this->render_wishlist_button_wc( $product ) );
 		echo '</div>';
 	}
 
@@ -198,7 +198,7 @@ class PRODDISP_Wishlist {
 		}
 
 		echo '<div class="proddisp-wishlist-loop-wrapper">';
-		echo $this->render_wishlist_button_wc( $product );
+		echo wp_kses_post( $this->render_wishlist_button_wc( $product ) );
 		echo '</div>';
 	}
 
