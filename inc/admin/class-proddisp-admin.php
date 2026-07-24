@@ -574,6 +574,13 @@ class PRODDISP_Admin {
 		// Update option
 		update_option('proddisp_saved_showcases', $showcases);
 
+		// Clean up custom CSS for this showcase
+		$all_css = get_option( 'proddisp_custom_css', array() );
+		if ( isset( $all_css[ $showcase_id ] ) ) {
+			unset( $all_css[ $showcase_id ] );
+			update_option( 'proddisp_custom_css', $all_css );
+		}
+
 		wp_send_json_success( array(
 			'message' => __( 'Showcase deleted successfully', 'product-display' ),
 		) );
@@ -620,6 +627,19 @@ class PRODDISP_Admin {
 
 		// Update option
 		update_option('proddisp_saved_showcases', $showcases);
+
+		// Clean up custom CSS for deleted showcases
+		$all_css = get_option( 'proddisp_custom_css', array() );
+		$css_changed = false;
+		foreach ( $showcase_ids as $id ) {
+			if ( isset( $all_css[ $id ] ) ) {
+				unset( $all_css[ $id ] );
+				$css_changed = true;
+			}
+		}
+		if ( $css_changed ) {
+			update_option( 'proddisp_custom_css', $all_css );
+		}
 
 		wp_send_json_success( array(
 			'message' => sprintf(__( '%d showcases deleted successfully', 'product-display' ), $deleted_count),

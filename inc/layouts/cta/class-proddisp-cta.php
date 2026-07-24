@@ -36,6 +36,21 @@ class PRODDISP_CTA extends PRODDISP_Layout_Base {
 			return $pro_result;
 		}
 
+		$pro_result = $this->handle_pro_layout_mode('cta-layout-4', 'PRODDISP_PRO_CTA', 'cta-layout-locked-style-4.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('cta-layout-5', 'PRODDISP_PRO_CTA', 'cta-layout-locked-style-5.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('cta-layout-6', 'PRODDISP_PRO_CTA', 'cta-layout-locked-style-6.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
 		$output = '<div class="wcps-cta-container">';
 		if ( empty($products) ) {
 			$output .= '<p class="wcps-no-products">' . esc_html__('No products found.', 'product-display') . '</p>';

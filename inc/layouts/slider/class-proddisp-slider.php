@@ -40,6 +40,19 @@ class PRODDISP_Slider extends PRODDISP_Layout_Base {
 			return $pro_result;
 		}
 
+		$pro_result = $this->handle_pro_layout_mode('slider-4', 'PRODDISP_PRO_Slider', 'slider-4-locked-style-4.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		$pro_result = $this->handle_pro_layout_mode('slider-5', 'PRODDISP_PRO_Slider', 'slider-5-locked-style-5.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		$pro_result = $this->handle_pro_layout_mode('slider-6', 'PRODDISP_PRO_Slider', 'slider-6-locked-style-6.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
 		// Only output slider if there are products
 		if ( empty($products) ) {
 			// Optionally, return a message or nothing

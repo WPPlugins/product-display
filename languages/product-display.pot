@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-04-25 22:09+0600\n"
+"POT-Creation-Date: 2026-06-13 16:33+0600\n"
 "PO-Revision-Date: 2023-11-15 13:18+0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.8\n"
+"X-Generator: Poedit 3.9\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;esc_html__;esc_html_e;esc_html\n"
 "X-Poedit-SearchPath-0: .\n"
@@ -24,239 +24,259 @@ msgstr ""
 "X-Poedit-SearchPathExcluded-7: .github\n"
 "X-Poedit-SearchPathExcluded-8: .git\n"
 
-#: inc/admin/class-proddisp-admin.php:77 inc/admin/class-proddisp-admin.php:78
+#: inc/admin/class-proddisp-admin.php:81 inc/admin/class-proddisp-admin.php:82
 #: inc/class-proddisp-elementor.php:55 inc/class-proddisp-gutenberg.php:318
 #: inc/class-proddisp-gutenberg.php:335
 #: inc/elementor/class-proddisp-elementor-widget.php:32
 msgid "Product Display"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:89 inc/admin/class-proddisp-admin.php:90
+#: inc/admin/class-proddisp-admin.php:93 inc/admin/class-proddisp-admin.php:94
 msgid "Layout"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:99 inc/admin/class-proddisp-admin.php:100
+#: inc/admin/class-proddisp-admin.php:103
+#: inc/admin/class-proddisp-admin.php:104
 msgid "Shop Integration"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:110
-#: inc/admin/class-proddisp-admin.php:111
+#: inc/admin/class-proddisp-admin.php:114
+#: inc/admin/class-proddisp-admin.php:115
 #: inc/layouts/caption/class-proddisp-caption.php:236
 msgid "Wishlist"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:120
-#: inc/admin/class-proddisp-admin.php:121
+#: inc/admin/class-proddisp-admin.php:124
+#: inc/admin/class-proddisp-admin.php:125
 msgid "Get Started"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:131
-#: inc/admin/class-proddisp-admin.php:132
+#: inc/admin/class-proddisp-admin.php:135
+#: inc/admin/class-proddisp-admin.php:136
 msgid "Recommendations"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:148
+#: inc/admin/class-proddisp-admin.php:145
+#: inc/admin/class-proddisp-admin.php:146
+msgid "Custom CSS"
+msgstr ""
+
+#: inc/admin/class-proddisp-admin.php:162
 msgid "You do not have sufficient permissions to access this page"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:195
-#: inc/admin/class-proddisp-admin.php:273
-#: inc/admin/class-proddisp-admin.php:524
-#: inc/admin/class-proddisp-admin.php:572
-#: inc/admin/class-proddisp-admin.php:620
-#: inc/admin/class-proddisp-admin.php:794
-#: inc/admin/class-proddisp-admin.php:836
-#: inc/admin/class-proddisp-admin.php:904
-#: inc/admin/class-proddisp-admin.php:953
-#: inc/admin/class-proddisp-admin.php:994
-#: inc/admin/class-proddisp-admin.php:1035
-#: inc/admin/class-proddisp-admin.php:1076
-#: inc/admin/class-proddisp-admin.php:1112
-#: inc/admin/class-proddisp-admin.php:1163
-#: inc/admin/class-proddisp-admin.php:1623
-#: inc/admin/class-proddisp-admin.php:1668
-#: inc/admin/class-proddisp-admin.php:1694
-#: inc/admin/class-proddisp-admin.php:1759
-#: inc/admin/class-proddisp-admin.php:1814
-#: inc/admin/class-proddisp-admin.php:1842
-#: inc/admin/class-proddisp-admin.php:1901
+#: inc/admin/class-proddisp-admin.php:211
+#: inc/admin/class-proddisp-admin.php:289
+#: inc/admin/class-proddisp-admin.php:541
+#: inc/admin/class-proddisp-admin.php:596
+#: inc/admin/class-proddisp-admin.php:657
+#: inc/admin/class-proddisp-admin.php:833
+#: inc/admin/class-proddisp-admin.php:875
+#: inc/admin/class-proddisp-admin.php:943
+#: inc/admin/class-proddisp-admin.php:992
+#: inc/admin/class-proddisp-admin.php:1033
+#: inc/admin/class-proddisp-admin.php:1074
+#: inc/admin/class-proddisp-admin.php:1115
+#: inc/admin/class-proddisp-admin.php:1151
+#: inc/admin/class-proddisp-admin.php:1202
+#: inc/admin/class-proddisp-admin.php:1663
+#: inc/admin/class-proddisp-admin.php:1708
+#: inc/admin/class-proddisp-admin.php:1734
+#: inc/admin/class-proddisp-admin.php:1799
+#: inc/admin/class-proddisp-admin.php:1854
+#: inc/admin/class-proddisp-admin.php:1882
 #: inc/admin/class-proddisp-admin.php:1941
+#: inc/admin/class-proddisp-admin.php:1981
 msgid "You do not have permission to perform this action"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:202
-#: inc/admin/class-proddisp-admin.php:280
-#: inc/admin/class-proddisp-admin.php:531
-#: inc/admin/class-proddisp-admin.php:579
-#: inc/admin/class-proddisp-admin.php:627
-#: inc/admin/class-proddisp-admin.php:696
-#: inc/admin/class-proddisp-admin.php:744
-#: inc/admin/class-proddisp-admin.php:801
-#: inc/admin/class-proddisp-admin.php:843
-#: inc/admin/class-proddisp-admin.php:911
-#: inc/admin/class-proddisp-admin.php:960
-#: inc/admin/class-proddisp-admin.php:1001
-#: inc/admin/class-proddisp-admin.php:1042
-#: inc/admin/class-proddisp-admin.php:1083
-#: inc/admin/class-proddisp-admin.php:1119
-#: inc/admin/class-proddisp-admin.php:1170
-#: inc/admin/class-proddisp-admin.php:1630
-#: inc/admin/class-proddisp-admin.php:1675
-#: inc/admin/class-proddisp-admin.php:1701
-#: inc/admin/class-proddisp-admin.php:1766
-#: inc/admin/class-proddisp-admin.php:1821
-#: inc/admin/class-proddisp-admin.php:1849
-#: inc/admin/class-proddisp-admin.php:1908
+#: inc/admin/class-proddisp-admin.php:218
+#: inc/admin/class-proddisp-admin.php:296
+#: inc/admin/class-proddisp-admin.php:548
+#: inc/admin/class-proddisp-admin.php:603
+#: inc/admin/class-proddisp-admin.php:664
+#: inc/admin/class-proddisp-admin.php:733
+#: inc/admin/class-proddisp-admin.php:782
+#: inc/admin/class-proddisp-admin.php:840
+#: inc/admin/class-proddisp-admin.php:882
+#: inc/admin/class-proddisp-admin.php:950
+#: inc/admin/class-proddisp-admin.php:999
+#: inc/admin/class-proddisp-admin.php:1040
+#: inc/admin/class-proddisp-admin.php:1081
+#: inc/admin/class-proddisp-admin.php:1122
+#: inc/admin/class-proddisp-admin.php:1158
+#: inc/admin/class-proddisp-admin.php:1209
+#: inc/admin/class-proddisp-admin.php:1670
+#: inc/admin/class-proddisp-admin.php:1715
+#: inc/admin/class-proddisp-admin.php:1741
+#: inc/admin/class-proddisp-admin.php:1806
+#: inc/admin/class-proddisp-admin.php:1861
+#: inc/admin/class-proddisp-admin.php:1889
 #: inc/admin/class-proddisp-admin.php:1948
+#: inc/admin/class-proddisp-admin.php:1988
+#: inc/admin/class-proddisp-admin.php:2023
+#: inc/admin/class-proddisp-admin.php:2047
 #: inc/admin/class-proddisp-recommendations.php:39
 #: inc/class-proddisp-elementor.php:242
+#: inc/features/class-proddisp-wishlist-analytics.php:90
+#: inc/features/class-proddisp-wishlist-analytics.php:355
 msgid "Security check failed"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:243
+#: inc/admin/class-proddisp-admin.php:259
 msgid "Product Showcase"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:287
-#: inc/admin/class-proddisp-admin.php:1178
+#: inc/admin/class-proddisp-admin.php:303
+#: inc/admin/class-proddisp-admin.php:1217
 msgid "No showcase data provided"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:296
-#: inc/admin/class-proddisp-admin.php:1187
-#: inc/admin/class-proddisp-admin.php:1196
+#: inc/admin/class-proddisp-admin.php:313
+#: inc/admin/class-proddisp-admin.php:1227
+#: inc/admin/class-proddisp-admin.php:1236
 msgid "Invalid showcase data format"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:334
+#: inc/admin/class-proddisp-admin.php:351
 msgid "Showcase saved successfully"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:538
-#: inc/admin/class-proddisp-admin.php:634
+#: inc/admin/class-proddisp-admin.php:555
+#: inc/admin/class-proddisp-admin.php:671
+#: inc/admin/class-proddisp-admin.php:2029
+#: inc/admin/class-proddisp-admin.php:2053
 msgid "Invalid showcase ID"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:550
-#: inc/admin/class-proddisp-admin.php:646
+#: inc/admin/class-proddisp-admin.php:567
+#: inc/admin/class-proddisp-admin.php:683
 msgid "Showcase not found"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:561
+#: inc/admin/class-proddisp-admin.php:585
 msgid "Showcase deleted successfully"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:586
+#: inc/admin/class-proddisp-admin.php:610
 msgid "No showcases selected"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:608
+#: inc/admin/class-proddisp-admin.php:645
 #, php-format
 msgid "%d showcases deleted successfully"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:683
+#: inc/admin/class-proddisp-admin.php:720
 msgid "Showcase duplicated successfully"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:693
-#: inc/admin/class-proddisp-admin.php:741
+#: inc/admin/class-proddisp-admin.php:730
+#: inc/admin/class-proddisp-admin.php:779
+#: inc/admin/class-proddisp-admin.php:2019
+#: inc/admin/class-proddisp-admin.php:2043
 msgid "Permission denied"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:699
-#: inc/admin/class-proddisp-admin.php:747
+#: inc/admin/class-proddisp-admin.php:736
+#: inc/admin/class-proddisp-admin.php:785
+#: inc/features/class-proddisp-wishlist-analytics.php:96
+#: inc/features/class-proddisp-wishlist-analytics.php:361
 msgid "Pro version required"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:751
+#: inc/admin/class-proddisp-admin.php:789
 msgid "No data provided"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:756
+#: inc/admin/class-proddisp-admin.php:795
 msgid "Invalid JSON data"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:781
+#: inc/admin/class-proddisp-admin.php:820
 #, php-format
 msgid "%d layout(s) imported successfully"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:808
+#: inc/admin/class-proddisp-admin.php:847
 msgid "Layout mode is required"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1126
+#: inc/admin/class-proddisp-admin.php:1165
 msgid "Attribute not specified"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1551
+#: inc/admin/class-proddisp-admin.php:1591
 msgid "Grid"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1552
+#: inc/admin/class-proddisp-admin.php:1592
 msgid "basic-grid"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1553
+#: inc/admin/class-proddisp-admin.php:1593
 msgid "manual"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1637
+#: inc/admin/class-proddisp-admin.php:1677
 msgid "Layout and mode are required"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1708
+#: inc/admin/class-proddisp-admin.php:1748
 msgid "Icon class and name are required"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1718
+#: inc/admin/class-proddisp-admin.php:1758
 msgid "Invalid FontAwesome class format"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1729
+#: inc/admin/class-proddisp-admin.php:1769
 msgid "This icon already exists"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1747
+#: inc/admin/class-proddisp-admin.php:1787
 msgid "Custom icon added successfully"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1773
+#: inc/admin/class-proddisp-admin.php:1813
 msgid "Icon class is required"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1794
+#: inc/admin/class-proddisp-admin.php:1834
 msgid "Icon not found"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1803
+#: inc/admin/class-proddisp-admin.php:1843
 msgid "Custom icon removed successfully"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1885
+#: inc/admin/class-proddisp-admin.php:1925
 msgid "Integration saved successfully!"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1889
+#: inc/admin/class-proddisp-admin.php:1929
 msgid "Failed to save integration"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1916
 #: inc/admin/class-proddisp-admin.php:1956
+#: inc/admin/class-proddisp-admin.php:1996
 msgid "Invalid integration ID"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1925
+#: inc/admin/class-proddisp-admin.php:1965
 msgid "Integration deleted successfully!"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1929
+#: inc/admin/class-proddisp-admin.php:1969
 msgid "Failed to delete integration"
 msgstr ""
 
-#: inc/admin/class-proddisp-admin.php:1970
+#: inc/admin/class-proddisp-admin.php:2010
 msgid "Integration not found"
+msgstr ""
+
+#: inc/admin/class-proddisp-admin.php:2072
+msgid "Custom CSS saved"
 msgstr ""
 
 #: inc/admin/class-proddisp-recommendations.php:155
@@ -363,6 +383,8 @@ msgid "Invalid security token"
 msgstr ""
 
 #: inc/admin/class-proddisp-wishlist-settings.php:99
+#: inc/features/class-proddisp-wishlist-analytics.php:93
+#: inc/features/class-proddisp-wishlist-analytics.php:358
 msgid "Insufficient permissions"
 msgstr ""
 
@@ -393,14 +415,14 @@ msgstr ""
 
 #: inc/base/class-proddisp-layout-base.php:158
 #: inc/base/class-proddisp-layout-base.php:171
-#: inc/features/class-proddisp-compare.php:381
+#: inc/features/class-proddisp-compare.php:438
 #: inc/features/class-proddisp-wishlist.php:264
 #: inc/features/class-proddisp-wishlist.php:265
 msgid "Add to Wishlist"
 msgstr ""
 
 #: inc/base/class-proddisp-layout-base.php:170
-#: inc/features/class-proddisp-compare.php:381
+#: inc/features/class-proddisp-compare.php:437
 #: inc/features/class-proddisp-wishlist.php:264
 #: inc/features/class-proddisp-wishlist.php:265
 msgid "Remove from Wishlist"
@@ -412,17 +434,17 @@ msgstr ""
 msgid "Compare"
 msgstr ""
 
-#: inc/class-proddisp-assets.php:268 inc/class-proddisp-assets.php:279
+#: inc/class-proddisp-assets.php:278 inc/class-proddisp-assets.php:289
 #: inc/features/class-proddisp-wishlist.php:465
 msgid "Your wishlist is empty"
 msgstr ""
 
-#: inc/class-proddisp-assets.php:269 inc/class-proddisp-assets.php:280
+#: inc/class-proddisp-assets.php:279 inc/class-proddisp-assets.php:290
 #: inc/features/class-proddisp-wishlist.php:567
 msgid "Product added to cart!"
 msgstr ""
 
-#: inc/class-proddisp-assets.php:270 inc/class-proddisp-assets.php:281
+#: inc/class-proddisp-assets.php:280 inc/class-proddisp-assets.php:291
 msgid "An error occurred. Please try again."
 msgstr ""
 
@@ -445,12 +467,12 @@ msgstr ""
 msgid "Showcase ID \"%s\" not found. It may have been deleted."
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:245 inc/class-proddisp-shortcode.php:1391
+#: inc/class-proddisp-shortcode.php:245 inc/class-proddisp-shortcode.php:1407
 #: inc/layouts/caption/class-proddisp-caption.php:112
 #: inc/layouts/card/class-proddisp-grid-card.php:48
-#: inc/layouts/cta/class-proddisp-cta.php:41
+#: inc/layouts/cta/class-proddisp-cta.php:56
 #: inc/layouts/flip/class-proddisp-flip.php:46
-#: inc/layouts/grid/class-proddisp-grid.php:49
+#: inc/layouts/grid/class-proddisp-grid.php:80
 #: inc/layouts/list/class-proddisp-list.php:38
 msgid "No products found."
 msgstr ""
@@ -459,24 +481,24 @@ msgstr ""
 msgid "Invalid layout type."
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:391
+#: inc/class-proddisp-shortcode.php:392
 msgid "Previous"
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:392
+#: inc/class-proddisp-shortcode.php:393
 msgid "Next"
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:464
+#: inc/class-proddisp-shortcode.php:465
 #: inc/layouts/gallery/class-proddisp-gallery.php:123
 msgid "All"
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:1175
+#: inc/class-proddisp-shortcode.php:1191
 msgid "Invalid action"
 msgstr ""
 
-#: inc/class-proddisp-shortcode.php:1383
+#: inc/class-proddisp-shortcode.php:1399
 msgid "Invalid layout type"
 msgstr ""
 
@@ -577,13 +599,13 @@ msgid "Popularity"
 msgstr ""
 
 #: inc/elementor/class-proddisp-elementor-widget.php:263
-#: inc/features/class-proddisp-compare.php:408
+#: inc/features/class-proddisp-compare.php:398
 #: inc/layouts/table/class-proddisp-table.php:196
 msgid "Rating"
 msgstr ""
 
 #: inc/elementor/class-proddisp-elementor-widget.php:264
-#: inc/features/class-proddisp-compare.php:355
+#: inc/features/class-proddisp-compare.php:372
 #: inc/layouts/table/class-proddisp-table.php:191
 msgid "Price"
 msgstr ""
@@ -950,8 +972,8 @@ msgstr ""
 #: inc/features/class-proddisp-compare.php:136
 #: inc/features/class-proddisp-compare.php:169
 #: inc/features/class-proddisp-compare.php:224
-#: inc/features/class-proddisp-compare.php:462
-#: inc/features/class-proddisp-quickview.php:60
+#: inc/features/class-proddisp-compare.php:577
+#: inc/features/class-proddisp-quickview.php:51
 #: inc/features/class-proddisp-wishlist.php:324
 #: inc/features/class-proddisp-wishlist.php:366
 #: inc/features/class-proddisp-wishlist.php:394
@@ -973,72 +995,134 @@ msgstr ""
 msgid "Compare list cleared"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:309
+#: inc/features/class-proddisp-compare.php:313
 msgid "No products added to compare"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:322
+#: inc/features/class-proddisp-compare.php:327
 msgid "No valid products to compare"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:330
+#: inc/features/class-proddisp-compare.php:338
 #: inc/layouts/table/class-proddisp-table.php:186
 msgid "Product"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:345
+#: inc/features/class-proddisp-compare.php:355
 #: inc/layouts/table/class-proddisp-table.php:182
 msgid "Image"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:361
+#: inc/features/class-proddisp-compare.php:380
+msgid "Availability"
+msgstr ""
+
+#: inc/features/class-proddisp-compare.php:385
+#: inc/features/class-proddisp-quickview.php:189
+#: inc/features/class-proddisp-wishlist.php:510
+#: inc/layouts/list/class-proddisp-list.php:110
+#: inc/layouts/table/class-proddisp-table.php:299
+msgid "In Stock"
+msgstr ""
+
+#: inc/features/class-proddisp-compare.php:389
+#: inc/features/class-proddisp-quickview.php:196
+#: inc/features/class-proddisp-wishlist.php:515
+#: inc/layouts/list/class-proddisp-list.php:112
+#: inc/layouts/table/class-proddisp-table.php:301
+msgid "Out of Stock"
+msgstr ""
+
+#: inc/features/class-proddisp-compare.php:417
 #: inc/layouts/table/class-proddisp-table.php:206
 msgid "Actions"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:396
+#: inc/features/class-proddisp-compare.php:454
 msgid "Description"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:402
+#: inc/features/class-proddisp-compare.php:469
 msgid "SKU"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:404
-msgid "—"
-msgstr ""
-
-#: inc/features/class-proddisp-compare.php:420
+#: inc/features/class-proddisp-compare.php:481
 msgid "Weight"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:425
+#: inc/features/class-proddisp-compare.php:486
 msgid " "
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:434
+#: inc/features/class-proddisp-compare.php:497
 msgid "Dimensions"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:468
+#: inc/features/class-proddisp-compare.php:513
+msgid "Type"
+msgstr ""
+
+#: inc/features/class-proddisp-compare.php:525
+msgid "Categories"
+msgstr ""
+
+#: inc/features/class-proddisp-compare.php:546
+msgid "Tags"
+msgstr ""
+
+#: inc/features/class-proddisp-compare.php:583
 msgid "Product not found"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:472
+#: inc/features/class-proddisp-compare.php:587
 msgid "This product cannot be purchased"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:476
+#: inc/features/class-proddisp-compare.php:591
 msgid "This product is out of stock"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:487
+#: inc/features/class-proddisp-compare.php:602
 #, php-format
 msgid "%s has been added to your cart"
 msgstr ""
 
-#: inc/features/class-proddisp-compare.php:493
+#: inc/features/class-proddisp-compare.php:608
 msgid "Failed to add product to cart"
+msgstr ""
+
+#: inc/features/class-proddisp-quickview.php:123
+#, php-format
+msgid "View image %d"
+msgstr ""
+
+#: inc/features/class-proddisp-quickview.php:187
+#, php-format
+msgid "In Stock (%d available)"
+msgstr ""
+
+#: inc/features/class-proddisp-quickview.php:193
+msgid "Available on backorder"
+msgstr ""
+
+#: inc/features/class-proddisp-quickview.php:216
+msgid "SKU:"
+msgstr ""
+
+#: inc/features/class-proddisp-quickview.php:217
+msgid "N/A"
+msgstr ""
+
+#: inc/features/class-proddisp-quickview.php:224
+msgid "Category:"
+msgstr ""
+
+#: inc/features/class-proddisp-quickview.php:232
+msgid "Tags:"
+msgstr ""
+
+#: inc/features/class-proddisp-quickview.php:239
+msgid "View full details"
 msgstr ""
 
 #: inc/features/class-proddisp-shop-integration.php:56
@@ -1105,6 +1189,10 @@ msgstr ""
 msgid "Completely replace the default product grid"
 msgstr ""
 
+#: inc/features/class-proddisp-wishlist-analytics.php:367
+msgid "Analytics data cleared."
+msgstr ""
+
 #: inc/features/class-proddisp-wishlist.php:333
 #: inc/features/class-proddisp-wishlist.php:408
 msgid "Product removed from wishlist"
@@ -1121,18 +1209,6 @@ msgstr ""
 
 #: inc/features/class-proddisp-wishlist.php:481
 msgid "No valid products in your wishlist"
-msgstr ""
-
-#: inc/features/class-proddisp-wishlist.php:510
-#: inc/layouts/list/class-proddisp-list.php:110
-#: inc/layouts/table/class-proddisp-table.php:299
-msgid "In Stock"
-msgstr ""
-
-#: inc/features/class-proddisp-wishlist.php:515
-#: inc/layouts/list/class-proddisp-list.php:112
-#: inc/layouts/table/class-proddisp-table.php:301
-msgid "Out of Stock"
 msgstr ""
 
 #: inc/features/class-proddisp-wishlist.php:527
@@ -1154,7 +1230,7 @@ msgstr ""
 
 #: inc/layouts/caption/class-proddisp-caption.php:144
 #: inc/layouts/card/class-proddisp-grid-card.php:86
-#: inc/layouts/grid/class-proddisp-grid.php:81
+#: inc/layouts/grid/class-proddisp-grid.php:112
 msgid "Sale"
 msgstr ""
 
@@ -1163,9 +1239,9 @@ msgstr ""
 #: inc/layouts/category-tabs/class-proddisp-category-tabs.php:309
 #: inc/layouts/category-tabs/class-proddisp-category-tabs.php:367
 #: inc/layouts/gallery/class-proddisp-gallery.php:200
-#: inc/layouts/grid/class-proddisp-grid.php:99
+#: inc/layouts/grid/class-proddisp-grid.php:130
 #: inc/layouts/masonry/class-proddisp-grid-masonry.php:185
-#: inc/layouts/slider/class-proddisp-slider.php:133
+#: inc/layouts/slider/class-proddisp-slider.php:146
 #: inc/layouts/table/class-proddisp-table.php:244
 msgid "Product Image"
 msgstr ""
@@ -1205,7 +1281,8 @@ msgid "Your Product Display Pro v%s is incompatible with the new Product Display
 msgstr ""
 
 #: product-display.php:224
-msgid "🔄 Download Pro v"
+#, php-format
+msgid "🔄 Download Pro v%s+"
 msgstr ""
 
 #: product-display.php:227

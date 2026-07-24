@@ -830,10 +830,19 @@ class PRODDISP_Shortcode {
 		// Define available modes for each layout type.
 		$layout_classes = array(
 			'grid' => array(
-				'basic-grid'   => 'PRODDISP_Grid',
-				'basic-grid-2' => 'PRODDISP_Grid',
-				'basic-grid-3' => 'PRODDISP_Grid',
-				'default'      => 'PRODDISP_Grid',
+				'basic-grid'    => 'PRODDISP_Grid',
+				'basic-grid-7'  => 'PRODDISP_Grid',
+				'basic-grid-8'  => 'PRODDISP_Grid',
+				'basic-grid-11' => 'PRODDISP_Grid',
+				'basic-grid-2'  => 'PRODDISP_Grid',
+				'basic-grid-3'  => 'PRODDISP_Grid',
+				'basic-grid-4'  => 'PRODDISP_Grid',
+				'basic-grid-5'  => 'PRODDISP_Grid',
+				'basic-grid-6'  => 'PRODDISP_Grid',
+				'basic-grid-9'  => 'PRODDISP_Grid',
+				'basic-grid-10' => 'PRODDISP_Grid',
+				'basic-grid-12' => 'PRODDISP_Grid',
+				'default'       => 'PRODDISP_Grid',
 			),
 			'card_grid' => array(
 				'card-grid'    => 'PRODDISP_Card',
@@ -845,6 +854,9 @@ class PRODDISP_Shortcode {
 				'slider'       => 'PRODDISP_Slider',
 				'slider-2'     => 'PRODDISP_Slider',
 				'slider-3'     => 'PRODDISP_Slider',
+				'slider-4'     => 'PRODDISP_Slider',
+				'slider-5'     => 'PRODDISP_Slider',
+				'slider-6'     => 'PRODDISP_Slider',
 				'default'      => 'PRODDISP_Slider',
 			),
 			'masonry_grid' => array(
@@ -896,6 +908,9 @@ class PRODDISP_Shortcode {
 				'cta-layout'   => 'PRODDISP_CTA',
 				'cta-layout-2' => 'PRODDISP_CTA',
 				'cta-layout-3' => 'PRODDISP_CTA',
+				'cta-layout-4' => 'PRODDISP_CTA',
+				'cta-layout-5' => 'PRODDISP_CTA',
+				'cta-layout-6' => 'PRODDISP_CTA',
 				'default'      => 'PRODDISP_CTA',
 			),
 			'caption' => array(

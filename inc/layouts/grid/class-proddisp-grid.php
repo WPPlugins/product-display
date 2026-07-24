@@ -37,6 +37,37 @@ class PRODDISP_Grid extends PRODDISP_Layout_Base {
 			return $pro_result;
 		}
 
+		$pro_result = $this->handle_pro_layout_mode( 'basic-grid-4', 'PRODDISP_Pro_Grid', 'grid-locked-style-4.gif', $products );
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		
+		$pro_result = $this->handle_pro_layout_mode( 'basic-grid-5', 'PRODDISP_Pro_Grid', 'grid-locked-style-5.gif', $products );
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		
+		$pro_result = $this->handle_pro_layout_mode( 'basic-grid-6', 'PRODDISP_Pro_Grid', 'grid-locked-style-6.gif', $products );
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+
+		$pro_result = $this->handle_pro_layout_mode( 'basic-grid-9', 'PRODDISP_Pro_Grid', 'grid-locked-style-9.gif', $products );
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode( 'basic-grid-10', 'PRODDISP_Pro_Grid', 'grid-locked-style-10.gif', $products );
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode( 'basic-grid-12', 'PRODDISP_Pro_Grid', 'grid-locked-style-12.gif', $products );
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
 		// Original grid rendering for basic-grid (default)
 		$columns = absint($this->settings['columns'] ?? 4);
 		if ( $columns < 1 ) {

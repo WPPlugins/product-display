@@ -366,12 +366,15 @@ class PRODDISP_Assets {
 			return;
 		}
 
+		// Only output CSS for showcases that still exist
+		$existing_showcases = get_option( 'proddisp_saved_showcases', array() );
+
 		$combined = '';
 		foreach ( $all_css as $showcase_id => $css ) {
 			$showcase_id = absint( $showcase_id );
 			$css         = trim( $css );
-			if ( $showcase_id && $css ) {
-				$combined .= "\n/* Product Display — Showcase #" . $showcase_id . " */\n" . $css . "\n";
+			if ( $showcase_id && $css && isset( $existing_showcases[ $showcase_id ] ) ) {
+				$combined .= "\n/* PD — #" . $showcase_id . " */\n" . $css . "\n";
 			}
 		}
 
