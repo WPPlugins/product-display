@@ -226,7 +226,7 @@ class PRODDISP_Elementor {
 			PRODDISP_Wishlist::get_instance()->enqueue_scripts();
 		}
 
-		// Enqueue PRO assets if available
+		// Enqueue PRO assets if available pro plugin. Its not lock anything. Use pro plugin to load assets if pro found. 
 		if ( PRODDISP_Loader::is_pro_active() && class_exists('PRODDISP_PRO_Assets') ) {
 			PRODDISP_PRO_Assets::get_instance()->enqueue_frontend_assets();
 		}

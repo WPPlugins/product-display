@@ -209,7 +209,7 @@ class PRODDISP_Loader {
 
 
 	/**
-	 * Render locked layout for pro features.
+	 * Render locked layout UI.
 	 *
 	 * @param string $image_filename The locked layout image filename.
 	 * @return string HTML output for locked layout.

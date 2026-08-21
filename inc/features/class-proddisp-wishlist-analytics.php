@@ -92,9 +92,6 @@ class PRODDISP_Wishlist_Analytics {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Insufficient permissions', 'product-display' ) ) );
 		}
-		if ( ! PRODDISP_Loader::is_pro_active() ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Pro version required', 'product-display' ), 'pro_required' => true ) );
-		}
 
 		$period = isset( $_POST['period'] ) ? sanitize_text_field( wp_unslash( $_POST['period'] ) ) : '30';
 		$days   = absint( $period );
@@ -356,9 +353,6 @@ class PRODDISP_Wishlist_Analytics {
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Insufficient permissions', 'product-display' ) ) );
-		}
-		if ( ! PRODDISP_Loader::is_pro_active() ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Pro version required', 'product-display' ), 'pro_required' => true ) );
 		}
 
 		global $wpdb;

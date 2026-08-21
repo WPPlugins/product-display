@@ -164,7 +164,6 @@ class PRODDISP_Gutenberg {
 			'showcases' => $this->get_showcases_for_editor(),
 			'categories' => $this->get_product_categories(),
 			'adminUrl' => admin_url('admin.php?page=product-display'),
-			// 'upgradeUrl' => admin_url('admin.php?page=product-display-pricing'),
 			'upgradeUrl' => 'https://wpazleen.com/product-display/',
 			'isProActive' => PRODDISP_Loader::is_pro_active(),
 			'nonce' => wp_create_nonce('proddisp_gutenberg_nonce'),

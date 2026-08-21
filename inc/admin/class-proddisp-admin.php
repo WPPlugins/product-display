@@ -732,10 +732,7 @@ class PRODDISP_Admin {
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Security check failed', 'product-display' ) ) );
 		}
-		if ( ! PRODDISP_Loader::is_pro_active() ) {
-			wp_send_json_error( array( 'message' => __( 'Pro version required', 'product-display' ), 'pro_required' => true ) );
-		}
-
+		
 		$showcases = get_option( 'proddisp_saved_showcases', array() );
 
 		// Filter by specific IDs if provided
@@ -781,10 +778,7 @@ class PRODDISP_Admin {
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Security check failed', 'product-display' ) ) );
 		}
-		if ( ! PRODDISP_Loader::is_pro_active() ) {
-			wp_send_json_error( array( 'message' => __( 'Pro version required', 'product-display' ), 'pro_required' => true ) );
-		}
-
+		
 		if ( ! isset( $_POST['showcases'] ) ) {
 			wp_send_json_error( array( 'message' => __( 'No data provided', 'product-display' ) ) );
 		}
