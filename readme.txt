@@ -4,7 +4,7 @@ Tags: product grid, product table, product layout, product gallery, woocommerce 
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.5.1
+Stable tag: 2.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -329,6 +329,9 @@ Yes. Store Display is fully tested and compatible with WordPress 7.0 "Armstrong"
 == Changelog ==
 
 For the full changelog, see [headwayapp.co/product-display-changelog](https://headwayapp.co/product-display-changelog).
+
+= 2.5.2 - 03 October 2026 =
+* **Improved:** Regular maintenance and minor improvements
 
 = 2.5.1 - 21 August 2026 =
 - Fixed compatibility with WordPress 7.1
