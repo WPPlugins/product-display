@@ -117,6 +117,9 @@ class PRODDISP_Wishlist {
 			true
 		);
 
+		$checkout_url = function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' );
+		$wishlist_page_url = $this->get_wishlist_page_url();
+
 		// Enqueue additional assets if floating button is enabled
 		if ( PRODDISP_Wishlist_Settings::is_floating_button_enabled() ) {
 			// Enqueue sidebar CSS for floating button
@@ -138,18 +141,23 @@ class PRODDISP_Wishlist {
 
 			// Localize script with settings for floating button
 			$wishlist_settings = PRODDISP_Wishlist_Settings::get_frontend_settings();
+			$wishlist_settings['checkout_url'] = $checkout_url;
+			$wishlist_settings['wishlist_page_url'] = $wishlist_page_url;
 			wp_localize_script('proddisp-wishlist-sidebar', 'proddisp_wishlist_settings', $wishlist_settings);
 		}
 
 		wp_localize_script('proddisp-wishlist', 'proddisp_params', array(
 			'ajax_url' => admin_url('admin-ajax.php'),
 			'nonce' => wp_create_nonce('wcps-nonce'),
-			'currency_symbol' => get_woocommerce_currency_symbol(),
-			'wishlist_page_url' => $this->get_wishlist_page_url(),
+			'currency_symbol' => function_exists( 'get_woocommerce_currency_symbol' ) ? get_woocommerce_currency_symbol() : '$',
+			'wishlist_page_url' => $wishlist_page_url,
+			'checkout_url' => $checkout_url,
 		));
 
 		// Localize wishlist settings for frontend use
 		$wishlist_settings = PRODDISP_Wishlist_Settings::get_frontend_settings();
+		$wishlist_settings['checkout_url'] = $checkout_url;
+		$wishlist_settings['wishlist_page_url'] = $wishlist_page_url;
 		wp_localize_script('proddisp-wishlist', 'proddisp_wishlist_settings', $wishlist_settings);
 	}
 

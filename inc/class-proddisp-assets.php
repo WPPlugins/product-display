@@ -134,6 +134,18 @@ class PRODDISP_Assets {
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/css/shop-integration-frontend.css',
 					'deps' => [],
 				],
+				'wcps-cart-style' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-cart-style.min.css',
+					'deps' => [ 'wcps-font-awesome' ],
+				],
+				'wcps-filter-style' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-filter-style.min.css',
+					'deps' => [ 'wcps-font-awesome' ],
+				],
+				'wcps-wishlist-style' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-wishlist-style.min.css',
+					'deps' => [ 'wcps-font-awesome' ],
+				],
 			],
 			'scripts' => [
 				'wcps-admin-styles' => [
@@ -188,18 +200,16 @@ class PRODDISP_Assets {
 	public function register_admin_assets( $hook ) {
 
 		// Define allowed hooks for this plugin
-		$allowed_hooks = array(
-			'toplevel_page_product-display',
-		);
+		$is_plugin_page = ( $hook === 'toplevel_page_product-display' ) || ( strpos( $hook, 'product-display' ) !== false );
 
 		// Remove admin notices on our pages for cleaner interface
-		if ( in_array( $hook, $allowed_hooks ) ) {
+		if ( $is_plugin_page ) {
 			remove_all_actions( 'admin_notices' );
 			remove_all_actions( 'all_admin_notices' );
 		}
 
 		// Only load on plugin pages
-		if ( ! in_array( $hook, $allowed_hooks ) ) {
+		if ( ! $is_plugin_page ) {
 			return;
 		}
 
@@ -228,6 +238,8 @@ class PRODDISP_Assets {
 		$this->register_style('wcps-style-masonry');
 		$this->register_style('wcps-style-gallery');
 		$this->register_style('wcps-style-category-tabs');
+		$this->register_style('wcps-filter-style');
+		$this->register_style('wcps-cart-style');
 
 		// Frontend scripts for preview functionality
 		$this->register_script('wcps-scripts');

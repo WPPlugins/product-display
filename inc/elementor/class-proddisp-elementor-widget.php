@@ -272,7 +272,6 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 
 		$this->end_controls_section();
 
-		// Advanced Product Filtering Section (Pro Feature)
 		$this->start_controls_section(
 			'product_filtering_section',
 			array(
@@ -429,7 +428,6 @@ class PRODDISP_Elementor_Widget extends Widget_Base {
 
 		$this->end_controls_section();
 
-		// Display Options Section (Pro Feature)
 		$this->start_controls_section(
 			'display_options_section',
 			array(

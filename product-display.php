@@ -3,7 +3,7 @@
  * Plugin Name: Product Display
  * Plugin URI: https://wordpress.org/plugins/product-display
  * Description: Advanced product display with multiple layouts including Grid, Table with customization options.
- * Version: 2.5.2
+ * Version: 2.6.0
  * Requires at least: 5.9
  * Requires PHP: 7.2
  * Author: wpazleen
@@ -20,7 +20,7 @@ if ( ! defined('ABSPATH') ) {
 }
 
 // Define plugin constants.
-define('PRODDISP_VERSION', '2.5.2');
+define('PRODDISP_VERSION', '2.6.0');
 define('PRODDISP_MIN_PRO_VERSION', '1.2.2'); // Minimum required PRO version for compatibility
 define('PRODDISP_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_DIR', plugin_dir_path(__FILE__));
@@ -45,19 +45,20 @@ if ( ! function_exists( 'pd_fs' ) ) {
 			$pd_fs = fs_dynamic_init( array(
 				'id'                  => '19582',
 				'slug'                => 'product-display',
+				'premium_slug'        => 'product-display-pro',
 				'type'                => 'plugin',
 				'public_key'          => 'pk_5e7406cb0a5b592c68a76ad7b706c',
 				'is_premium'          => false,
 				'has_premium_version' => true,
-				'has_addons'          => false,
 				'has_paid_plans'      => true,
 				'is_org_compliant'    => true,
 				'menu'                => array(
 					'slug'           => 'product-display',
 					'first-path'     => 'admin.php?page=product-display',
-					'contact'    => false,
-					'support'        => false,
-					'account'        => false,
+					'network'        => true,
+					'pricing'        => true,
+					'contact'        => true,
+					'support'        => true,
 				),
 
 				'parallel_activation' => array(

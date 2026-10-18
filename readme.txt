@@ -1,30 +1,34 @@
 === StoreDisplay - Product Display Layouts for WooCommerce ===
-Contributors: wpazleen, sambyte
+Contributors: wpazleen
 Tags: product grid, product table, product layout, product gallery, woocommerce layout
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.5.2
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WooCommerce product layout plugin: 12+ layouts, wishlist analytics, product compare, quick view, shop page integration, and JSON export/import.
+WooCommerce product layout plugin: 12+ layouts, side cart drawer, express checkout, wishlist & cart analytics, product compare, quick view, shop page integration.
 
 == Description ==
 
-**Store Display** gives WooCommerce stores 12+ professional product layouts plus built-in wishlist analytics, product compare, quick view, direct shop page integration, layout cloning, and JSON export/import. One plugin instead of four or five.
+**Store Display** gives WooCommerce stores 12+ professional product layouts plus interactive side cart drawer with 1-click express checkout, customer auto-fill, built-in wishlist and cart analytics, product compare, quick view, direct shop page integration, layout cloning, and JSON export/import. One plugin instead of five or six.
 
-Most store owners end up installing separate plugins for product grids, wishlists, comparison tables, and quick view popups. Store Display replaces all of them. Build WooCommerce product grids, sliders, masonry galleries, flip cards, product tables, and animated showcase layouts, then assign them directly to your shop, category, and tag pages. No coding required.
-
-[youtube https://youtu.be/28-RfeD8Mjw]
+Most store owners end up installing separate plugins for product grids, side carts, fast checkout, wishlists, comparison tables, and quick view popups. Store Display replaces all of them. Build WooCommerce product grids, sliders, masonry galleries, flip cards, product tables, and animated showcase layouts, then assign them directly to your shop, category, and tag pages. No coding required.
 
 [Website](https://wpazleen.com/product-display/) | [Documentation](https://wpazleen.com/docs/) | [Pro Support](https://wpazleen.com/support/)
 
-**The only free WooCommerce layout plugin with built-in wishlist analytics, shop page integration, layout clone, and JSON export/import.**
+**The complete WooCommerce display suite: layouts, slide-out side cart drawer, 1-click checkout, wishlist & cart analytics, and shop page integration.**
 
-= What is included in the free version =
+= What is included in Store Display =
 
 - 12+ professional layouts: Product Grid, Card, Slider, Masonry, Product Gallery, Flip, Product Table, Product Showcase, Category Tabs, List, CTA, and Caption with 18+ hover effects
+- Slide-out Side Cart Drawer: floating cart launcher with live items counter, interactive drawer with quantity adjustment, item removal, subtotal calculation, and auto-open on Add to Cart
+- Express 1-Click Checkout: embedded direct checkout right inside the side cart drawer with customer auto-fill modal and required field validation
+- Free Shipping Progress Bar: dynamic goal threshold bar celebrating free shipping qualification
+- In-Cart Cross-Sells & Upsells: recommended product carousel inside the side cart
+- In-Cart Coupon Codes: coupon discount input and application directly inside the drawer
+- Side Cart Analytics Dashboard: drawer opens, item additions, cart removals, checkout conversion rate, and top added products table
 - Shop Page Integration: assign any layout to your shop, category, or tag pages using 8 position options, including replacing the default WooCommerce product grid entirely
 - Layout Clone: duplicate any saved layout with one click
 - Export and Import (JSON): move layouts between sites, ideal for agencies and developers
@@ -32,7 +36,8 @@ Most store owners end up installing separate plugins for product grids, wishlist
 - Wishlist Analytics Dashboard: activity trend chart, top wishlisted products, restock opportunities, top user insights, live feed, and retention rate tracking
 - Product Compare: side-by-side table with attributes, ratings, and direct Add to Cart
 - Quick View Popup: product details, image gallery, variation selection, and Add to Cart without leaving the page
-- AJAX Filtering: filter by category, price, tag, attribute, stock, and custom taxonomy without page reload
+- AJAX Filtering: filter by category, price, star rating, tag, attribute, stock, and custom taxonomy without page reload
+- Star Rating Filter: facet filter with dynamic URL synchronization (?rating_filter=) and 1-click Clear All
 - Elementor Widget with live preview
 - Gutenberg Block with settings panel
 - WooCommerce HPOS compatible
@@ -96,9 +101,35 @@ No other free WooCommerce product layout plugin includes a built-in wishlist ana
 - Variation selection (size, color, and other attributes)
 - Add to Cart and related products inside the quick view
 
+== Slide-Out Side Cart & 1-Click Express Checkout ==
+
+Transform your checkout conversion rates with an interactive sliding cart drawer and direct in-drawer checkout.
+
+- Floating Cart Launcher: customizable position (top/bottom/center, left/right), shapes, colors, and live item counter
+- Slide-out Cart Drawer: smooth sliding animation, item removal, quantity adjustment, subtotal calculations, and auto-open on Add to Cart
+- Express 1-Click Checkout: complete purchases directly inside the drawer without redirecting to standard checkout page
+- Customer Auto-Fill Details: remembers previous billing/shipping details and auto-populates checkout fields with 1 click
+- Free Shipping Progress Bar: live animated bar calculating remaining amount needed to qualify for free shipping
+- In-Cart Coupons: apply WooCommerce discount coupon codes right inside the drawer
+- Cross-Sells & Upsells: recommend related products inside the drawer to increase average order value (AOV)
+- Flexible Place Order Button: choose to display sticky footer checkout button, in-form WooCommerce button, or both
+
+== Side Cart Analytics Dashboard ==
+
+Understand shopper cart behavior and optimize conversions with built-in side cart analytics:
+
+- Drawer Open Tracking: monitor how often shoppers launch the cart drawer
+- Add to Cart Metrics: track product additions over time
+- Cart Removal Analysis: monitor abandoned items and drop-offs
+- Conversion Rate Estimator: measure drawer opens to completed checkouts ratio
+- Top Added Products: discover which products drive the most cart volume
+- Timeframe Filters: inspect analytics across 7, 30, 90, or 365 days with instant clear data controls
+
 == AJAX Product Filtering ==
 
 - Category, subcategory, and custom taxonomy filters
+- Star Rating facet filter with live count and dynamic URL query synchronization (?rating_filter=)
+- 1-Click Clear All filter button: immediately resets rating radio, active chips, and purges query parameters from URL
 - Price range slider (min and max)
 - Attribute filters: color, size, brand, and custom attributes
 - Tag, stock status, and on-sale filters
@@ -330,52 +361,21 @@ Yes. Store Display is fully tested and compatible with WordPress 7.0 "Armstrong"
 
 For the full changelog, see [headwayapp.co/product-display-changelog](https://headwayapp.co/product-display-changelog).
 
+= 2.6.0 - 18 October 2026 =
+- New: Interactive slide-out Side Cart Drawer with floating launcher button and live item counter
+- New: Express 1-Click Direct Checkout embedded directly inside the side cart drawer
+- New: Customer Auto-Fill Details feature saving previous billing & shipping information for 1-click checkout
+- New: Free Shipping Progress Bar with customizable threshold and celebration message
+- New: In-cart Coupon Code discount application directly inside the drawer
+- New: Cross-sell / Upsell product recommendations carousel inside the cart drawer
+- New: Side Cart Analytics Dashboard tracking drawer opens, item additions, checkouts, and conversion rate
+- New: Star rating facet filter with URL state synchronization and 1-click Clear All functionality
+- New: Redesigned high-converting Pro Upgrade modal with keyboard accessibility, focus trap, and responsive styling
+- New: Build optimization scripts (build-rmap, clear-map) to clean sourcemaps from production builds
+- Improved: Responsive checkout field validation with inline required field error indicators
+- Improved: Theme compatibility for WooCommerce Place Order button placement with sticky footer support
+
 = 2.5.2 - 03 October 2026 =
 * **Improved:** Regular maintenance and minor improvements
 
-= 2.5.1 - 21 August 2026 =
-- Fixed compatibility with WordPress 7.1
-- Fixed layout customization issues in Elementor
-
-= 2.5.0 - 13 June 2026 =
-- Fixed custom CSS styling issues on the frontend
-- Added 12 new layouts across Grid, Slider, and CTA types:
-  - Grid: Editorial Magazine, OLED Dark Showcase, Polaroid/Scrapbook, Aurora Glassmorphism, Glassmorphism Dark, Warm Minimal Ivory
-  - Slider: Neubrutalism Bold Commerce, Aurora UI Dark, Organic Editorial/Warm Card
-  - CTA: Glassmorphism Dark, Bento Editorial, Aurora Magazine
-
-= 2.4.0 - 05 June 2026 =
-- New Custom CSS field to override layout styles
-- Fixed styling issues in Quick View and Compare features
-- Added compatibility with WordPress 7.0
-
-= 2.3.0 - 25 Apr 2026 =
-- Introduced Wishlist Activity Trend, Most Wishlisted Products, Top Users, and Restock Opportunities dashboard
-- Added Export and Import Layout feature for JSON data portability
-
-= 2.2.3 - 15 Feb 2026 =
-- Fixed editor style changes getting stuck
-
-= 2.2.2 - 15 Feb 2026 =
-- Improved layout styles and UX
-- Fixed variable product button conflict with Add to Cart
-- Fixed Recommended page loading issues
-
-= 2.2.1 - 12 Feb 2026 =
-- Fixed license activation issues
-
-= 2.2.0 - 25 Dec 2025 =
-- Introduced new Shop Page Layout Selector
-- Updated Freemius SDK
-- Enhanced Compare feature with Add to Wishlist support
-- Fixed load_plugin_textdomain issues
-
-= 2.1.0 - 13 Dec 2025 =
-- Introduced Advanced Wishlist system
-
-= 2.0.0 - 01 Nov 2025 =
-- Fully revamped using React
-- Introduced 18 new Caption layouts
-
-= 1.0.0 - 20 June 2025 =
-- Initial stable release
+For older entries, see the [changelog.txt file](https://plugins.svn.wordpress.org/product-display/trunk/changelog.txt) in the plugin repository.

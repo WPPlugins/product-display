@@ -118,6 +118,16 @@ class PRODDISP_Admin {
 			array( $this, 'render_main_page' )
 		);
 
+		// Add submenu for Side Cart Settings
+		add_submenu_page(
+			'product-display',
+			__('Side Cart', 'product-display'),
+			__('Side Cart', 'product-display'),
+			'manage_options',
+			'product-display&view=cart',
+			array( $this, 'render_main_page' )
+		);
+
 		// Add submenu for Get Started
 		add_submenu_page(
 			'product-display',
@@ -183,6 +193,8 @@ class PRODDISP_Admin {
 			$initial_view = 'get-started';
 		} elseif ( $view === 'wishlist' ) {
 			$initial_view = 'wishlist';
+		} elseif ( $view === 'cart' || $view === 'side-cart' ) {
+			$initial_view = 'cart';
 		} elseif ( $view === 'shop-integration' ) {
 			$initial_view = 'shop-integration';
 		} elseif ( $view === 'custom-css' ) {
@@ -457,6 +469,21 @@ class PRODDISP_Admin {
 		// Gradient/complex background field
 		if ( isset( $data['caption_hover_bg'] ) ) {
 			$sanitized['caption_hover_bg'] = $this->sanitize_css_field( $data['caption_hover_bg'] );
+		}
+
+		// Preserve and sanitize all filter attributes
+		foreach ( $data as $key => $value ) {
+			if ( strpos( $key, 'filter_' ) === 0 ) {
+				if ( is_array( $value ) ) {
+					$sanitized[ $key ] = map_deep( $value, 'sanitize_text_field' );
+				} elseif ( is_bool( $value ) ) {
+					$sanitized[ $key ] = $value ? 'yes' : 'no';
+				} elseif ( strpos( $key, '_color' ) !== false || strpos( $key, '_bg' ) !== false ) {
+					$sanitized[ $key ] = $this->sanitize_color_field( $value );
+				} else {
+					$sanitized[ $key ] = sanitize_text_field( $value );
+				}
+			}
 		}
 
 		return $sanitized;
@@ -1572,7 +1599,13 @@ class PRODDISP_Admin {
 			$atts['custom_class'] = $showcase_data['custom_class'];
 		}
 
-		// Add more attributes as needed...
+		// Preserve all filter attributes
+		foreach ( $showcase_data as $key => $val ) {
+			if ( strpos( $key, 'filter_' ) === 0 || $key === 'name' || $key === 'id' ) {
+				$atts[ $key ] = $val;
+			}
+		}
+
 		return $atts;
 	}
 

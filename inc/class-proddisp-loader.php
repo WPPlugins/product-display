@@ -68,6 +68,7 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/category-tabs/class-proddisp-category-tabs.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/cta/class-proddisp-cta.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/caption/class-proddisp-caption.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/filter/class-proddisp-filter.php';
 
 		// Include shortcode class
 		require_once PRODDISP_PLUGIN_DIR . 'inc/class-proddisp-shortcode.php';
@@ -78,9 +79,13 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-wishlist.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-wishlist-analytics.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-shop-integration.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-filter-engine.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-cart.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-cart-analytics.php';
 
-		// Include wishlist settings (needed for both frontend and admin)
+		// Include settings
 		require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-wishlist-settings.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-cart-settings.php';
 
 		if ( is_admin() ) {
 			require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-admin.php';
@@ -109,9 +114,12 @@ class PRODDISP_Loader {
 		// Initialize features
 		PRODDISP_Compare::get_instance();
 		PRODDISP_Quickview::get_instance();
+		PRODDISP_Filter_Engine::get_instance();
+		PRODDISP_Cart_Settings::get_instance();
 		
-		// Initialize wishlist after WordPress is fully loaded
+		// Initialize wishlist and cart after WordPress is fully loaded
 		add_action('wp_loaded', array( $this, 'init_wishlist' ));
+		add_action('wp_loaded', array( $this, 'init_cart' ));
 		
 		PRODDISP_Shop_Integration::get_instance();
 
@@ -132,6 +140,21 @@ class PRODDISP_Loader {
 
 		// Add plugin action links.
 		add_filter('plugin_action_links_' . PRODDISP_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ));
+	}
+
+	/**
+	 * Initialize cart feature.
+	 */
+	public function init_cart() {
+		PRODDISP_Cart::get_instance();
+		PRODDISP_Cart_Analytics::get_instance();
+
+		// Ensure analytics table exists
+		$cart_db_ver = get_option( 'proddisp_cart_analytics_db_version', '0' );
+		if ( version_compare( $cart_db_ver, '1.0', '<' ) ) {
+			PRODDISP_Cart_Analytics::create_table();
+			update_option( 'proddisp_cart_analytics_db_version', '1.0' );
+		}
 	}
 
 	/**

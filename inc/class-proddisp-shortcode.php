@@ -36,10 +36,25 @@ class PRODDISP_Shortcode {
 	 */
 	public function __construct() {
 		add_shortcode('product_display', array( $this, 'render_shortcode' ));
+		add_shortcode('product_filter', array( $this, 'render_filter_shortcode' ));
 
 		// Add AJAX handlers for pagination and filtering
 		add_action('wp_ajax_proddisp_load_products', array( $this, 'ajax_load_products' ));
 		add_action('wp_ajax_nopriv_proddisp_load_products', array( $this, 'ajax_load_products' ));
+	}
+
+	/**
+	 * Render the product filter shortcode.
+	 *
+	 * @param array $atts Shortcode attributes.
+	 * @return string HTML output.
+	 */
+	public function render_filter_shortcode( $atts ) {
+		if ( ! is_array( $atts ) ) {
+			$atts = array();
+		}
+		$atts['layout'] = 'filter';
+		return $this->render_shortcode( $atts );
 	}
 
 	/**
@@ -86,7 +101,15 @@ class PRODDISP_Shortcode {
 		}
 
 		// Enqueue required assets.
-		PRODDISP_Assets::get_instance()->enqueue_frontend_assets();
+		// Preserve filter_* attributes before shortcode_atts strips them
+		$filter_atts = array();
+		if ( is_array( $atts ) ) {
+			foreach ( $atts as $k => $v ) {
+				if ( strpos( $k, 'filter_' ) === 0 ) {
+					$filter_atts[ $k ] = $v;
+				}
+			}
+		}
 
 		// Parse attributes with defaults
 		$atts = shortcode_atts(array(
@@ -203,6 +226,30 @@ class PRODDISP_Shortcode {
 			// Custom CSS class
 			'custom_class' => '',
 		), $atts, 'product_display');
+
+		// Restore preserved filter_* attributes
+		foreach ( $filter_atts as $k => $v ) {
+			$atts[ $k ] = $v;
+		}
+
+		// Enqueue required assets
+		PRODDISP_Assets::get_instance()->enqueue_frontend_assets();
+
+		// Handle filter layout directly
+		if ( 'filter' === $atts['layout'] ) {
+			require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/filter/class-proddisp-filter.php';
+			PRODDISP_Assets::get_instance()->enqueue_frontend_assets();
+			wp_enqueue_style( 'proddisp-filter-style', PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-filter-style.min.css', array(), PRODDISP_VERSION );
+			wp_enqueue_script( 'proddisp-filter', PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-filter.min.js', array( 'jquery' ), PRODDISP_VERSION, true );
+			wp_localize_script( 'proddisp-filter', 'proddisp_filter_params', array(
+				'ajax_url'        => admin_url( 'admin-ajax.php' ),
+				'nonce'           => wp_create_nonce( 'wcps-nonce' ),
+				'currency_symbol' => get_woocommerce_currency_symbol(),
+			) );
+
+			$filter_obj = new PRODDISP_Filter( $atts );
+			return $filter_obj->render();
+		}
 
 		// Conditionally enqueue FontAwesome based on shortcode settings
 		PRODDISP_Assets::get_instance()->maybe_enqueue_fontawesome_for_shortcode($atts);
@@ -663,6 +710,7 @@ class PRODDISP_Shortcode {
 		}
 		if ( isset($atts['product_flex']) && $atts['product_flex'] !== '' ) {
 			$css_vars[] = '--wcps-product-flex: ' . sanitize_text_field($atts['product_flex']);
+			$css_vars[] = '--wcps-product-flex-direction: ' . sanitize_text_field($atts['product_flex']);
 		}
 		if ( isset($atts['product_content_background']) && $atts['product_content_background'] !== '' ) {
 			$css_vars[] = '--wcps-product-content-background: ' . sanitize_hex_color($atts['product_content_background']);
@@ -935,6 +983,13 @@ class PRODDISP_Shortcode {
 				'matrix-rain'            => 'PRODDISP_Caption',
 				'default'                => 'PRODDISP_Caption',
 			),
+			'filter' => array(
+				'vertical-filter'   => 'PRODDISP_Filter',
+				'horizontal-filter' => 'PRODDISP_Filter',
+				'accordion-filter'  => 'PRODDISP_Filter',
+				'offcanvas-filter'  => 'PRODDISP_Filter',
+				'default'           => 'PRODDISP_Filter',
+			),
 		);
 
 		// Check if the layout type exists.
@@ -1074,6 +1129,13 @@ class PRODDISP_Shortcode {
 		foreach ( $mapping as $form_field => $att_name ) {
 			if ( isset($settings[ $form_field ]) ) {
 				$atts[ $att_name ] = $settings[ $form_field ];
+			}
+		}
+
+		// Preserve all filter_* settings
+		foreach ( $settings as $k => $v ) {
+			if ( strpos( $k, 'filter_' ) === 0 ) {
+				$atts[ $k ] = $v;
 			}
 		}
 
