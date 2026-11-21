@@ -41,7 +41,7 @@
         "product_badge_background": "rgb(54, 182, 217)",
         "product_badge_font_color": "#ffffff",
         "product_badge_text_align": "center",
-        "product_badge_position": "absolute",
+        "product_badge_position": "default",
         "product_badge_top": "5px",
         "product_badge_right": "5px",
         "product_badge_left": "auto",
@@ -54,7 +54,7 @@
         "product_actions_outer_width": "100%",
         "button_font_size": "14px",
         "button_inside_width": "auto",
-        "button_padding": "8px 12",
+        "button_padding": "8px 12px",
         "button_margin": "0",
         "button_border": "1px solid #ddd",
         "button_hover_border": "1px solid #ccc",
@@ -69,7 +69,7 @@
         "description_color": "#23282d",
         "price_color": "#0170B9",
         "star_color": "#ffc107",
-        "box_shadow": "light",
+        "box_shadow": "default",
         "border_style": "solid",
         "border_width": 1,
         "border_color": "#eeeeee",
@@ -132,7 +132,15 @@
             "button_style": "rounded",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "button_font_size": "16px",
+            "button_border_radius": "20",
+            "product_badge_font_size": "14px",
+            "product_badge_font_weight": "600",
+            "product_badge_text_transform": "capitalize",
+            "product_badge_padding": "5",
+            "product_badge_border_radius": "20",
+            "product_badge_margin": "5"
         },
         "basic-grid-2": {
             "columns": 3,
@@ -160,7 +168,15 @@
             "button_style": "square",
             "image_aspect_ratio": "4:3",
             "title_size": "18px",
-            "price_size": "16px"
+            "price_size": "16px",
+            "button_font_size": "16px",
+            "button_border_radius": "20",
+            "product_badge_font_size": "14px",
+            "product_badge_font_weight": "600",
+            "product_badge_text_transform": "capitalize",
+            "product_badge_padding": "5",
+            "product_badge_border_radius": "20",
+            "product_badge_margin": "5"
         },
         "basic-grid-3": {
             "columns": 3,
@@ -188,7 +204,15 @@
             "button_style": "minimal",
             "image_aspect_ratio": "1:1",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "button_font_size": "14px",
+            "button_border_radius": "50",
+            "product_badge_font_size": "14px",
+            "product_badge_font_weight": "600",
+            "product_badge_text_transform": "capitalize",
+            "product_badge_padding": "5",
+            "product_badge_border_radius": "20",
+            "product_badge_margin": "5"
         },
         "basic-grid-4": {
             "columns": 2,
@@ -217,7 +241,17 @@
             "image_aspect_ratio": "3:4",
             "title_size": "17px",
             "price_size": "20px",
-            "show_quickview": "no"
+            "show_quickview": "no",
+            "button_font_size": "14px",
+            "button_border_radius": "6",
+            "product_badge_font_size": "11px",
+            "product_badge_font_weight": "700",
+            "product_badge_text_transform": "uppercase",
+            "product_badge_padding": "4px 10px",
+            "product_badge_border_radius": "2",
+            "product_badge_margin": "10",
+            "border_width": "0",
+            "product_content_padding": "22px 22px 18px"
         },
         "basic-grid-5": {
             "columns": 3,
@@ -245,7 +279,16 @@
             "button_style": "minimal",
             "image_aspect_ratio": "4:3",
             "title_size": "14px",
-            "price_size": "16px"
+            "price_size": "16px",
+            "button_font_size": "14px",
+            "button_border_radius": "8",
+            "product_badge_font_size": "10px",
+            "product_badge_font_weight": "700",
+            "product_badge_text_transform": "uppercase",
+            "product_badge_padding": "3px 9px",
+            "product_badge_border_radius": "20",
+            "product_badge_margin": "10",
+            "product_content_padding": "14px 16px 16px"
         },
         "basic-grid-6": {
             "columns": 3,
@@ -273,7 +316,17 @@
             "button_style": "rounded",
             "image_aspect_ratio": "1:1",
             "title_size": "14px",
-            "price_size": "15px"
+            "price_size": "15px",
+            "button_font_size": "13px",
+            "button_border_radius": "50",
+            "product_badge_font_size": "9px",
+            "product_badge_font_weight": "700",
+            "product_badge_text_transform": "uppercase",
+            "product_badge_padding": "5px 10px",
+            "product_badge_border_radius": "10",
+            "product_badge_margin": "12",
+            "border_width": "0",
+            "product_content_padding": "12px 6px 4px"
         },
         "basic-grid-7": {
             "columns": 3,
@@ -301,7 +354,16 @@
             "button_style": "rounded",
             "image_aspect_ratio": "3:4",
             "title_size": "15px",
-            "price_size": "16px"
+            "price_size": "16px",
+            "button_font_size": "13px",
+            "button_border_radius": "50",
+            "product_badge_font_size": "9px",
+            "product_badge_font_weight": "700",
+            "product_badge_text_transform": "uppercase",
+            "product_badge_padding": "5px 10px",
+            "product_badge_border_radius": "0",
+            "product_badge_margin": "12",
+            "product_content_padding": "18px 16px 14px"
         },
         "basic-grid-8": {
             "columns": 3,
@@ -328,7 +390,17 @@
             "button_style": "square",
             "image_aspect_ratio": "4:3",
             "title_size": "15px",
-            "price_size": "20px"
+            "price_size": "20px",
+            "button_font_size": "14px",
+            "button_border_radius": "0",
+            "product_badge_font_size": "9px",
+            "product_badge_font_weight": "900",
+            "product_badge_text_transform": "uppercase",
+            "product_badge_padding": "4px 8px",
+            "product_badge_border_radius": "0",
+            "product_badge_margin": "12",
+            "border_width": "3",
+            "product_content_padding": "14px 14px 10px 20px"
         },
         "basic-grid-9": {
             "columns": 3,
@@ -356,7 +428,16 @@
             "button_style": "rounded",
             "image_aspect_ratio": "1:1",
             "title_size": "14px",
-            "price_size": "16px"
+            "price_size": "16px",
+            "button_font_size": "13px",
+            "button_border_radius": "10",
+            "product_badge_font_size": "9px",
+            "product_badge_font_weight": "700",
+            "product_badge_text_transform": "uppercase",
+            "product_badge_padding": "4px 10px",
+            "product_badge_border_radius": "20",
+            "product_badge_margin": "10",
+            "product_content_padding": "14px 16px 12px"
         },
         "basic-grid-10": {
             "columns": 3,
@@ -384,7 +465,16 @@
             "button_style": "rounded",
             "image_aspect_ratio": "4:3",
             "title_size": "14px",
-            "price_size": "16px"
+            "price_size": "16px",
+            "button_font_size": "13px",
+            "button_border_radius": "8",
+            "product_badge_font_size": "10px",
+            "product_badge_font_weight": "700",
+            "product_badge_text_transform": "uppercase",
+            "product_badge_padding": "4px 10px",
+            "product_badge_border_radius": "999",
+            "product_badge_margin": "10",
+            "product_content_padding": "14px 16px 16px"
         },
         "basic-grid-11": {
             "columns": 3,
@@ -415,7 +505,17 @@
             "price_size": "15px",
             "show_wishlist": "no",
             "show_quickview": "no",
-            "show_compare": "no"
+            "show_compare": "no",
+            "button_font_size": "11px",
+            "button_border_radius": "999",
+            "product_badge_font_size": "9px",
+            "product_badge_font_weight": "700",
+            "product_badge_text_transform": "uppercase",
+            "product_badge_padding": "4px 10px",
+            "product_badge_border_radius": "2",
+            "product_badge_margin": "10",
+            "button_padding": "0 14px",
+            "product_content_padding": "16px 14px 18px"
         },
         "basic-grid-12": {
             "columns": 2,
@@ -445,7 +545,16 @@
             "title_size": "13px",
             "price_size": "16px",
             "show_quickview": "no",
-            "show_wishlist": "no"
+            "show_wishlist": "no",
+            "button_font_size": "14px",
+            "button_border_radius": "4",
+            "product_badge_font_size": "9px",
+            "product_badge_font_weight": "800",
+            "product_badge_text_transform": "uppercase",
+            "product_badge_padding": "3px 8px",
+            "product_badge_border_radius": "2",
+            "product_badge_margin": "10",
+            "product_content_padding": "12px 14px 16px"
         },
         "gallery": {
             "columns": 3,
@@ -473,7 +582,12 @@
             "button_style": "rounded",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "border_width": "1",
+            "product_content_padding": "15",
+            "button_font_size": "16px",
+            "button_padding": "0",
+            "button_border_radius": "50"
         },
         "gallery-2": {
             "columns": 3,
@@ -501,7 +615,12 @@
             "button_style": "square",
             "image_aspect_ratio": "4:3",
             "title_size": "18px",
-            "price_size": "16px"
+            "price_size": "16px",
+            "border_width": "1",
+            "product_content_padding": "15",
+            "button_font_size": "16px",
+            "button_padding": "0",
+            "button_border_radius": "50"
         },
         "gallery-3": {
             "columns": 3,
@@ -529,7 +648,12 @@
             "button_style": "minimal",
             "image_aspect_ratio": "1:1",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "border_width": "1",
+            "product_content_padding": "15",
+            "button_font_size": "16px",
+            "button_padding": "0",
+            "button_border_radius": "50"
         },
         "cta-layout": {
             "columns": 2,
@@ -558,7 +682,15 @@
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
             "price_size": "14px",
-            "show_addtocart": "no"
+            "show_addtocart": "no",
+            "product_content_padding": "25px",
+            "product_image_width": "40%",
+            "title_weight": "700",
+            "price_weight": "800",
+            "star_size": "16px",
+            "button_border_radius": "8px",
+            "button_font_size": "15px",
+            "button_padding": "14px 20px"
         },
         "cta-layout-2": {
             "columns": 2,
@@ -587,7 +719,15 @@
             "image_aspect_ratio": "1:1",
             "title_size": "14px",
             "price_size": "12px",
-            "show_addtocart": "no"
+            "show_addtocart": "no",
+            "product_content_padding": "30px",
+            "product_image_width": "40%",
+            "title_weight": "800",
+            "price_weight": "800",
+            "star_size": "16px",
+            "button_border_radius": "12px",
+            "button_font_size": "16px",
+            "button_padding": "16px 24px"
         },
         "cta-layout-3": {
             "columns": 3,
@@ -616,7 +756,17 @@
             "image_aspect_ratio": "1:1",
             "title_size": "14px",
             "price_size": "12px",
-            "show_addtocart": "no"
+            "show_addtocart": "no",
+            "grid_gap": "30px",
+            "container_padding": "20",
+            "product_image_height": "240px",
+            "product_content_padding": "24px",
+            "title_weight": "700",
+            "price_weight": "800",
+            "star_size": "16px",
+            "button_border_radius": "16px",
+            "button_font_size": "16px",
+            "button_padding": "14px 20px"
         },
         "cta-layout-4": {
             "columns": 2,
@@ -645,7 +795,16 @@
             "image_aspect_ratio": "4:3",
             "title_size": "19px",
             "price_size": "26px",
-            "show_addtocart": "no"
+            "show_addtocart": "no",
+            "grid_gap": "28px",
+            "container_padding": "20",
+            "product_image_width": "46%",
+            "product_content_padding": "28px 24px",
+            "title_weight": "700",
+            "price_weight": "800",
+            "button_border_radius": "12px",
+            "button_font_size": "14px",
+            "button_padding": "13px 22px"
         },
         "cta-layout-5": {
             "columns": 3,
@@ -674,7 +833,17 @@
             "image_aspect_ratio": "4:3",
             "title_size": "17px",
             "price_size": "22px",
-            "show_addtocart": "no"
+            "show_addtocart": "no",
+            "grid_gap": "24px",
+            "container_padding": "20",
+            "border_width": "0",
+            "product_image_height": "220px",
+            "product_content_padding": "20px",
+            "title_weight": "700",
+            "price_weight": "800",
+            "button_border_radius": "14px",
+            "button_font_size": "14px",
+            "button_padding": "13px 18px"
         },
         "cta-layout-6": {
             "columns": 2,
@@ -703,7 +872,16 @@
             "image_aspect_ratio": "16:9",
             "title_size": "20px",
             "price_size": "28px",
-            "show_addtocart": "no"
+            "show_addtocart": "no",
+            "grid_gap": "26px",
+            "container_padding": "20",
+            "product_image_width": "52%",
+            "product_content_padding": "30px 26px",
+            "title_weight": "800",
+            "price_weight": "800",
+            "button_border_radius": "14px",
+            "button_font_size": "15px",
+            "button_padding": "14px 22px"
         },
         "list-layout": {
             "columns": 2,
@@ -735,7 +913,15 @@
             "show_addtocart": "no",
             "show_quickview": "no",
             "compare_display_mode": "icon_text",
-            "wishlist_display_mode": "icon_text"
+            "wishlist_display_mode": "icon_text",
+            "product_content_padding": "20px",
+            "desc_size": "14px",
+            "button_border_radius": "50%",
+            "button_font_size": "16px",
+            "button_padding": "0",
+            "image_border_radius": "12px",
+            "border_width": "1px",
+            "container_margin": "30px 0"
         },
         "list-layout-2": {
             "columns": 2,
@@ -767,7 +953,13 @@
             "show_addtocart": "no",
             "show_quickview": "no",
             "compare_display_mode": "icon_only",
-            "wishlist_display_mode": "icon_only"
+            "wishlist_display_mode": "icon_only",
+            "product_content_padding": "0",
+            "grid_gap": "25px",
+            "image_border_radius": "50%",
+            "border_width": "0",
+            "button_border_radius": "50%",
+            "container_margin": "30px 0"
         },
         "list-layout-3": {
             "columns": 2,
@@ -799,7 +991,13 @@
             "show_addtocart": "no",
             "show_quickview": "no",
             "compare_display_mode": "icon_only",
-            "wishlist_display_mode": "icon_only"
+            "wishlist_display_mode": "icon_only",
+            "product_content_padding": "0",
+            "desc_size": "13px",
+            "grid_gap": "2px",
+            "image_border_radius": "12px",
+            "button_border_radius": "8px",
+            "container_margin": "30px 0"
         },
         "card-grid": {
             "columns": 3,
@@ -827,7 +1025,13 @@
             "button_style": "square",
             "image_aspect_ratio": "4:3",
             "title_size": "18px",
-            "price_size": "16px"
+            "price_size": "16px",
+            "border_width": "0",
+            "button_font_size": "18px",
+            "button_padding": "0",
+            "button_border_radius": "25",
+            "image_border_radius": "0",
+            "product_image_height": "auto"
         },
         "card-grid-2": {
             "columns": 3,
@@ -855,7 +1059,13 @@
             "button_style": "rounded",
             "image_aspect_ratio": "16:9",
             "title_size": "20px",
-            "price_size": "18px"
+            "price_size": "18px",
+            "border_width": "0",
+            "button_font_size": "18px",
+            "button_padding": "0",
+            "button_border_radius": "25",
+            "image_border_radius": "0",
+            "product_image_height": "auto"
         },
         "card-grid-3": {
             "columns": 3,
@@ -883,7 +1093,13 @@
             "button_style": "minimal",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "border_width": "0",
+            "button_font_size": "18px",
+            "button_padding": "0",
+            "button_border_radius": "25",
+            "image_border_radius": "0",
+            "product_image_height": "auto"
         },
         "flip-layout": {
             "columns": 3,
@@ -911,7 +1127,15 @@
             "button_style": "minimal",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "grid_gap": "25px",
+            "product_content_padding": "30px",
+            "title_weight": "800",
+            "price_weight": "900",
+            "star_size": "18px",
+            "button_border_radius": "15px",
+            "button_font_size": "16px",
+            "button_padding": "16px 24px"
         },
         "flip-layout-2": {
             "columns": 3,
@@ -939,7 +1163,16 @@
             "button_style": "minimal",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "container_padding": "20",
+            "grid_gap": "25px",
+            "product_content_padding": "30px",
+            "title_weight": "800",
+            "price_weight": "900",
+            "star_size": "18px",
+            "button_border_radius": "15px",
+            "button_font_size": "16px",
+            "button_padding": "16px 24px"
         },
         "flip-layout-3": {
             "columns": 3,
@@ -967,7 +1200,16 @@
             "button_style": "minimal",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "container_padding": "20",
+            "grid_gap": "25px",
+            "product_content_padding": "30px",
+            "title_weight": "800",
+            "price_weight": "900",
+            "star_size": "18px",
+            "button_border_radius": "15px",
+            "button_font_size": "16px",
+            "button_padding": "16px 24px"
         },
         "flip-layout-4": {
             "columns": 3,
@@ -995,7 +1237,16 @@
             "button_style": "minimal",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "container_padding": "20",
+            "grid_gap": "25px",
+            "product_content_padding": "30px",
+            "title_weight": "800",
+            "price_weight": "900",
+            "star_size": "18px",
+            "button_border_radius": "15px",
+            "button_font_size": "16px",
+            "button_padding": "16px 24px"
         },
         "flip-layout-5": {
             "columns": 3,
@@ -1023,7 +1274,17 @@
             "button_style": "minimal",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "grid_gap": "25px",
+            "container_padding": "20",
+            "border_width": "0",
+            "product_content_padding": "35px",
+            "title_weight": "800",
+            "price_weight": "900",
+            "star_size": "20px",
+            "button_border_radius": "50px",
+            "button_font_size": "16px",
+            "button_padding": "18px 30px"
         },
         "masonry-grid": {
             "columns": 4,
@@ -1051,7 +1312,11 @@
             "button_style": "minimal",
             "image_aspect_ratio": "auto",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "border_width": "1",
+            "button_font_size": "16px",
+            "button_padding": "0",
+            "button_border_radius": "50"
         },
         "masonry-grid-2": {
             "columns": 3,
@@ -1079,7 +1344,11 @@
             "button_style": "rounded",
             "image_aspect_ratio": "auto",
             "title_size": "18px",
-            "price_size": "16px"
+            "price_size": "16px",
+            "border_width": "1",
+            "button_font_size": "16px",
+            "button_padding": "0",
+            "button_border_radius": "50"
         },
         "masonry-grid-3": {
             "columns": 5,
@@ -1107,7 +1376,16 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "border_width": "0",
+            "button_font_size": "12px",
+            "button_padding": "0",
+            "button_border_radius": "0",
+            "product_content_padding": "18px 15px 15px",
+            "title_weight": "500",
+            "price_weight": "400",
+            "desc_size": "13px",
+            "star_size": "11px"
         },
         "showcase": {
             "columns": 4,
@@ -1135,7 +1413,15 @@
             "button_style": "rounded",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "container_margin": "30px 0",
+            "product_content_padding": "20px",
+            "image_border_radius": "4px",
+            "grid_gap": "10px",
+            "button_border_radius": "25px",
+            "button_font_size": "14px",
+            "button_padding": "12px 20px",
+            "container_padding": "0"
         },
         "showcase-2": {
             "columns": 4,
@@ -1163,7 +1449,15 @@
             "button_style": "rounded",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "container_margin": "30px 0",
+            "product_content_padding": "20px",
+            "image_border_radius": "4px",
+            "grid_gap": "10px",
+            "button_border_radius": "50%",
+            "button_font_size": "16px",
+            "button_padding": "0",
+            "container_padding": "0"
         },
         "showcase-3": {
             "columns": 4,
@@ -1191,7 +1485,15 @@
             "button_style": "rounded",
             "image_aspect_ratio": "1:1",
             "title_size": "16px",
-            "price_size": "14px"
+            "price_size": "14px",
+            "container_margin": "30px 0",
+            "product_content_padding": "20px",
+            "image_border_radius": "4px",
+            "grid_gap": "10px",
+            "button_border_radius": "25px",
+            "button_font_size": "14px",
+            "button_padding": "12px 20px",
+            "container_padding": "0"
         },
         "slider": {
             "columns": 3,
@@ -1220,7 +1522,9 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "border_width": "0",
+            "product_image_height": "200px"
         },
         "slider-2": {
             "columns": 3,
@@ -1249,7 +1553,12 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_padding": "30px 20px",
+            "grid_gap": "16px",
+            "product_image_height": "220px",
+            "product_content_padding": "24px 20px",
+            "image_border_radius": "16px 16px 0 0"
         },
         "slider-3": {
             "columns": 3,
@@ -1278,7 +1587,16 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "border_width": "0",
+            "product_image_height": "280px",
+            "product_content_padding": "24px",
+            "title_weight": "700",
+            "price_weight": "800",
+            "star_size": "16px",
+            "image_border_radius": "24px 24px 0 0",
+            "button_border_radius": "22px",
+            "button_font_size": "13px"
         },
         "slider-4": {
             "columns": 3,
@@ -1307,7 +1625,15 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_padding": "30px 20px 50px",
+            "border_width": "3px",
+            "product_image_height": "220px",
+            "product_content_padding": "16px",
+            "title_weight": "800",
+            "price_weight": "900",
+            "button_border_radius": "0",
+            "button_font_size": "15px"
         },
         "slider-5": {
             "columns": 3,
@@ -1336,7 +1662,13 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_padding": "30px 24px 56px",
+            "border_width": "1px",
+            "product_image_height": "220px",
+            "product_content_padding": "18px 16px",
+            "star_size": "13px",
+            "button_border_radius": "50%"
         },
         "slider-6": {
             "columns": 3,
@@ -1365,7 +1697,12 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_padding": "32px 24px 56px",
+            "grid_gap": "10px",
+            "product_image_height": "230px",
+            "product_content_padding": "18px 16px 16px",
+            "button_border_radius": "50%"
         },
         "table": {
             "columns": 5,
@@ -1394,7 +1731,12 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_margin": "30px 0",
+            "product_content_padding": "16px",
+            "button_font_size": "12px",
+            "button_padding": "8px 10px",
+            "button_border_radius": "8px"
         },
         "table-2": {
             "columns": 5,
@@ -1423,7 +1765,12 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_margin": "30px 0",
+            "product_content_padding": "16px",
+            "button_border_radius": "50%",
+            "button_padding": "0",
+            "button_font_size": "16px"
         },
         "table-3": {
             "columns": 5,
@@ -1452,7 +1799,12 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_margin": "30px 0",
+            "product_content_padding": "16px",
+            "button_border_radius": "50%",
+            "button_padding": "0",
+            "button_font_size": "14px"
         },
         "category_tabs": {
             "columns": 3,
@@ -1481,7 +1833,13 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_margin": "30px 0",
+            "product_content_padding": "0",
+            "image_border_radius": "0",
+            "button_border_radius": "50%",
+            "button_font_size": "16px",
+            "button_padding": "0"
         },
         "category_tabs_2": {
             "columns": 3,
@@ -1510,7 +1868,13 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_margin": "30px 0",
+            "product_content_padding": "0",
+            "image_border_radius": "0",
+            "button_border_radius": "50%",
+            "button_font_size": "16px",
+            "button_padding": "0"
         },
         "category_tabs_3": {
             "columns": 3,
@@ -1539,7 +1903,13 @@
             "button_style": "square",
             "image_aspect_ratio": "auto",
             "title_size": "14px",
-            "price_size": "12px"
+            "price_size": "12px",
+            "container_margin": "30px 0",
+            "product_content_padding": "0",
+            "image_border_radius": "0",
+            "button_border_radius": "50%",
+            "button_font_size": "16px",
+            "button_padding": "0"
         },
         "blinds-vertical": {
             "columns": 3,

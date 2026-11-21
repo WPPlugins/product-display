@@ -119,6 +119,11 @@ class PRODDISP_Assets {
 					'deps' => [],
 				],
 
+				'wcps-hover-swap' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-hover-swap-style.min.css',
+					'deps' => [],
+				],
+
 				'wcps-slick' => [
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/library/slick.css',
 					'deps' => [],
@@ -156,6 +161,12 @@ class PRODDISP_Assets {
 				'wcps-scripts' => [
 					'src'    => PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-scripts.min.js', // Frontend scripts for shortcode display
 					'deps'   => [ 'jquery' ],
+					'footer' => true,
+				],
+
+				'wcps-hover-swap' => [
+					'src'    => PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-hover-swap.min.js',
+					'deps'   => [],
 					'footer' => true,
 				],
 
@@ -240,12 +251,14 @@ class PRODDISP_Assets {
 		$this->register_style('wcps-style-category-tabs');
 		$this->register_style('wcps-filter-style');
 		$this->register_style('wcps-cart-style');
+		$this->register_style('wcps-hover-swap');
 
 		// Frontend scripts for preview functionality
 		$this->register_script('wcps-scripts');
 		$this->register_script('wcps-slick'); // Add Slick.js for slider previews
 		$this->register_script('wcps-features');
 		$this->register_script('toastmaster');
+		$this->register_script('wcps-hover-swap');
 
 		// Localize React admin script
 		wp_localize_script('wcps-admin-styles', 'proddispAdmin', array(
@@ -257,6 +270,7 @@ class PRODDISP_Assets {
 			'restUrl' => rest_url('wp/v2/'),
 			'restNonce' => wp_create_nonce('wp_rest'),
 			'isProActive' => PRODDISP_Loader::is_pro_active(),
+			'hoverSwap' => class_exists('PRODDISP_Hover_Swap') ? PRODDISP_Hover_Swap::get_admin_config() : array(),
 			'fontAwesome' => array(
 				'version' => '6.4.0',
 				'loaded' => true,
@@ -342,6 +356,14 @@ class PRODDISP_Assets {
 				wp_enqueue_script($handle);
 			}
 		}
+	}
+
+	/**
+	 * Enqueue Hover Image Swap (PRO) assets — only when a showcase uses it.
+	 */
+	public function enqueue_hover_swap_assets() {
+		wp_enqueue_style('wcps-hover-swap');
+		wp_enqueue_script('wcps-hover-swap');
 	}
 
 	/**

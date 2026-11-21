@@ -82,6 +82,7 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-filter-engine.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-cart.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-cart-analytics.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-hover-swap.php';
 
 		// Include settings
 		require_once PRODDISP_PLUGIN_DIR . 'inc/admin/class-proddisp-wishlist-settings.php';

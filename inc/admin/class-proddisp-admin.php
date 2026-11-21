@@ -379,7 +379,8 @@ class PRODDISP_Admin {
 		$int_fields = array(
 			'id', 'limit', 'columns', 'excerpt_length', 'pagination_per_page', 
 			'slide_speed', 'created', 'updated', 'desc_size', 'border_width',
-			'border_radius', 'button_border_radius', 'product_content_padding'
+			'border_radius', 'button_border_radius', 'product_content_padding',
+			'image_hover_swap_index'
 		);
 		foreach ( $int_fields as $field ) {
 			if ( isset( $data[ $field ] ) ) {
@@ -396,7 +397,8 @@ class PRODDISP_Admin {
 			'wishlist_icon', 'text_align', 'border_style', 'image_aspect_ratio',
 			'product_badge_font_weight', 'product_badge_text_align', 'product_badge_text_transform',
 			'button_animation', 'product_flex', 'product_content_direction', 'box_shadow',
-			'image_hover_effect', 'hover_effect', 'shortcode'
+			'image_hover_effect', 'hover_effect', 'shortcode', 'image_hover_swap_effect',
+			'product_badge_position'
 		);
 		foreach ( $text_fields as $field ) {
 			if ( isset( $data[ $field ] ) ) {
@@ -409,7 +411,7 @@ class PRODDISP_Admin {
 			'show_title', 'show_price', 'show_rating', 'show_description',
 			'show_addtocart', 'show_compare', 'show_quickview', 'show_wishlist',
 			'enable_ajax', 'enable_filters', 'enable_pagination',
-			'autoplay', 'arrows', 'dots'
+			'autoplay', 'arrows', 'dots', 'image_hover_swap'
 		);
 		foreach ( $yes_no_fields as $field ) {
 			if ( isset( $data[ $field ] ) ) {
@@ -1595,6 +1597,13 @@ class PRODDISP_Admin {
 		}
 
 		// Custom CSS class
+		// Hover image swap (PRO)
+		foreach ( array( 'image_hover_swap', 'image_hover_swap_index', 'image_hover_swap_effect', 'product_badge_position', 'box_shadow', 'border_color' ) as $hs_key ) {
+			if ( isset($showcase_data[ $hs_key ]) ) {
+				$atts[ $hs_key ] = $showcase_data[ $hs_key ];
+			}
+		}
+
 		if ( isset($showcase_data['custom_class']) && ! empty($showcase_data['custom_class']) ) {
 			$atts['custom_class'] = $showcase_data['custom_class'];
 		}
@@ -1719,6 +1728,7 @@ class PRODDISP_Admin {
 
 		wp_send_json_success( array(
 			'defaults' => $merged_values,
+			'preset' => $preset_values,
 			'layout' => $layout,
 			'mode' => $mode,
 		) );

@@ -4,7 +4,7 @@ Tags: product grid, product table, product layout, product gallery, woocommerce 
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.6.0
+Stable tag: 2.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -360,6 +360,10 @@ Yes. Store Display is fully tested and compatible with WordPress 7.0 "Armstrong"
 == Changelog ==
 
 For the full changelog, see [headwayapp.co/product-display-changelog](https://headwayapp.co/product-display-changelog).
+
+= 2.7.0 - 22 November 2026 =
+- New: Interactive Swap Image on Hover with two Hover Effect for every layout 
+- Improved: Improved the editor panel layout and styles 
 
 = 2.6.0 - 18 October 2026 =
 - New: Interactive slide-out Side Cart Drawer with floating launcher button and live item counter

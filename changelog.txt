@@ -1,0 +1,55 @@
+=== StoreDisplay - Product Display Layouts for WooCommerce ===
+
+== Archived Changelog Entries ==
+
+This file includes older changelog entries to help keep the main WordPress **readme.txt** file a manageable size.  
+For the most recent updates, please refer to the **"Changelog"** section in the [readme.txt file](https://plugins.svn.wordpress.org/product-display/trunk/readme.txt).
+
+
+= 2.5.1 - 21 August 2026 =
+- Fixed compatibility with WordPress 7.1
+- Fixed layout customization issues in Elementor
+
+= 2.5.0 - 13 June 2026 =
+- Fixed custom CSS styling issues on the frontend
+- Added 12 new layouts across Grid, Slider, and CTA types:
+  - Grid: Editorial Magazine, OLED Dark Showcase, Polaroid/Scrapbook, Aurora Glassmorphism, Glassmorphism Dark, Warm Minimal Ivory
+  - Slider: Neubrutalism Bold Commerce, Aurora UI Dark, Organic Editorial/Warm Card
+  - CTA: Glassmorphism Dark, Bento Editorial, Aurora Magazine
+
+= 2.4.0 - 05 June 2026 =
+- New Custom CSS field to override layout styles
+- Fixed styling issues in Quick View and Compare features
+- Added compatibility with WordPress 7.0
+
+= 2.3.0 - 25 Apr 2026 =
+- Introduced Wishlist Activity Trend, Most Wishlisted Products, Top Users, and Restock Opportunities dashboard
+- Added Export and Import Layout feature for JSON data portability
+
+= 2.2.3 - 15 Feb 2026 =
+- Fixed editor style changes getting stuck
+
+= 2.2.2 - 15 Feb 2026 =
+- Improved layout styles and UX
+- Fixed variable product button conflict with Add to Cart
+- Fixed Recommended page loading issues
+
+= 2.2.1 - 12 Feb 2026 =
+- Fixed license activation issues
+
+= 2.2.0 - 25 Dec 2025 =
+- Introduced new Shop Page Layout Selector
+- Updated Freemius SDK
+- Enhanced Compare feature with Add to Wishlist support
+- Fixed load_plugin_textdomain issues
+
+= 2.1.0 - 13 Dec 2025 =
+- Introduced Advanced Wishlist system
+
+= 2.0.0 - 01 Nov 2025 =
+- Fully revamped using React
+- Introduced 18 new Caption layouts
+
+= 1.0.0 - 20 June 2025 =
+- Initial stable release
+

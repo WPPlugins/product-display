@@ -288,6 +288,7 @@ class PRODDISP_Filter_Engine {
 			'columns'                 => $target_settings['columns'] ?? 4,
 		), $target_settings );
 
+		$hover_swap = class_exists( 'PRODDISP_Hover_Swap' ) ? PRODDISP_Hover_Swap::start( array_merge( (array) $target_settings, $merged_atts ), $products ) : false;
 		ob_start();
 		if ( empty( $products ) ) {
 			echo '<div class="wcps-no-products"><p>' . esc_html__( 'No products found matching your filter selection.', 'product-display' ) . '</p></div>';
@@ -308,6 +309,9 @@ class PRODDISP_Filter_Engine {
 			}
 		}
 		$html = ob_get_clean();
+		if ( class_exists( 'PRODDISP_Hover_Swap' ) ) {
+			PRODDISP_Hover_Swap::stop( $hover_swap );
+		}
 
 		// Pagination HTML
 		$total_pages = $query->max_num_pages;

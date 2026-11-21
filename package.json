@@ -7,6 +7,9 @@
     "start": "webpack --watch",
     "dev": "webpack serve --mode development",
     "build": "set NODE_ENV=production&&webpack",
+    "build-rmap": "set NODE_ENV=production&&webpack&&node scripts/clean-maps.js",
+    "clear-map": "node scripts/clean-maps.js",
+    "clear": "node scripts/clean-maps.js",
     "report": "phpcs . > report.txt",
     "format": "phpcbf ."
   },

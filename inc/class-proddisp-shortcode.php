@@ -189,6 +189,7 @@ class PRODDISP_Shortcode {
 			'product_badge_border_radius' => '',
 			'product_badge_padding' => '',
 			'product_badge_margin' => '',
+			'product_badge_position' => 'default',
 			// Button attributes
 			'button_border_radius' => '',
 			'button_bg_color' => '',
@@ -213,6 +214,10 @@ class PRODDISP_Shortcode {
 			'hover_effect' => '',
 			'hover_transition' => '',
 			'caption_hover_bg' => '',
+			// Hover image swap (PRO)
+			'image_hover_swap' => 'no',
+			'image_hover_swap_index' => 2,
+			'image_hover_swap_effect' => 'style-1',
 			// AJAX and filtering options
 			'enable_ajax' => 'no',
 			'enable_filters' => 'no',
@@ -320,6 +325,9 @@ class PRODDISP_Shortcode {
 				$showcase_id, // e.g. wcps-2 — mirrors the ID as a class for flexible CSS targeting
 			);
 
+			// Hover image swap (PRO) classes, e.g. wcps-hs wcps-hs-fx-circle.
+			$container_classes = array_merge($container_classes, PRODDISP_Hover_Swap::get_container_classes($atts));
+
 			// Add custom class if provided.
 			if ( ! empty($atts['custom_class']) && is_string($atts['custom_class']) ) {
 				$custom_classes = explode(' ', $atts['custom_class']);
@@ -345,7 +353,9 @@ class PRODDISP_Shortcode {
 
 			// Render the layout.
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Output is escaped in layout render() method.
+			$hover_swap = PRODDISP_Hover_Swap::start($atts, $products);
 			echo $layout->render($products);
+			PRODDISP_Hover_Swap::stop($hover_swap);
 
 			// Add pagination if enabled.
 			if ( 'yes' === $atts['enable_pagination'] && isset($query) && $query->max_num_pages > 1 ) {
@@ -536,229 +546,277 @@ class PRODDISP_Shortcode {
 	private function generate_css_variables( $atts ) {
 		$css_vars = array();
 
-		// Container variables
-		if ( ! empty($atts['container_background']) ) {
-			$css_vars[] = '--wcps-container-background: ' . sanitize_hex_color($atts['container_background']);
-		}
-		if ( ! empty($atts['container_padding']) ) {
-			$css_vars[] = '--wcps-container-padding: ' . sanitize_text_field($atts['container_padding']) . 'px';
-		}
-		if ( ! empty($atts['container_margin']) ) {
-			$css_vars[] = '--wcps-container-margin: ' . sanitize_text_field($atts['container_margin']) . 'px';
+		// Map of setting => array( css variable, value type ).
+		// Types: color | px | pct | text | int | len (px appended only to bare numbers).
+		$map = array(
+			// Container.
+			'container_background'        => array( '--wcps-container-background', 'color' ),
+			'container_padding'           => array( '--wcps-container-padding', 'px' ),
+			'container_margin'            => array( '--wcps-container-margin', 'px' ),
+			// Grid.
+			'columns'                     => array( '--wcps-columns', 'int' ),
+			'grid_gap'                    => array( '--wcps-grid-gap', 'px' ),
+			'grid_width'                  => array( '--wcps-grid-width', 'pct' ),
+			// Product card.
+			'product_background'          => array( '--wcps-product-background', 'color' ),
+			'product_content_padding'     => array( '--wcps-product-content-padding', 'px' ),
+			'product_width'               => array( '--wcps-product-width', 'pct' ),
+			'product_content_background'  => array( '--wcps-product-content-background', 'color' ),
+			'product_content_margin'      => array( '--wcps-product-content-margin', 'px' ),
+			'product_content_direction'   => array( '--wcps-product-content-direction', 'keyword' ),
+			// Typography.
+			'product_title'               => array( '--wcps-product-title', 'color' ),
+			'product_title_hover_color'   => array( '--wcps-product-title-hover-color', 'color' ),
+			'title_size'                  => array( '--wcps-title-size', 'px' ),
+			'title_weight'                => array( '--wcps-title-weight', 'keyword' ),
+			'description_color'           => array( '--wcps-description-color', 'color' ),
+			'desc_size'                   => array( '--wcps-desc-size', 'px' ),
+			'price_delete_color'          => array( '--wcps-price-delete-font-color', 'color' ),
+			'price_color'                 => array( '--wcps-price-font-color', 'color' ),
+			'price_size'                  => array( '--wcps-price-font-size', 'px' ),
+			'price_weight'                => array( '--wcps-price-font-weight', 'keyword' ),
+			// Rating.
+			'star_size'                   => array( '--wcps-star-size', 'px' ),
+			'star_color'                  => array( '--wcps-star-color', 'color' ),
+			// Alignment.
+			'text_align'                  => array( '--wcps-text-align', 'keyword' ),
+			// Border.
+			'border_radius'               => array( '--wcps-border-radius', 'px' ),
+			'border_style'                => array( '--wcps-border-style', 'keyword' ),
+			'border_width'                => array( '--wcps-border-width', 'px' ),
+			'border_color'                => array( '--wcps-border-color', 'color' ),
+			// Image.
+			'product_image_width'         => array( '--wcps-product-image-width', 'pct' ),
+			'product_image_height'        => array( '--wcps-product-image-height', 'px' ),
+			'image_aspect_ratio'          => array( '--wcps-image-aspect-ratio', 'text' ),
+			'image_border_radius'         => array( '--wcps-image-border-radius', 'px' ),
+			// Badge.
+			'product_badge_background'    => array( '--wcps-product-badge-background', 'color' ),
+			'product_badge_font_color'    => array( '--wcps-product-badge-font-color', 'color' ),
+			'product_badge_font_size'     => array( '--wcps-product-badge-font-size', 'px' ),
+			'product_badge_font_weight'   => array( '--wcps-product-badge-font-weight', 'keyword' ),
+			'product_badge_text_align'    => array( '--wcps-product-badge-text-align', 'keyword' ),
+			'product_badge_text_transform' => array( '--wcps-product-badge-text-transform', 'keyword' ),
+			'product_badge_border_radius' => array( '--wcps-product-badge-border-radius', 'px' ),
+			'product_badge_padding'       => array( '--wcps-product-badge-padding', 'px' ),
+			'product_badge_margin'        => array( '--wcps-product-badge-margin', 'px' ),
+			// Buttons.
+			'button_border_radius'        => array( '--wcps-button-border-radius', 'px' ),
+			'button_bg_color'             => array( '--wcps-button-bg-color', 'color' ),
+			'button_text_color'           => array( '--wcps-button-text-color', 'color' ),
+			'button_hover_bg'             => array( '--wcps-button-hover-bg', 'color' ),
+			'button_hover_text_color'     => array( '--wcps-button-hover-text-color', 'color' ),
+			'button_font_size'            => array( '--wcps-button-font-size', 'px' ),
+			'button_padding'              => array( '--wcps-button-padding', 'px' ),
+			'button_margin'               => array( '--wcps-button-margin', 'px' ),
+			'button_animation'            => array( '--wcps-button-animation', 'keyword' ),
+			// Effects.
+			'image_hover_effect'          => array( '--wcps-image-hover-effect', 'keyword' ),
+			'hover_effect'                => array( '--wcps-hover-effect', 'keyword' ),
+			'caption_hover_bg'            => array( '--wcps-caption-hover-bg', 'text' ),
+			// Action icons.
+			'compare_icon'                => array( '--wcps-compare-icon', 'text' ),
+			'wishlist_icon'               => array( '--wcps-wishlist-icon', 'text' ),
+			'quickview_icon'              => array( '--wcps-quickview-icon', 'text' ),
+			'addtocart_icon'              => array( '--wcps-addtocart-icon', 'text' ),
+		);
+
+		foreach ( $map as $key => $def ) {
+			if ( ! isset($atts[ $key ]) || is_array($atts[ $key ]) ) {
+				continue;
+			}
+			$value = self::format_css_value($atts[ $key ], $def[1]);
+			if ( '' !== $value ) {
+				$css_vars[] = $def[0] . ': ' . $value;
+			}
 		}
 
-		// Grid variables
-		if ( ! empty($atts['columns']) ) {
-			$css_vars[] = '--wcps-columns: ' . intval($atts['columns']);
-		}
-		if ( ! empty($atts['grid_gap']) ) {
-			$css_vars[] = '--wcps-grid-gap: ' . intval($atts['grid_gap']) . 'px';
-		}
-		if ( ! empty($atts['grid_width']) ) {
-			$css_vars[] = '--wcps-grid-width: ' . sanitize_text_field($atts['grid_width']);
+		// Flex direction is exposed under two names.
+		if ( isset($atts['product_flex']) ) {
+			$flex = self::format_css_value($atts['product_flex'], 'keyword');
+			if ( '' !== $flex ) {
+				$css_vars[] = '--wcps-product-flex: ' . $flex;
+				$css_vars[] = '--wcps-product-flex-direction: ' . $flex;
+			}
 		}
 
-		// Product variables
-		if ( ! empty($atts['product_background']) ) {
-			$css_vars[] = '--wcps-product-background: ' . sanitize_hex_color($atts['product_background']);
-		}
-		if ( ! empty($atts['product_content_padding']) ) {
-			$css_vars[] = '--wcps-product-content-padding: ' . intval($atts['product_content_padding']) . 'px';
-		}
-
-		// Title variables
-		if ( ! empty($atts['product_title']) ) {
-			$css_vars[] = '--wcps-product-title: ' . sanitize_hex_color($atts['product_title']);
-		}
-		if ( ! empty($atts['product_title_hover_color']) ) {
-			$css_vars[] = '--wcps-product-title-hover-color: ' . sanitize_hex_color($atts['product_title_hover_color']);
-		}
-		if ( ! empty($atts['title_size']) ) {
-			$css_vars[] = '--wcps-title-size: ' . intval($atts['title_size']) . 'px';
-		}
-		if ( ! empty($atts['title_weight']) ) {
-			$css_vars[] = '--wcps-title-weight: ' . sanitize_text_field($atts['title_weight']);
-		}
-
-		// Description variables
-		if ( ! empty($atts['description_color']) ) {
-			$css_vars[] = '--wcps-description-color: ' . sanitize_hex_color($atts['description_color']);
-		}
-		if ( ! empty($atts['desc_size']) ) {
-			$css_vars[] = '--wcps-desc-size: ' . intval($atts['desc_size']) . 'px';
-		}
-
-		// Price variables
-		if ( ! empty($atts['price_delete_color']) ) {
-			$css_vars[] = '--wcps-price-delete-font-color: ' . sanitize_hex_color($atts['price_delete_color']);
-		}
-		if ( ! empty($atts['price_color']) ) {
-			$css_vars[] = '--wcps-price-font-color: ' . sanitize_hex_color($atts['price_color']);
-		}
-		if ( ! empty($atts['price_size']) ) {
-			$css_vars[] = '--wcps-price-font-size: ' . intval($atts['price_size']) . 'px';
-		}
-		if ( ! empty($atts['price_weight']) ) {
-			$css_vars[] = '--wcps-price-font-weight: ' . sanitize_text_field($atts['price_weight']);
-		}
-
-		// Star rating variables
-		if ( ! empty($atts['star_size']) ) {
-			$css_vars[] = '--wcps-star-size: ' . intval($atts['star_size']) . 'px';
-		}
-		if ( ! empty($atts['star_color']) ) {
-			$css_vars[] = '--wcps-star-color: ' . sanitize_hex_color($atts['star_color']);
-		}
-
-		// Text alignment
-		if ( ! empty($atts['text_align']) ) {
-			$css_vars[] = '--wcps-text-align: ' . sanitize_text_field($atts['text_align']);
-		}
-
-		// Border variables
-		if ( ! empty($atts['border_radius']) ) {
-			$css_vars[] = '--wcps-border-radius: ' . intval($atts['border_radius']) . 'px';
-		}
-		if ( ! empty($atts['border_style']) ) {
-			$css_vars[] = '--wcps-border-style: ' . sanitize_text_field($atts['border_style']);
-		}
-		if ( ! empty($atts['border_width']) ) {
-			$css_vars[] = '--wcps-border-width: ' . intval($atts['border_width']) . 'px';
-		}
-
-		// Image variables
-		if ( ! empty($atts['product_image_width']) ) {
-			$css_vars[] = '--wcps-product-image-width: ' . sanitize_text_field($atts['product_image_width']);
-		}
-		if ( ! empty($atts['product_image_height']) ) {
-			$css_vars[] = '--wcps-product-image-height: ' . sanitize_text_field($atts['product_image_height']);
-		}
-		if ( ! empty($atts['image_aspect_ratio']) ) {
-			$css_vars[] = '--wcps-image-aspect-ratio: ' . sanitize_text_field($atts['image_aspect_ratio']);
-		}
-		if ( ! empty($atts['image_border_radius']) ) {
-			$css_vars[] = '--wcps-image-border-radius: ' . intval($atts['image_border_radius']) . 'px';
-		}
-
-		// Badge variables
-		if ( ! empty($atts['product_badge_background']) ) {
-			$css_vars[] = '--wcps-product-badge-background: ' . sanitize_text_field($atts['product_badge_background']);
-		}
-		if ( ! empty($atts['product_badge_font_color']) ) {
-			$css_vars[] = '--wcps-product-badge-font-color: ' . sanitize_hex_color($atts['product_badge_font_color']);
-		}
-		if ( ! empty($atts['product_badge_font_size']) ) {
-			$css_vars[] = '--wcps-product-badge-font-size: ' . intval($atts['product_badge_font_size']) . 'px';
-		}
-		if ( ! empty($atts['product_badge_font_weight']) ) {
-			$css_vars[] = '--wcps-product-badge-font-weight: ' . sanitize_text_field($atts['product_badge_font_weight']);
-		}
-		if ( ! empty($atts['product_badge_text_align']) ) {
-			$css_vars[] = '--wcps-product-badge-text-align: ' . sanitize_text_field($atts['product_badge_text_align']);
-		}
-		if ( ! empty($atts['product_badge_text_transform']) ) {
-			$css_vars[] = '--wcps-product-badge-text-transform: ' . sanitize_text_field($atts['product_badge_text_transform']);
-		}
-		if ( ! empty($atts['product_badge_border_radius']) ) {
-			$css_vars[] = '--wcps-product-badge-border-radius: ' . intval($atts['product_badge_border_radius']) . 'px';
-		}
-		if ( ! empty($atts['product_badge_padding']) ) {
-			$css_vars[] = '--wcps-product-badge-padding: ' . sanitize_text_field($atts['product_badge_padding']) . 'px';
-		}
-		if ( ! empty($atts['product_badge_margin']) ) {
-			$css_vars[] = '--wcps-product-badge-margin: ' . sanitize_text_field($atts['product_badge_margin']) . 'px';
-		}
-
-		// Button variables
-		if ( ! empty($atts['button_border_radius']) ) {
-			$css_vars[] = '--wcps-button-border-radius: ' . intval($atts['button_border_radius']) . 'px';
-		}
-		if ( ! empty($atts['button_bg_color']) ) {
-			$css_vars[] = '--wcps-button-bg-color: ' . sanitize_hex_color($atts['button_bg_color']);
-		}
-		if ( ! empty($atts['button_text_color']) ) {
-			$css_vars[] = '--wcps-button-text-color: ' . sanitize_hex_color($atts['button_text_color']);
-		}
-		if ( ! empty($atts['button_hover_bg']) ) {
-			$css_vars[] = '--wcps-button-hover-bg: ' . sanitize_hex_color($atts['button_hover_bg']);
-		}
-		if ( ! empty($atts['button_hover_text_color']) ) {
-			$css_vars[] = '--wcps-button-hover-text-color: ' . sanitize_hex_color($atts['button_hover_text_color']);
-		}
-		if ( ! empty($atts['button_font_size']) ) {
-			$css_vars[] = '--wcps-button-font-size: ' . intval($atts['button_font_size']) . 'px';
-		}
-		if ( ! empty($atts['button_padding']) ) {
-			$css_vars[] = '--wcps-button-padding: ' . sanitize_text_field($atts['button_padding']) . 'px';
-		}
-		if ( ! empty($atts['button_margin']) ) {
-			$css_vars[] = '--wcps-button-margin: ' . sanitize_text_field($atts['button_margin']) . 'px';
-		}
-		if ( ! empty($atts['button_border']) ) {
-			$css_vars[] = '--wcps-button-border: ' . sanitize_text_field($atts['button_border']);
-		}
-		if ( ! empty($atts['button_hover_border']) ) {
-			$css_vars[] = '--wcps-button-hover-border: ' . sanitize_text_field($atts['button_hover_border']);
-		}
-		if ( ! empty($atts['button_animation']) ) {
-			$css_vars[] = '--wcps-button-animation: ' . sanitize_text_field($atts['button_animation']);
-		}
-
-		// Product layout variables
-		if ( isset($atts['product_width']) && $atts['product_width'] !== '' ) {
-			$css_vars[] = '--wcps-product-width: ' . sanitize_text_field($atts['product_width']);
-		}
-		if ( isset($atts['product_flex']) && $atts['product_flex'] !== '' ) {
-			$css_vars[] = '--wcps-product-flex: ' . sanitize_text_field($atts['product_flex']);
-			$css_vars[] = '--wcps-product-flex-direction: ' . sanitize_text_field($atts['product_flex']);
-		}
-		if ( isset($atts['product_content_background']) && $atts['product_content_background'] !== '' ) {
-			$css_vars[] = '--wcps-product-content-background: ' . sanitize_hex_color($atts['product_content_background']);
-		}
-		if ( isset($atts['product_content_margin']) && $atts['product_content_margin'] !== '' ) {
-			$css_vars[] = '--wcps-product-content-margin: ' . sanitize_text_field($atts['product_content_margin']) . 'px';
-		}
-		if ( isset($atts['product_content_direction']) && $atts['product_content_direction'] !== '' ) {
-			$css_vars[] = '--wcps-product-content-direction: ' . sanitize_text_field($atts['product_content_direction']);
-		}
-
-		// Effects variables
-		if ( ! empty($atts['box_shadow']) ) {
-			$css_vars[] = '--wcps-box-shadow: ' . sanitize_text_field($atts['box_shadow']);
-		}
-		if ( ! empty($atts['image_hover_effect']) ) {
-			$css_vars[] = '--wcps-image-hover-effect: ' . sanitize_text_field($atts['image_hover_effect']);
-		}
-		if ( ! empty($atts['hover_effect']) ) {
-			$css_vars[] = '--wcps-hover-effect: ' . sanitize_text_field($atts['hover_effect']);
-		}
-		if ( ! empty($atts['hover_transition']) ) {
+		// Hover transition (seconds).
+		if ( isset($atts['hover_transition']) && is_numeric($atts['hover_transition']) ) {
 			$css_vars[] = '--wcps-hover-transition: ' . floatval($atts['hover_transition']) . 's';
 		}
-		if ( ! empty($atts['caption_hover_bg']) ) {
-			$css_vars[] = '--wcps-caption-hover-bg: ' . sanitize_text_field($atts['caption_hover_bg']);
+
+		// Button borders: the UI stores a color; presets store a full shorthand.
+		foreach ( array( 'button_border' => '--wcps-button-border', 'button_hover_border' => '--wcps-button-hover-border' ) as $key => $var ) {
+			if ( isset($atts[ $key ]) ) {
+				$border = self::format_border_value($atts[ $key ]);
+				if ( '' !== $border ) {
+					$css_vars[] = $var . ': ' . $border;
+				}
+			}
 		}
 
-		// Border color variable
-		if ( isset($atts['border_color']) && $atts['border_color'] !== '' ) {
-			$css_vars[] = '--wcps-border-color: ' . sanitize_hex_color($atts['border_color']);
+		// Box shadow: presets → real shadow values. "default" keeps the layout's own design.
+		$shadow = self::get_box_shadow_value(isset($atts['box_shadow']) ? $atts['box_shadow'] : '');
+		if ( '' !== $shadow ) {
+			$css_vars[] = '--wcps-box-shadow: ' . $shadow;
 		}
 
-		// Action icon variables
-		if ( ! empty($atts['compare_icon']) ) {
-			$css_vars[] = '--wcps-compare-icon: ' . sanitize_text_field($atts['compare_icon']);
-		}
-		if ( ! empty($atts['wishlist_icon']) ) {
-			$css_vars[] = '--wcps-wishlist-icon: ' . sanitize_text_field($atts['wishlist_icon']);
-		}
-		if ( ! empty($atts['quickview_icon']) ) {
-			$css_vars[] = '--wcps-quickview-icon: ' . sanitize_text_field($atts['quickview_icon']);
-		}
-		if ( ! empty($atts['addtocart_icon']) ) {
-			$css_vars[] = '--wcps-addtocart-icon: ' . sanitize_text_field($atts['addtocart_icon']);
+		// Badge position. "default" keeps the layout's own placement.
+		foreach ( self::get_badge_position_vars(isset($atts['product_badge_position']) ? $atts['product_badge_position'] : '') as $var => $value ) {
+			$css_vars[] = $var . ': ' . $value;
 		}
 
 		return ! empty($css_vars) ? implode('; ', $css_vars) : '';
+	}
+
+	/**
+	 * Normalise a style value for use inside a CSS custom property.
+	 *
+	 * Returns '' when the value is empty or unsafe, so no variable is emitted
+	 * and the layout's own design fallback applies. Zero is a valid value.
+	 *
+	 * @param mixed  $value Raw value.
+	 * @param string $type  color | px | pct | int | keyword | text.
+	 * @return string
+	 */
+	public static function format_css_value( $value, $type ) {
+		if ( is_bool($value) || is_array($value) || null === $value ) {
+			return '';
+		}
+		$value = trim((string) $value);
+		if ( '' === $value ) {
+			return '';
+		}
+
+		switch ( $type ) {
+			case 'color':
+				return self::sanitize_css_color($value);
+
+			case 'px':
+			case 'pct':
+				$unit = ( 'pct' === $type ) ? '%' : 'px';
+				if ( is_numeric($value) ) {
+					return ( 0.0 === (float) $value ) ? '0' : ( $value + 0 ) . $unit;
+				}
+				// Already has units / multiple values (e.g. "8px 12px", "auto", "100%").
+				// Bare numbers inside a multi-value entry ("8px 12") get the unit too.
+				if ( preg_match('/^[0-9a-z.%\s\-]+$/i', $value) ) {
+					$parts = preg_split('/\s+/', $value);
+					foreach ( $parts as $i => $part ) {
+						if ( is_numeric($part) && 0.0 !== (float) $part ) {
+							$parts[ $i ] = ( $part + 0 ) . $unit;
+						}
+					}
+					return implode(' ', $parts);
+				}
+				return '';
+
+			case 'int':
+				return is_numeric($value) ? (string) intval($value) : '';
+
+			case 'keyword':
+				return preg_match('/^[a-z0-9\-]+$/i', $value) ? $value : '';
+
+			case 'text':
+			default:
+				$value = sanitize_text_field($value);
+				// Never allow breaking out of the declaration.
+				return preg_match('/[;{}<>]/', $value) ? '' : $value;
+		}
+	}
+
+	/**
+	 * Accept hex (3/4/6/8), rgb(a), hsl(a), transparent and named colors.
+	 *
+	 * @param string $value Color.
+	 * @return string Sanitized color or ''.
+	 */
+	public static function sanitize_css_color( $value ) {
+		$value = trim((string) $value);
+		if ( preg_match('/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value) ) {
+			return $value;
+		}
+		if ( preg_match('/^(rgb|rgba|hsl|hsla)\(\s*[0-9.,%\s\/\-]+\)$/i', $value) ) {
+			return $value;
+		}
+		if ( preg_match('/^[a-z]{3,30}$/i', $value) ) {
+			return strtolower($value);
+		}
+		return '';
+	}
+
+	/**
+	 * Button border value: a bare color becomes "1px solid <color>"; a
+	 * shorthand such as "1px solid #ddd" is kept.
+	 *
+	 * @param string $value Raw value.
+	 * @return string
+	 */
+	public static function format_border_value( $value ) {
+		$value = trim((string) $value);
+		if ( '' === $value ) {
+			return '';
+		}
+		$color = self::sanitize_css_color($value);
+		if ( '' !== $color && 'none' !== $color ) {
+			return '1px solid ' . $color;
+		}
+		if ( 'none' === strtolower($value) ) {
+			return 'none';
+		}
+		if ( preg_match('/^[0-9a-z.#%(),\s\-]+$/i', $value) ) {
+			return $value;
+		}
+		return '';
+	}
+
+	/**
+	 * Box shadow presets. "default" (and the legacy saved "light") keep the
+	 * layout's designed shadow, so no variable is emitted.
+	 *
+	 * @param string $value Preset key.
+	 * @return string
+	 */
+	public static function get_box_shadow_value( $value ) {
+		$presets = array(
+			'none'   => 'none',
+			'soft'   => '0 2px 10px rgba(15, 23, 42, 0.08)',
+			'medium' => '0 8px 24px rgba(15, 23, 42, 0.14)',
+			'heavy'  => '0 18px 48px rgba(15, 23, 42, 0.24)',
+		);
+		$value = strtolower(trim((string) $value));
+		return isset($presets[ $value ]) ? $presets[ $value ] : '';
+	}
+
+	/**
+	 * Badge position → positioning variables used by layouts that show a badge.
+	 *
+	 * @param string $position default | left | center | right.
+	 * @return array<string,string>
+	 */
+	public static function get_badge_position_vars( $position ) {
+		switch ( strtolower(trim((string) $position)) ) {
+			case 'left':
+				return array(
+					'--wcps-badge-left'  => 'var(--wcps-product-badge-margin, 10px)',
+					'--wcps-badge-right' => 'auto',
+					'--wcps-badge-shift' => '0 0',
+				);
+			case 'center':
+				return array(
+					'--wcps-badge-left'  => '50%',
+					'--wcps-badge-right' => 'auto',
+					'--wcps-badge-shift' => '-50% 0',
+				);
+			case 'right':
+				return array(
+					'--wcps-badge-left'  => 'auto',
+					'--wcps-badge-right' => 'var(--wcps-product-badge-margin, 10px)',
+					'--wcps-badge-shift' => '0 0',
+				);
+			default:
+				return array();
+		}
 	}
 
 	/**
@@ -1098,6 +1156,7 @@ class PRODDISP_Shortcode {
 			'product_badge_border_radius' => 'product_badge_border_radius',
 			'product_badge_padding' => 'product_badge_padding',
 			'product_badge_margin' => 'product_badge_margin',
+			'product_badge_position' => 'product_badge_position',
 			// Button attributes
 			'button_border_radius' => 'button_border_radius',
 			'button_bg_color' => 'button_bg_color',
@@ -1122,6 +1181,10 @@ class PRODDISP_Shortcode {
 			'hover_effect' => 'hover_effect',
 			'hover_transition' => 'hover_transition',
 			'caption_hover_bg' => 'caption_hover_bg',
+			// Hover image swap (PRO)
+			'image_hover_swap' => 'image_hover_swap',
+			'image_hover_swap_index' => 'image_hover_swap_index',
+			'image_hover_swap_effect' => 'image_hover_swap_effect',
 			// Custom CSS class
 			'custom_class' => 'custom_class',
 		);
@@ -1466,7 +1529,9 @@ class PRODDISP_Shortcode {
 		$layout = new $layout_class($sanitized_settings);
 
 		// Generate products HTML
+		$hover_swap = PRODDISP_Hover_Swap::start($sanitized_settings, $products);
 		$products_html = empty($products) ? '<p class="wcps-no-products">' . esc_html__( 'No products found.', 'product-display' ) . '</p>' : $layout->render($products);
+		PRODDISP_Hover_Swap::stop($hover_swap);
 
 		// Generate pagination HTML
 		$pagination_html = '';
