@@ -37,6 +37,21 @@ class PRODDISP_Card extends PRODDISP_Layout_Base {
 			return $pro_result;
 		}
 
+		$pro_result = $this->handle_pro_layout_mode('card-grid-4', 'PRODDISP_PRO_Card', 'card-grid-locked-style-4.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('card-grid-5', 'PRODDISP_PRO_Card', 'card-grid-locked-style-5.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('card-grid-6', 'PRODDISP_PRO_Card', 'card-grid-locked-style-6.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
 		$columns = absint($this->settings['columns']);
 		if ( $columns < 1 ) {
 			$columns = 4;

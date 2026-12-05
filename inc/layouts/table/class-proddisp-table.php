@@ -37,6 +37,21 @@ class PRODDISP_Table extends PRODDISP_Layout_Base {
 			return $pro_result;
 		}
 
+		$pro_result = $this->handle_pro_layout_mode('table-4', 'PRODDISP_PRO_Table', 'table-4-locked-style-4.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('table-5', 'PRODDISP_PRO_Table', 'table-5-locked-style-5.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('table-6', 'PRODDISP_PRO_Table', 'table-6-locked-style-6.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
 		$table_id = 'wcps-table-' . wp_rand(1000, 9999);
 
 		$output = '<div id="' . esc_attr($table_id) . '" class="wcps-table-container">';

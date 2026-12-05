@@ -411,7 +411,8 @@ class PRODDISP_Admin {
 			'show_title', 'show_price', 'show_rating', 'show_description',
 			'show_addtocart', 'show_compare', 'show_quickview', 'show_wishlist',
 			'enable_ajax', 'enable_filters', 'enable_pagination',
-			'autoplay', 'arrows', 'dots', 'image_hover_swap'
+			'autoplay', 'arrows', 'dots', 'image_hover_swap',
+			'tabs_show_count', 'tabs_show_all'
 		);
 		foreach ( $yes_no_fields as $field ) {
 			if ( isset( $data[ $field ] ) ) {
@@ -437,7 +438,9 @@ class PRODDISP_Admin {
 			'price_color', 'star_color', 'product_badge_background',
 			'product_badge_font_color', 'button_bg_color', 'button_text_color',
 			'button_hover_bg', 'button_hover_text_color', 'product_content_background',
-			'border_color'
+			'border_color', 'button_tooltip_bg', 'button_tooltip_color',
+			'tab_bg', 'tab_text_color', 'tab_active_bg', 'tab_active_text',
+			'tab_hover_bg', 'tab_count_bg', 'tab_count_text'
 		);
 		foreach ( $color_fields as $field ) {
 			if ( isset( $data[ $field ] ) ) {
@@ -452,12 +455,32 @@ class PRODDISP_Admin {
 			'button_font_size', 'button_padding', 'button_margin', 'product_image_width',
 			'product_image_height', 'image_border_radius', 'product_badge_border_radius',
 			'product_badge_padding', 'product_badge_margin', 'product_content_margin',
-			'product_width', 'title_weight', 'price_weight', 'hover_transition'
+			'product_width', 'title_weight', 'price_weight', 'hover_transition',
+			'tab_border_radius', 'tab_font_size'
 		);
 		foreach ( $css_fields as $field ) {
 			if ( isset( $data[ $field ] ) ) {
 				$sanitized[ $field ] = $this->sanitize_css_field( $data[ $field ] );
 			}
+		}
+
+		// Category Tabs behaviour (bounded ints + whitelisted text).
+		if ( isset( $data['tabs_max'] ) ) {
+			$sanitized['tabs_max'] = min( 50, absint( $data['tabs_max'] ) );
+		}
+		if ( isset( $data['tabs_per_tab'] ) ) {
+			$sanitized['tabs_per_tab'] = max( 1, min( 48, absint( $data['tabs_per_tab'] ) ) );
+		}
+		if ( isset( $data['tabs_default'] ) ) {
+			$sanitized['tabs_default'] = max( 1, absint( $data['tabs_default'] ) );
+		}
+		if ( isset( $data['tabs_order'] ) ) {
+			$tabs_order = sanitize_text_field( $data['tabs_order'] );
+			$sanitized['tabs_order'] = in_array( $tabs_order, array( 'selected', 'name', 'count', 'menu_order' ), true ) ? $tabs_order : 'selected';
+		}
+		if ( isset( $data['tab_align'] ) ) {
+			$tab_align = sanitize_text_field( $data['tab_align'] );
+			$sanitized['tab_align'] = in_array( $tab_align, array( 'left', 'center', 'right' ), true ) ? $tab_align : '';
 		}
 
 		// CSS border fields (includes width and style)
@@ -1544,6 +1567,12 @@ class PRODDISP_Admin {
 		if ( isset($showcase_data['button_hover_border']) ) {
 			$atts['button_hover_border'] = $showcase_data['button_hover_border'];
 		}
+		if ( isset($showcase_data['button_tooltip_bg']) ) {
+			$atts['button_tooltip_bg'] = $showcase_data['button_tooltip_bg'];
+		}
+		if ( isset($showcase_data['button_tooltip_color']) ) {
+			$atts['button_tooltip_color'] = $showcase_data['button_tooltip_color'];
+		}
 		if ( isset($showcase_data['button_animation']) ) {
 			$atts['button_animation'] = $showcase_data['button_animation'];
 		}
@@ -1598,7 +1627,10 @@ class PRODDISP_Admin {
 
 		// Custom CSS class
 		// Hover image swap (PRO)
-		foreach ( array( 'image_hover_swap', 'image_hover_swap_index', 'image_hover_swap_effect', 'product_badge_position', 'box_shadow', 'border_color' ) as $hs_key ) {
+		foreach ( array( 'image_hover_swap', 'image_hover_swap_index', 'image_hover_swap_effect', 'product_badge_position', 'box_shadow', 'border_color',
+			'tabs_max', 'tabs_per_tab', 'tabs_default', 'tabs_show_count', 'tabs_show_all', 'tabs_order',
+			'tab_bg', 'tab_text_color', 'tab_active_bg', 'tab_active_text', 'tab_hover_bg', 'tab_count_bg',
+			'tab_count_text', 'tab_border_radius', 'tab_font_size', 'tab_align' ) as $hs_key ) {
 			if ( isset($showcase_data[ $hs_key ]) ) {
 				$atts[ $hs_key ] = $showcase_data[ $hs_key ];
 			}

@@ -4,7 +4,7 @@ Tags: product grid, product table, product layout, product gallery, woocommerce 
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,10 @@ WooCommerce product layout plugin: 12+ layouts, side cart drawer, express checko
 == Description ==
 
 **Store Display** gives WooCommerce stores 12+ professional product layouts plus interactive side cart drawer with 1-click express checkout, customer auto-fill, built-in wishlist and cart analytics, product compare, quick view, direct shop page integration, layout cloning, and JSON export/import. One plugin instead of five or six.
+
+**Product Layout quick overview**
+
+https://youtu.be/OnI-Ge-qjxc
 
 Most store owners end up installing separate plugins for product grids, side carts, fast checkout, wishlists, comparison tables, and quick view popups. Store Display replaces all of them. Build WooCommerce product grids, sliders, masonry galleries, flip cards, product tables, and animated showcase layouts, then assign them directly to your shop, category, and tag pages. No coding required.
 
@@ -360,6 +364,11 @@ Yes. Store Display is fully tested and compatible with WordPress 7.0 "Armstrong"
 == Changelog ==
 
 For the full changelog, see [headwayapp.co/product-display-changelog](https://headwayapp.co/product-display-changelog).
+
+= 2.8.0 - 12 December 2026 =
+- New: Introduced new the Scroll Story layout with Cinematic Scroll, Progress Rail, and more styling options.
+- New: Introduced new Hover Reveal effects, including Neon Index, Split Reveal, and more.
+- New: Added 28+ brand-new layouts to expand your design possibilities.
 
 = 2.7.0 - 22 November 2026 =
 - New: Interactive Swap Image on Hover with two Hover Effect for every layout 

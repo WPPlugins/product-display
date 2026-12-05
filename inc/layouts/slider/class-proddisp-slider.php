@@ -26,8 +26,16 @@ class PRODDISP_Slider extends PRODDISP_Layout_Base {
 	 * @return string HTML output
 	 */
 	public function render( $products ) {
+		// Slider FX modes (Pro, slider-7 … slider-14) use their own engine and
+		// stylesheets: they need neither Slick nor the classic slider CSS.
+		$mode    = $this->settings['proddisp_layout_mode'] ?? '';
+		$fx_mode = (bool) preg_match('/^slider-(?:[7-9]|1[0-4])$/', $mode);
+
 		// Enqueue slider-specific assets
-		PRODDISP_Assets::get_instance()->enqueue_slider_style_assets();
+		if ( ! $fx_mode ) {
+			PRODDISP_Assets::get_instance()->enqueue_slider_style_assets();
+			PRODDISP_Assets::get_instance()->enqueue_slider_assets(); // Slick library.
+		}
 
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('slider-2', 'PRODDISP_PRO_Slider', 'slider-2-locked-style-2.gif', $products);
@@ -49,6 +57,40 @@ class PRODDISP_Slider extends PRODDISP_Layout_Base {
 			return $pro_result;
 		}
 		$pro_result = $this->handle_pro_layout_mode('slider-6', 'PRODDISP_PRO_Slider', 'slider-6-locked-style-6.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		// Slider FX modes.
+		$pro_result = $this->handle_pro_layout_mode('slider-7', 'PRODDISP_PRO_Slider', 'slider-7-locked-style-7.gif', $products); // Prism Coverflow
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		$pro_result = $this->handle_pro_layout_mode('slider-8', 'PRODDISP_PRO_Slider', 'slider-8-locked-style-8.gif', $products); // Card Stack
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		$pro_result = $this->handle_pro_layout_mode('slider-9', 'PRODDISP_PRO_Slider', 'slider-9-locked-style-9.gif', $products); // Spotlight Hero
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		$pro_result = $this->handle_pro_layout_mode('slider-10', 'PRODDISP_PRO_Slider', 'slider-10-locked-style-10.gif', $products); // Infinite Marquee
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		$pro_result = $this->handle_pro_layout_mode('slider-11', 'PRODDISP_PRO_Slider', 'slider-11-locked-style-11.gif', $products); // Expanding Panels
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		$pro_result = $this->handle_pro_layout_mode('slider-12', 'PRODDISP_PRO_Slider', 'slider-12-locked-style-12.gif', $products); // Tilt & Glare
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		$pro_result = $this->handle_pro_layout_mode('slider-13', 'PRODDISP_PRO_Slider', 'slider-13-locked-style-13.gif', $products); // Orbit Ring
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+		$pro_result = $this->handle_pro_layout_mode('slider-14', 'PRODDISP_PRO_Slider', 'slider-14-locked-style-14.gif', $products); // Stories Reel
 		if ( $pro_result !== false ) {
 			return $pro_result;
 		}

@@ -220,6 +220,10 @@ class PRODDISP_Elementor {
 		PRODDISP_Assets::get_instance()->enqueue_feature_assets();
 		PRODDISP_Assets::get_instance()->enqueue_slider_assets();
 		PRODDISP_Assets::get_instance()->enqueue_masonry_assets();
+		PRODDISP_Assets::get_instance()->enqueue_imagesloaded_assets();
+		// Widgets are added to the preview by AJAX, after the page's styles were
+		// printed, so every layout stylesheet must be loaded up front.
+		PRODDISP_Assets::get_instance()->enqueue_all_layout_styles();
 
 		// Enqueue wishlist assets
 		if ( class_exists('PRODDISP_Wishlist') ) {

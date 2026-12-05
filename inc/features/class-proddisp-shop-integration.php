@@ -142,6 +142,11 @@ class PRODDISP_Shop_Integration {
 				continue;
 			}
 
+			// Load this showcase's styles in <head> rather than late in the footer.
+			if ( ! empty($integration['layout_id']) ) {
+				PRODDISP_Assets::get_instance()->preload_showcase($integration['layout_id']);
+			}
+
 			$position = $integration['position'];
 			
 			if ( isset($this->available_positions[$position]) ) {

@@ -83,6 +83,9 @@ class PRODDISP_Filter_Engine {
 
 		$config = isset( $hook_map[ $position ] ) ? $hook_map[ $position ] : $hook_map['left_sidebar'];
 
+		// Load this showcase's styles in <head> rather than late in the footer.
+		PRODDISP_Assets::get_instance()->preload_showcase( $showcase_id );
+
 		add_action( $config['hook'], function() use ( $showcase_id ) {
 			echo do_shortcode( sprintf( '[product_filter id="%s"]', esc_attr( $showcase_id ) ) );
 		}, $config['priority'] );

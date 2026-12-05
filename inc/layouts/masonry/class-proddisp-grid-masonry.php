@@ -37,6 +37,21 @@ class PRODDISP_Masonry extends PRODDISP_Layout_Base {
 			return $pro_result;
 		}
 
+		$pro_result = $this->handle_pro_layout_mode('masonry-grid-3', 'PRODDISP_PRO_Masonry', 'masonry-grid-locked-style-3.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('masonry-grid-4', 'PRODDISP_PRO_Masonry', 'masonry-grid-locked-style-4.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('masonry-grid-5', 'PRODDISP_PRO_Masonry', 'masonry-grid-locked-style-5.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
 		// Generate unique ID for this masonry instance
 		$masonry_id = 'wcps-masonry-' . uniqid();
 
@@ -259,28 +274,36 @@ class PRODDISP_Masonry extends PRODDISP_Layout_Base {
 			jQuery(document).ready(function($) {
 				var $container = $('#<?php echo esc_js($masonry_id); ?> .wcps-masonry-container');
 				
-				// Get grid sizer width
-				function getGridSizerWidth() {
-					// Calculate base column width (25% for desktop, adjust for other screens)
+				// Column count by container width
+				function getColumnCount() {
 					var containerWidth = $container.width();
-					var columnCount = 4; // Default column count
-					
-					// Responsive column count
-					if (containerWidth <= 480) {
-						columnCount = 1;  // Mobile
-					} else if (containerWidth <= 768) {
-						columnCount = 2;  // Tablet portrait
-					} else if (containerWidth <= 1024) {
-						columnCount = 3;  // Tablet landscape
-					}
-					
-					return 100 / columnCount;
+					if (containerWidth <= 480) return 1;   // Mobile
+					if (containerWidth <= 768) return 2;   // Tablet portrait
+					if (containerWidth <= 1024) return 3;  // Tablet landscape
+					return 4;
 				}
 				
 				// Calculate optimal gutter size based on container width
 				function getGutterSize() {
 					var containerWidth = $container.width();
 					return Math.max(10, Math.min(20, Math.floor(containerWidth * 0.02))); // Min 10px, max 20px
+				}
+				
+				// Size sizer and items so N columns plus gutters exactly fill the row
+				function applySizes() {
+					var n = getColumnCount();
+					var g = getGutterSize();
+					// Measure the content width without the px width fitWidth wrote last time.
+					$container.css('width', '');
+					var colW = ($container.width() - (n - 1) * g) / n;
+					// Px, not %: the static sizer and the absolutely positioned items
+					// resolve percentages against different boxes.
+					$('.wcps-grid-sizer', $container).css('width', colW + 'px');
+					$('.wcps-masonry-item', $container).each(function() {
+						var span = parseFloat($(this).attr('data-width')) || 1;
+						span = Math.min(span, n);
+						$(this).css('width', (colW * span + (span - 1) * g) + 'px');
+					});
 				}
 				
 				// Initialize masonry with imagesLoaded
@@ -298,21 +321,8 @@ class PRODDISP_Masonry extends PRODDISP_Layout_Base {
 						fitWidth: true // Centers the grid if container is wider
 					});
 					
-					// Set item sizes based on data attributes
-					$('.wcps-masonry-item', $container).each(function() {
-						var $item = $(this);
-						var width = parseFloat($item.attr('data-width')) || 1;
-						var colWidth = getGridSizerWidth(); 
-						
-						// Set percentage width for responsive behavior
-						if (width === 2) {
-							$item.css('width', (colWidth * 2) + '%');
-						} else if (width === 1.5) {
-							$item.css('width', (colWidth * 1.5) + '%');
-						} else {
-							$item.css('width', colWidth + '%');
-						}
-					});
+					// Set sizer and item sizes (gutter-aware)
+					applySizes();
 					
 					// Now actually lay out the items
 					msnry.masonry('layout');
@@ -331,23 +341,9 @@ class PRODDISP_Masonry extends PRODDISP_Layout_Base {
 				$(window).on('resize', function() {
 					clearTimeout(resizeTimer);
 					resizeTimer = setTimeout(function() {
-						// Update grid sizer width
-						$('.wcps-grid-sizer', $container).css('width', getGridSizerWidth() + '%');
-						
-						// Update item widths
-						$('.wcps-masonry-item', $container).each(function() {
-							var $item = $(this);
-							var width = parseFloat($item.attr('data-width')) || 1;
-							var colWidth = getGridSizerWidth();
-							
-							if (width === 2) {
-								$item.css('width', (colWidth * 2) + '%');
-							} else if (width === 1.5) {
-								$item.css('width', (colWidth * 1.5) + '%');
-							} else {
-								$item.css('width', colWidth + '%');
-							}
-						});
+						// Update sizer/item widths and gutter
+						applySizes();
+						$container.masonry('option', { gutter: getGutterSize() });
 						
 						// Update layout
 						$container.masonry('layout');

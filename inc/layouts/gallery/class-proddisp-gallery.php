@@ -28,6 +28,8 @@ class PRODDISP_Gallery extends PRODDISP_Layout_Base {
 	public function render( $products ) {
 		// Enqueue gallery-specific assets
 		PRODDISP_Assets::get_instance()->enqueue_gallery_style_assets();
+		PRODDISP_Assets::get_instance()->enqueue_imagesloaded_assets(); // Used by the inline init script.
+		PRODDISP_Assets::get_instance()->enqueue_isotope_assets();
 
 		// Handle pro layout modes
 		$pro_result = $this->handle_pro_layout_mode('gallery-2', 'PRODDISP_PRO_Gallery', 'gallery-2-locked-style-2.gif', $products);
@@ -36,6 +38,16 @@ class PRODDISP_Gallery extends PRODDISP_Layout_Base {
 		}
 
 		$pro_result = $this->handle_pro_layout_mode('gallery-3', 'PRODDISP_PRO_Gallery', 'gallery-3-locked-style-3.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('gallery-4', 'PRODDISP_PRO_Gallery', 'gallery-4-locked-style-4.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('gallery-5', 'PRODDISP_PRO_Gallery', 'gallery-5-locked-style-5.gif', $products);
 		if ( $pro_result !== false ) {
 			return $pro_result;
 		}
@@ -65,23 +77,36 @@ class PRODDISP_Gallery extends PRODDISP_Layout_Base {
 		// Add initialization script
 		$output .= '<script>
             jQuery(document).ready(function($) {
-                // Initialize isotope filtering
+                // Initialize isotope filtering (falls back to a simple filter if Isotope is missing)
                 var $grid = $("#' . esc_js($gallery_id) . ' .wcps-gallery-container");
-                
+                var hasIso = !!($.fn && $.fn.isotope);
+
                 $grid.imagesLoaded(function() {
-                    $grid.isotope({
-                        itemSelector: ".wcps-gallery-item",
-                        percentPosition: true,
-                        masonry: {
-                            columnWidth: ".wcps-gallery-item"
-                        }
-                    });
+                    if (hasIso) {
+                        $grid.isotope({
+                            itemSelector: ".wcps-gallery-item",
+                            percentPosition: true,
+                            masonry: {
+                                columnWidth: ".wcps-gallery-item"
+                            }
+                        });
+                    }
                 });
                 
                 // Filter items on button click
                 $("#' . esc_js($gallery_id) . ' .wcps-gallery-filter").on("click", "button", function() {
-                    var filterValue = $(this).attr("data-filter");
-                    $grid.isotope({ filter: filterValue });
+                    var filterValue = $(this).attr("data-filter") || "*";
+                    if (hasIso) {
+                        $grid.isotope({ filter: filterValue });
+                    } else {
+                        var $items = $grid.find(".wcps-gallery-item");
+                        if (filterValue === "*") {
+                            $items.stop(true, true).fadeIn(200);
+                        } else {
+                            $items.filter(filterValue).stop(true, true).fadeIn(200);
+                            $items.not(filterValue).stop(true, true).fadeOut(200);
+                        }
+                    }
                     $(this).siblings().removeClass("active");
                     $(this).addClass("active");
                 });

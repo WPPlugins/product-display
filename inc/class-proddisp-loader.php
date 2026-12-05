@@ -67,6 +67,8 @@ class PRODDISP_Loader {
 
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/category-tabs/class-proddisp-category-tabs.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/cta/class-proddisp-cta.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/reveal/class-proddisp-reveal.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/story/class-proddisp-story.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/caption/class-proddisp-caption.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/filter/class-proddisp-filter.php';
 

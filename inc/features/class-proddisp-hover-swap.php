@@ -108,12 +108,18 @@ class PRODDISP_Hover_Swap {
 			'basic-grid-9'  => array( 'fade', 'circle' ),        // Aurora Glassmorphism.
 			'basic-grid-10' => array( 'split', 'flip' ),         // Glassmorphism Dark.
 			'basic-grid-11' => array( 'fade', 'diagonal' ),      // Warm Minimal Ivory.
-			'basic-grid-12' => array( 'neon', 'glitch' ),        // Neon Cyberpunk.
+			'basic-grid-12' => array( 'neon', 'glitch' ),        // Neon Cyberpunk.,
+			'basic-grid-13' => array( 'tilt', 'glitch' ),  // Holo Foil.,
+			'basic-grid-14' => array( 'wipe', 'slide-side' ),  // Swiss Index.,
+			'basic-grid-15' => array( 'zoom', 'fade' ),  // Soft Clay.
 
 			// Card grid.
 			'card-grid'     => array( 'slide-up', 'flip' ),
 			'card-grid-2'   => array( 'circle', 'cube' ),
 			'card-grid-3'   => array( 'diamond', 'fade' ),
+			'card-grid-4' => array( 'wipe', 'tilt' ),  // Ticket Stub.,
+			'card-grid-5' => array( 'fade', 'glitch' ),  // Glass Aurora.,
+			'card-grid-6' => array( 'slide-side', 'kenburns' ),  // Editorial Overlap.,
 
 			// List.
 			'list-layout'   => array( 'slide-side', 'fade' ),
@@ -139,16 +145,23 @@ class PRODDISP_Hover_Swap {
 			'masonry-grid'   => array( 'fade', 'slide-up' ),
 			'masonry-grid-2' => array( 'zoom', 'wipe' ),
 			'masonry-grid-3' => array( 'diamond', 'kenburns' ),
+			'masonry-grid-4' => array( 'tilt', 'fade' ),  // Pinboard Polaroids.,
+			'masonry-grid-5' => array( 'develop', 'zoom' ),  // Noir Reveal.,
 
 			// Gallery.
 			'gallery'   => array( 'kenburns', 'circle' ),
 			'gallery-2' => array( 'blinds', 'split' ),
 			'gallery-3' => array( 'cube', 'fade' ),
+			'gallery-4' => array( 'fade', 'zoom' ),  // Museum Frames.,
+			'gallery-5' => array( 'glitch', 'neon' ),  // Neon Darkroom.,
 
 			// Showcase.
 			'showcase'   => array( 'fade', 'wipe' ),
 			'showcase-2' => array( 'kenburns', 'slide-side' ),
 			'showcase-3' => array( 'circle', 'split' ),
+			'showcase-4' => array( 'zoom', 'fade' ),               // Bento Spotlight.
+			'showcase-5' => array( 'wipe', 'kenburns' ),           // Product Stage.
+			'showcase-6' => array( 'develop', 'slide-up' ),        // Ambient Cinema.
 
 			// Slider.
 			'slider'   => array( 'slide-side', 'fade' ),
@@ -157,16 +170,37 @@ class PRODDISP_Hover_Swap {
 			'slider-4' => array( 'shutter', 'slide-down' ),     // Neubrutalism Bold.
 			'slider-5' => array( 'neon', 'circle' ),            // Aurora UI Dark.
 			'slider-6' => array( 'ripple', 'kenburns' ),        // Organic Editorial.
+			'slider-7' => array( 'neon', 'zoom' ),                // Prism Coverflow.
+			'slider-8' => array( 'develop', 'slide-up' ),         // Card Stack.
+			'slider-9' => array( 'kenburns', 'wipe' ),            // Spotlight Hero.
+			'slider-10' => array( 'glitch', 'slide-side' ),        // Infinite Marquee.
+			'slider-11' => array( 'shutter', 'fade' ),             // Expanding Panels.
+			'slider-12' => array( 'tilt', 'circle' ),              // Tilt & Glare.
+			'slider-13' => array( 'diamond', 'ripple' ),           // Orbit Ring.
+			'slider-14' => array( 'split', 'slide-down' ),         // Stories Reel.
 
 			// Table.
 			'table'   => array( 'fade', 'zoom' ),
 			'table-2' => array( 'circle', 'slide-up' ),
 			'table-3' => array( 'wipe', 'fade' ),
+			'table-4' => array( 'glitch', 'neon' ),  // Spec Sheet Dark.,
+			'table-5' => array( 'slide-up', 'zoom' ),  // Card Rows.,
+			'table-6' => array( 'develop', 'fade' ),  // Ledger Minimal.,
 
 			// Category tabs.
 			'category_tabs'   => array( 'fade', 'slide-up' ),
 			'category_tabs_2' => array( 'split', 'zoom' ),
 			'category_tabs_3' => array( 'diagonal', 'circle' ),
+
+			// Hover Reveal.
+			'reveal-list'   => array( 'fade', 'slide-side' ),
+			'reveal-list-2' => array( 'glitch', 'neon' ),
+			'reveal-list-3' => array( 'wipe', 'slide-up' ),
+
+			// Scroll Story.
+			'scroll-story'   => array( 'fade', 'kenburns' ),
+			'scroll-story-2' => array( 'kenburns', 'fade' ),
+			'scroll-story-3' => array( 'wipe', 'fade' ),
 
 			// Caption overlays.
 			'blinds-vertical'        => array( 'blinds', 'fade' ),

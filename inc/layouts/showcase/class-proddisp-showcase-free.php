@@ -22,8 +22,15 @@ class PRODDISP_Showcase extends PRODDISP_Layout_Base {
 		parent::__construct($settings);
 	}
 	public function render( $products ) {
+		// Showcase FX modes (Pro, showcase-4 … showcase-6) use their own engine
+		// and stylesheets: they don't need the classic showcase CSS.
+		$mode    = $this->settings['proddisp_layout_mode'] ?? '';
+		$fx_mode = (bool) preg_match('/^showcase-[4-6]$/', $mode);
+
 		// Enqueue showcase-specific assets
-		PRODDISP_Assets::get_instance()->enqueue_showcase_style_assets();
+		if ( ! $fx_mode ) {
+			PRODDISP_Assets::get_instance()->enqueue_showcase_style_assets();
+		}
 
 		// Check if PRO is active and PRO showcase class is available
 		if ( PRODDISP_Loader::is_pro_active() && $this->should_use_pro_layout() ) {
@@ -37,6 +44,22 @@ class PRODDISP_Showcase extends PRODDISP_Layout_Base {
 		}
 
 		$pro_result = $this->handle_pro_layout_mode('showcase-3', 'PRODDISP_PRO_Showcase', 'showcase-locked-style-3.gif', $products);
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		// Showcase FX modes.
+		$pro_result = $this->handle_pro_layout_mode('showcase-4', 'PRODDISP_PRO_Showcase', 'showcase-locked-style-4.gif', $products); // Bento Spotlight
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('showcase-5', 'PRODDISP_PRO_Showcase', 'showcase-locked-style-5.gif', $products); // Product Stage
+		if ( $pro_result !== false ) {
+			return $pro_result;
+		}
+
+		$pro_result = $this->handle_pro_layout_mode('showcase-6', 'PRODDISP_PRO_Showcase', 'showcase-locked-style-6.gif', $products); // Ambient Cinema
 		if ( $pro_result !== false ) {
 			return $pro_result;
 		}

@@ -69,6 +69,26 @@ class PRODDISP_Shortcode {
 			$atts = array();
 		}
 
+		// Record the styles this showcase enqueues, so later views can load
+		// them in <head> (see PRODDISP_Assets::preload_detected_showcase_styles()).
+		$assets = PRODDISP_Assets::get_instance();
+		$assets->begin_style_capture();
+		try {
+			$output = $this->render_shortcode_output($atts);
+		} finally {
+			$assets->end_style_capture($atts);
+		}
+
+		return $output;
+	}
+
+	/**
+	 * Build the showcase HTML and enqueue the assets it needs.
+	 *
+	 * @param array $atts Shortcode attributes.
+	 * @return string HTML output.
+	 */
+	private function render_shortcode_output( $atts ) {
 		// Preserve the original attributes
 		$original_atts = $atts;
 		$original_id = isset($atts['id']) ? $atts['id'] : '';
@@ -201,7 +221,20 @@ class PRODDISP_Shortcode {
 			'button_margin' => '',
 			'button_border' => '',
 			'button_hover_border' => '',
+			'button_tooltip_bg' => '',
+			'button_tooltip_color' => '',
 			'button_animation' => '',
+			// Category Tabs layout: tab styles (empty = layout design)
+			'tab_bg' => '',
+			'tab_text_color' => '',
+			'tab_active_bg' => '',
+			'tab_active_text' => '',
+			'tab_hover_bg' => '',
+			'tab_count_bg' => '',
+			'tab_count_text' => '',
+			'tab_border_radius' => '',
+			'tab_font_size' => '',
+			'tab_align' => '',
 			// Product layout attributes
 			'product_width' => '',
 			'product_flex' => '',
@@ -228,6 +261,13 @@ class PRODDISP_Shortcode {
 			'arrows' => 'yes',
 			'dots' => 'yes',
 			'slide_speed' => 3000,
+			// Category Tabs layout behaviour
+			'tabs_max' => 0,
+			'tabs_per_tab' => 8,
+			'tabs_default' => 1,
+			'tabs_show_count' => 'yes',
+			'tabs_show_all' => 'no',
+			'tabs_order' => 'selected',
 			// Custom CSS class
 			'custom_class' => '',
 		), $atts, 'product_display');
@@ -243,7 +283,6 @@ class PRODDISP_Shortcode {
 		// Handle filter layout directly
 		if ( 'filter' === $atts['layout'] ) {
 			require_once PRODDISP_PLUGIN_DIR . 'inc/layouts/filter/class-proddisp-filter.php';
-			PRODDISP_Assets::get_instance()->enqueue_frontend_assets();
 			wp_enqueue_style( 'proddisp-filter-style', PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-filter-style.min.css', array(), PRODDISP_VERSION );
 			wp_enqueue_script( 'proddisp-filter', PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-filter.min.js', array( 'jquery' ), PRODDISP_VERSION, true );
 			wp_localize_script( 'proddisp-filter', 'proddisp_filter_params', array(
@@ -606,10 +645,22 @@ class PRODDISP_Shortcode {
 			'button_text_color'           => array( '--wcps-button-text-color', 'color' ),
 			'button_hover_bg'             => array( '--wcps-button-hover-bg', 'color' ),
 			'button_hover_text_color'     => array( '--wcps-button-hover-text-color', 'color' ),
+			'button_tooltip_bg'           => array( '--wcps-button-tooltip-bg', 'color' ),
+			'button_tooltip_color'        => array( '--wcps-button-tooltip-color', 'color' ),
 			'button_font_size'            => array( '--wcps-button-font-size', 'px' ),
 			'button_padding'              => array( '--wcps-button-padding', 'px' ),
 			'button_margin'               => array( '--wcps-button-margin', 'px' ),
 			'button_animation'            => array( '--wcps-button-animation', 'keyword' ),
+			// Category Tabs.
+			'tab_bg'                      => array( '--wcps-tab-bg', 'color' ),
+			'tab_text_color'              => array( '--wcps-tab-text', 'color' ),
+			'tab_active_bg'               => array( '--wcps-tab-active-bg', 'color' ),
+			'tab_active_text'             => array( '--wcps-tab-active-text', 'color' ),
+			'tab_hover_bg'                => array( '--wcps-tab-hover-bg', 'color' ),
+			'tab_count_bg'                => array( '--wcps-tab-count-bg', 'color' ),
+			'tab_count_text'              => array( '--wcps-tab-count-text', 'color' ),
+			'tab_border_radius'           => array( '--wcps-tab-radius', 'px' ),
+			'tab_font_size'               => array( '--wcps-tab-font-size', 'px' ),
 			// Effects.
 			'image_hover_effect'          => array( '--wcps-image-hover-effect', 'keyword' ),
 			'hover_effect'                => array( '--wcps-hover-effect', 'keyword' ),
@@ -626,8 +677,21 @@ class PRODDISP_Shortcode {
 				continue;
 			}
 			$value = self::format_css_value($atts[ $key ], $def[1]);
+			// Stored ratios use "1:1"; CSS aspect-ratio needs "1/1" or it falls back to auto.
+			if ( 'image_aspect_ratio' === $key ) {
+				$value = str_replace(':', '/', $value);
+			}
 			if ( '' !== $value ) {
 				$css_vars[] = $def[0] . ': ' . $value;
+			}
+		}
+
+		// Tab alignment: left/center/right -> flex keyword.
+		if ( isset($atts['tab_align']) ) {
+			$tab_align_map = array( 'left' => 'flex-start', 'center' => 'center', 'right' => 'flex-end' );
+			$tab_align = strtolower(trim((string) $atts['tab_align']));
+			if ( isset($tab_align_map[ $tab_align ]) ) {
+				$css_vars[] = '--wcps-tab-align: ' . $tab_align_map[ $tab_align ];
 			}
 		}
 
@@ -948,12 +1012,18 @@ class PRODDISP_Shortcode {
 				'basic-grid-9'  => 'PRODDISP_Grid',
 				'basic-grid-10' => 'PRODDISP_Grid',
 				'basic-grid-12' => 'PRODDISP_Grid',
+				'basic-grid-13' => 'PRODDISP_Grid',
+				'basic-grid-14' => 'PRODDISP_Grid',
+				'basic-grid-15' => 'PRODDISP_Grid',
 				'default'       => 'PRODDISP_Grid',
 			),
 			'card_grid' => array(
 				'card-grid'    => 'PRODDISP_Card',
 				'card-grid-2'  => 'PRODDISP_Card',
 				'card-grid-3'  => 'PRODDISP_Card',
+				'card-grid-4' => 'PRODDISP_Card',
+				'card-grid-5' => 'PRODDISP_Card',
+				'card-grid-6' => 'PRODDISP_Card',
 				'default'      => 'PRODDISP_Card',
 			),
 			'slider' => array(
@@ -963,18 +1033,30 @@ class PRODDISP_Shortcode {
 				'slider-4'     => 'PRODDISP_Slider',
 				'slider-5'     => 'PRODDISP_Slider',
 				'slider-6'     => 'PRODDISP_Slider',
+				'slider-7'     => 'PRODDISP_Slider', // Pro: Prism Coverflow.
+				'slider-8'     => 'PRODDISP_Slider', // Pro: Card Stack.
+				'slider-9'     => 'PRODDISP_Slider', // Pro: Spotlight Hero.
+				'slider-10'    => 'PRODDISP_Slider', // Pro: Infinite Marquee.
+				'slider-11'    => 'PRODDISP_Slider', // Pro: Expanding Panels.
+				'slider-12'    => 'PRODDISP_Slider', // Pro: Tilt & Glare.
+				'slider-13'    => 'PRODDISP_Slider', // Pro: Orbit Ring.
+				'slider-14'    => 'PRODDISP_Slider', // Pro: Stories Reel.
 				'default'      => 'PRODDISP_Slider',
 			),
 			'masonry_grid' => array(
 				'masonry-grid'   => 'PRODDISP_Masonry',
 				'masonry-grid-2' => 'PRODDISP_Masonry',
 				'masonry-grid-3' => 'PRODDISP_Masonry',
+				'masonry-grid-4' => 'PRODDISP_Masonry',
+				'masonry-grid-5' => 'PRODDISP_Masonry',
 				'default'        => 'PRODDISP_Masonry',
 			),
 			'gallery' => array(
 				'gallery'   => 'PRODDISP_Gallery',
 				'gallery-2' => 'PRODDISP_Gallery',
 				'gallery-3' => 'PRODDISP_Gallery',
+				'gallery-4' => 'PRODDISP_Gallery',
+				'gallery-5' => 'PRODDISP_Gallery',
 				'default'   => 'PRODDISP_Gallery',
 			),
 			'flip' => array(
@@ -989,6 +1071,9 @@ class PRODDISP_Shortcode {
 				'table'   => 'PRODDISP_Table',
 				'table-2' => 'PRODDISP_Table',
 				'table-3' => 'PRODDISP_Table',
+				'table-4' => 'PRODDISP_Table',
+				'table-5' => 'PRODDISP_Table',
+				'table-6' => 'PRODDISP_Table',
 				'default' => 'PRODDISP_Table',
 			),
 
@@ -996,6 +1081,9 @@ class PRODDISP_Shortcode {
 				'showcase'         => $this->get_showcase_class(),
 				'showcase-2'       => $this->get_showcase_class(),
 				'showcase-3'       => $this->get_showcase_class(),
+				'showcase-4'       => $this->get_showcase_class(), // Pro: Bento Spotlight.
+				'showcase-5'       => $this->get_showcase_class(), // Pro: Product Stage.
+				'showcase-6'       => $this->get_showcase_class(), // Pro: Ambient Cinema.
 				'default'          => $this->get_showcase_class(),
 			),
 			'category_tabs' => array(
@@ -1018,6 +1106,18 @@ class PRODDISP_Shortcode {
 				'cta-layout-5' => 'PRODDISP_CTA',
 				'cta-layout-6' => 'PRODDISP_CTA',
 				'default'      => 'PRODDISP_CTA',
+			),
+			'reveal_list' => array(
+				'reveal-list'   => 'PRODDISP_Reveal',
+				'reveal-list-2' => 'PRODDISP_Reveal',
+				'reveal-list-3' => 'PRODDISP_Reveal',
+				'default'       => 'PRODDISP_Reveal',
+			),
+			'scroll_story' => array(
+				'scroll-story'   => 'PRODDISP_Story',
+				'scroll-story-2' => 'PRODDISP_Story',
+				'scroll-story-3' => 'PRODDISP_Story',
+				'default'        => 'PRODDISP_Story',
 			),
 			'caption' => array(
 				'blinds-vertical'        => 'PRODDISP_Caption',
@@ -1108,6 +1208,13 @@ class PRODDISP_Shortcode {
 			'arrows' => 'arrows',
 			'dots' => 'dots',
 			'slide_speed' => 'slide_speed',
+			// Category Tabs behaviour
+			'tabs_max' => 'tabs_max',
+			'tabs_per_tab' => 'tabs_per_tab',
+			'tabs_default' => 'tabs_default',
+			'tabs_show_count' => 'tabs_show_count',
+			'tabs_show_all' => 'tabs_show_all',
+			'tabs_order' => 'tabs_order',
 			// AJAX and pagination settings
 			'enable_ajax' => 'enable_ajax',
 			'enable_filters' => 'enable_filters',
@@ -1168,7 +1275,20 @@ class PRODDISP_Shortcode {
 			'button_margin' => 'button_margin',
 			'button_border' => 'button_border',
 			'button_hover_border' => 'button_hover_border',
+			'button_tooltip_bg' => 'button_tooltip_bg',
+			'button_tooltip_color' => 'button_tooltip_color',
 			'button_animation' => 'button_animation',
+			// Category Tabs styles
+			'tab_bg' => 'tab_bg',
+			'tab_text_color' => 'tab_text_color',
+			'tab_active_bg' => 'tab_active_bg',
+			'tab_active_text' => 'tab_active_text',
+			'tab_hover_bg' => 'tab_hover_bg',
+			'tab_count_bg' => 'tab_count_bg',
+			'tab_count_text' => 'tab_count_text',
+			'tab_border_radius' => 'tab_border_radius',
+			'tab_font_size' => 'tab_font_size',
+			'tab_align' => 'tab_align',
 			// Product layout attributes
 			'product_width' => 'product_width',
 			'product_flex' => 'product_flex',

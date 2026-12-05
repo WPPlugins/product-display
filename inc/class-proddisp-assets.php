@@ -27,6 +27,66 @@ class PRODDISP_Assets {
 	private $assets = [];
 
 	/**
+	 * Option holding, per showcase, the style handles its last renders enqueued.
+	 * Lets the next page view enqueue them in <head> instead of the footer.
+	 */
+	const PRELOAD_OPTION = 'proddisp_style_preload';
+
+	/**
+	 * Maximum number of showcase entries kept in the preload map.
+	 */
+	const PRELOAD_MAX_ENTRIES = 100;
+
+	/**
+	 * Stack of style queues saved while a showcase render is being captured.
+	 *
+	 * @var array
+	 */
+	private $capture_stack = [];
+
+	/**
+	 * Preload map, lazily loaded from PRELOAD_OPTION.
+	 *
+	 * @var array|null
+	 */
+	private $preload_map = null;
+
+	/**
+	 * Whether the preload map changed during this request.
+	 *
+	 * @var bool
+	 */
+	private $preload_dirty = false;
+
+	/**
+	 * Extra showcase keys to preload, added by features that inject showcases.
+	 *
+	 * @var array
+	 */
+	private $manual_preload_keys = [];
+
+	/**
+	 * Showcase IDs whose styles are in <head> (preloaded, or rendered before wp_head).
+	 *
+	 * @var array
+	 */
+	private $head_ready_ids = [];
+
+	/**
+	 * Showcase IDs rendered during this request.
+	 *
+	 * @var array
+	 */
+	private $rendered_ids = [];
+
+	/**
+	 * Showcase IDs whose custom CSS has already been printed.
+	 *
+	 * @var array
+	 */
+	private $custom_css_printed = [];
+
+	/**
 	 * Main Instance.
 	 */
 	public static function get_instance() {
@@ -44,8 +104,13 @@ class PRODDISP_Assets {
 		add_action('admin_enqueue_scripts', array( $this, 'register_admin_assets' ));
 		add_action('wp_enqueue_scripts', array( $this, 'register_frontend_assets' ));
 		add_action('admin_head', array( $this, 'add_admin_menu_styles' ));
-		// Always output custom CSS in <head> on frontend, priority 999 = last stylesheet.
+		// Enqueue styles of showcases detected on the page so they print in <head>.
+		add_action('wp_enqueue_scripts', array( $this, 'preload_detected_showcase_styles' ), 20);
+		// Custom CSS in <head>, priority 999 = after every stylesheet printed in <head>.
 		add_action('wp_head', array( $this, 'output_custom_css_in_head' ), 999);
+		// Custom CSS for showcases whose styles printed late, after the late styles (wp_footer 20).
+		add_action('wp_footer', array( $this, 'output_late_custom_css' ), 21);
+		add_action('shutdown', array( $this, 'save_preload_map' ));
 	}
 
 	/**
@@ -92,6 +157,14 @@ class PRODDISP_Assets {
 				],
 				'wcps-style-cta' => [
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-cta.min.css',
+					'deps' => [],
+				],
+				'wcps-style-reveal' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-reveal.min.css',
+					'deps' => [],
+				],
+				'wcps-style-story' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-style-story.min.css',
 					'deps' => [],
 				],
 				'wcps-style-list' => [
@@ -147,6 +220,12 @@ class PRODDISP_Assets {
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-filter-style.min.css',
 					'deps' => [ 'wcps-font-awesome' ],
 				],
+				// Frontend filter layout handle (no FontAwesome dependency). Registered
+				// up front so it can be preloaded in <head>.
+				'proddisp-filter-style' => [
+					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-filter-style.min.css',
+					'deps' => [],
+				],
 				'wcps-wishlist-style' => [
 					'src'  => PRODDISP_PLUGIN_URL . 'assets/build/css/wcps-wishlist-style.min.css',
 					'deps' => [ 'wcps-font-awesome' ],
@@ -168,6 +247,19 @@ class PRODDISP_Assets {
 					'src'    => PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-hover-swap.min.js',
 					'deps'   => [],
 					'footer' => true,
+				],
+
+				'wcps-reveal' => [
+					'src'    => PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-reveal.min.js',
+					'deps'   => [],
+					'footer' => true,
+					'defer'  => true,
+				],
+				'wcps-story' => [
+					'src'    => PRODDISP_PLUGIN_URL . 'assets/build/js/wcps-story.min.js',
+					'deps'   => [],
+					'footer' => true,
+					'defer'  => true,
 				],
 
 				'wcps-slick' => [
@@ -243,6 +335,8 @@ class PRODDISP_Assets {
 		$this->register_style('wcps-style-flip');
 		$this->register_style('wcps-style-card');
 		$this->register_style('wcps-style-cta');
+		$this->register_style('wcps-style-reveal');
+		$this->register_style('wcps-style-story');
 		$this->register_style('wcps-style-list');
 		$this->register_style('wcps-style-grid');
 		$this->register_style('wcps-style-showcase');
@@ -259,6 +353,9 @@ class PRODDISP_Assets {
 		$this->register_script('wcps-features');
 		$this->register_script('toastmaster');
 		$this->register_script('wcps-hover-swap');
+		// Hover Reveal and Scroll Story engines (editor preview + layout picker).
+		$this->register_script('wcps-reveal');
+		$this->register_script('wcps-story');
 
 		// Localize React admin script
 		wp_localize_script('wcps-admin-styles', 'proddispAdmin', array(
@@ -344,12 +441,15 @@ class PRODDISP_Assets {
 	private function register_script( $handle, $enqueue = true ) {
 		if ( isset($this->assets['scripts'][ $handle ]) ) {
 			$script = $this->assets['scripts'][ $handle ];
+			$in_footer = ! empty($script['defer'])
+				? array( 'in_footer' => true, 'strategy' => 'defer' ) // WP 6.3+; older versions read this as in_footer.
+				: $script['footer'];
 			wp_register_script(
 				$handle,
 				$script['src'],
 				$script['deps'],
 				PRODDISP_VERSION,
-				$script['footer']
+				$in_footer
 			);
 
 			if ( $enqueue ) {
@@ -370,32 +470,443 @@ class PRODDISP_Assets {
 	 * Enqueue frontend assets for shortcode display.
 	 */
 	public function enqueue_frontend_assets() {
+		// Shared base only. Layout styles and libraries (caption, slick, masonry,
+		// imagesLoaded) are enqueued by the layout classes that actually use them.
 		wp_enqueue_style('wcps-styles');
-		wp_enqueue_style('wcps-style-caption');
 		wp_enqueue_script('wcps-scripts');
 		wp_enqueue_script('wcps-features');
-
-		wp_enqueue_script('wcps-imagesloaded');
-		wp_enqueue_script('wcps-masonry');
-		wp_enqueue_style('wcps-slick');
-		wp_enqueue_script('wcps-slick');
-
-		wp_enqueue_script('toastmaster');
 
 		// Enqueue shop integration styles if on shop pages
 		if ( $this->is_shop_page() ) {
 			wp_enqueue_style('wcps-shop-integration');
 		}
+
+		/**
+		 * Fires when the shared frontend assets of a showcase are enqueued.
+		 * Used by Product Display Pro to enqueue its base stylesheet.
+		 */
+		do_action('proddisp_enqueue_frontend_assets');
 	}
 
 	/**
-	 * Output all saved per-showcase custom CSS into <head> at priority 999.
-	 * Fires after every enqueued stylesheet, so any selector — even with low
-	 * specificity — wins without needing !important.
+	 * Enqueue every layout stylesheet and the slider library.
+	 * For page-builder previews, where showcases are inserted by AJAX after the
+	 * page's styles were printed.
+	 */
+	public function enqueue_all_layout_styles() {
+		$handles = array(
+			'wcps-styles',
+			'wcps-style-caption',
+			'wcps-style-slider',
+			'wcps-style-table',
+			'wcps-style-flip',
+			'wcps-style-card',
+			'wcps-style-cta',
+			'wcps-style-reveal',
+			'wcps-style-story',
+			'wcps-style-list',
+			'wcps-style-grid',
+			'wcps-style-gallery',
+			'wcps-style-category-tabs',
+			'wcps-hover-swap',
+			'wcps-slick',
+			'proddisp-filter-style',
+		);
+		foreach ( $handles as $handle ) {
+			wp_enqueue_style($handle);
+		}
+
+		// Self-initialising engines: showcases are inserted live in builder previews.
+		wp_enqueue_script('wcps-reveal');
+		wp_enqueue_script('wcps-story');
+
+		/**
+		 * Fires when every layout stylesheet is requested (page-builder previews).
+		 * Used by Product Display Pro to enqueue all of its layout stylesheets.
+		 */
+		do_action('proddisp_enqueue_all_layout_styles');
+	}
+
+	/*
+	|--------------------------------------------------------------------------
+	| Head preloading of showcase styles
+	|--------------------------------------------------------------------------
+	|
+	| Showcases render inside the_content, after wp_head, so the styles their
+	| layouts enqueue would print in the footer (flash of unstyled content,
+	| and custom CSS in <head> losing the cascade). Each render records the
+	| style handles it enqueued, keyed by showcase. On later views, showcases
+	| found in the page's content are looked up and their styles enqueued
+	| before wp_head. A showcase not found or not yet recorded still loads
+	| its styles late, as before.
+	*/
+
+	/**
+	 * Start recording the styles a showcase render enqueues.
+	 * Must be paired with end_style_capture().
+	 */
+	public function begin_style_capture() {
+		$styles = wp_styles();
+		$queue  = array_values($styles->queue);
+		$args   = $styles->args;
+
+		$this->capture_stack[] = array(
+			'queue' => $queue,
+			'args'  => $args,
+		);
+
+		// Empty the queue so the render's enqueues are seen even for handles
+		// already queued. dequeue() also resets WP_Dependencies' private cache
+		// of queued dependencies.
+		if ( ! empty($queue) ) {
+			$styles->queue = array( $queue[0] );
+			$styles->dequeue($queue[0]);
+			$styles->args = $args;
+		}
+	}
+
+	/**
+	 * Stop recording, restore the style queue and remember what the render needed.
+	 *
+	 * @param array $atts Attributes the showcase was rendered with.
+	 */
+	public function end_style_capture( $atts ) {
+		$saved = array_pop($this->capture_stack);
+		if ( null === $saved ) {
+			return;
+		}
+
+		$styles   = wp_styles();
+		$captured = array_values($styles->queue);
+		$args     = array_merge($saved['args'], $styles->args);
+
+		// Previous queue first, then the new handles: the same order as before.
+		$final = array_values(array_unique(array_merge($saved['queue'], $captured)));
+		if ( ! empty($final) ) {
+			// Re-add the last handle through enqueue() to reset the private cache.
+			$last          = array_pop($final);
+			$styles->queue = $final;
+			$styles->enqueue($last);
+		} else {
+			$styles->queue = array();
+		}
+		$styles->args = $args;
+
+		$atts = is_array($atts) ? $atts : array();
+		$id   = isset($atts['id']) ? absint($atts['id']) : 0;
+		if ( $id ) {
+			$this->rendered_ids[ $id ] = true;
+			if ( ! did_action('wp_head') ) {
+				// Rendered before <head> was printed (block themes): styles are in <head>.
+				$this->head_ready_ids[ $id ] = true;
+			}
+		}
+
+		if ( $this->can_record_preload() ) {
+			$this->record_preload($this->get_preload_key($atts), $captured);
+		}
+	}
+
+	/**
+	 * Ask for a showcase's styles to be preloaded in <head> on this request.
+	 * Call before wp_enqueue_scripts (e.g. on template_redirect).
+	 *
+	 * @param int|string $showcase_id Saved showcase ID.
+	 */
+	public function preload_showcase( $showcase_id ) {
+		$showcase_id = absint($showcase_id);
+		if ( $showcase_id ) {
+			$this->manual_preload_keys[] = 'id:' . $showcase_id;
+		}
+	}
+
+	/**
+	 * Enqueue the recorded styles of showcases found on the current page.
+	 */
+	public function preload_detected_showcase_styles() {
+		if ( is_admin() ) {
+			return;
+		}
+
+		$keys = array_merge($this->detect_showcase_keys(), $this->manual_preload_keys);
+
+		/**
+		 * Filters the showcase keys ('id:<showcase id>') whose styles are
+		 * preloaded in <head> on this request.
+		 *
+		 * @param string[] $keys Showcase keys.
+		 */
+		$keys = (array) apply_filters('proddisp_preload_showcase_keys', $keys);
+		if ( empty($keys) ) {
+			return;
+		}
+
+		$map = $this->get_preload_map();
+		foreach ( array_unique($keys) as $key ) {
+			if ( empty($map[ $key ]['s']) || ! isset($map[ $key ]['v']) || $map[ $key ]['v'] !== $this->get_preload_version($key) ) {
+				continue;
+			}
+
+			$complete = true;
+			foreach ( (array) $map[ $key ]['s'] as $handle ) {
+				if ( wp_style_is($handle, 'registered') ) {
+					wp_enqueue_style($handle);
+				} else {
+					$complete = false;
+				}
+			}
+
+			if ( $complete && 0 === strpos($key, 'id:') ) {
+				$this->head_ready_ids[ absint(substr($key, 3)) ] = true;
+			}
+		}
+	}
+
+	/**
+	 * Find the showcases in the current singular post's content: shortcodes,
+	 * Gutenberg blocks and Elementor widgets.
+	 *
+	 * @return string[] Showcase keys.
+	 */
+	private function detect_showcase_keys() {
+		if ( ! is_singular() ) {
+			return array();
+		}
+
+		$post = get_queried_object();
+		if ( ! $post instanceof WP_Post ) {
+			return array();
+		}
+
+		$keys    = array();
+		$content = (string) $post->post_content;
+
+		// Shortcodes: [product_display ...] and [product_filter ...].
+		if ( false !== strpos($content, '[product_') ) {
+			$regex = get_shortcode_regex(array( 'product_display', 'product_filter' ));
+			if ( preg_match_all('/' . $regex . '/', $content, $matches, PREG_SET_ORDER) ) {
+				foreach ( $matches as $match ) {
+					if ( '[' === $match[1] && ']' === $match[6] ) {
+						continue; // Escaped [[shortcode]].
+					}
+					$atts = shortcode_parse_atts($match[3]);
+					$atts = is_array($atts) ? $atts : array();
+					if ( 'product_filter' === $match[2] ) {
+						$atts['layout'] = 'filter';
+					}
+					$keys[] = $this->get_preload_key($atts);
+				}
+			}
+		}
+
+		// Gutenberg blocks: <!-- wp:product-display/showcase {"showcaseId":"5"} /-->.
+		if ( false !== strpos($content, 'wp:product-display/showcase') ) {
+			if ( preg_match_all('#<!--\s+wp:product-display/showcase\s+(\{.*?\})\s+/?-->#s', $content, $matches) ) {
+				foreach ( $matches[1] as $json ) {
+					$attributes = json_decode($json, true);
+					if ( ! empty($attributes['showcaseId']) ) {
+						$keys[] = 'id:' . absint($attributes['showcaseId']);
+					}
+				}
+			}
+		}
+
+		// Elementor widgets.
+		if ( defined('ELEMENTOR_VERSION') && 'builder' === get_post_meta($post->ID, '_elementor_edit_mode', true) ) {
+			$data = get_post_meta($post->ID, '_elementor_data', true);
+			if ( is_array($data) ) {
+				$data = wp_json_encode($data);
+			}
+			if ( is_string($data) && false !== strpos($data, 'product-display-showcase') ) {
+				if ( preg_match_all('/"showcase_id"\s*:\s*"?(\d+)"?/', $data, $matches) ) {
+					foreach ( $matches[1] as $showcase_id ) {
+						$keys[] = 'id:' . absint($showcase_id);
+					}
+				}
+			}
+		}
+
+		return $keys;
+	}
+
+	/**
+	 * Key of a showcase in the preload map.
+	 *
+	 * @param array $atts Raw shortcode attributes.
+	 * @return string
+	 */
+	private function get_preload_key( $atts ) {
+		$atts = is_array($atts) ? $atts : array();
+		if ( ! empty($atts['id']) ) {
+			return 'id:' . absint($atts['id']);
+		}
+
+		$atts = array_map('strval', array_filter($atts, 'is_scalar'));
+		ksort($atts);
+		return 'atts:' . md5((string) wp_json_encode($atts));
+	}
+
+	/**
+	 * Version of a preload entry: changes when the plugins update, Pro is
+	 * toggled or the showcase is saved, which discards the entry.
+	 *
+	 * @param string $key Preload key.
+	 * @return string|false False when the showcase no longer exists.
+	 */
+	private function get_preload_version( $key ) {
+		$version = PRODDISP_VERSION . '|' . ( defined('PRODDISP_PRO_VERSION') ? PRODDISP_PRO_VERSION : '' ) . '|' . ( PRODDISP_Loader::is_pro_active() ? '1' : '0' );
+
+		if ( 0 === strpos($key, 'id:') ) {
+			$showcases = get_option('proddisp_saved_showcases', array());
+			$id        = absint(substr($key, 3));
+			if ( ! is_array($showcases) || ! isset($showcases[ $id ]) ) {
+				return false;
+			}
+			$version .= '|' . md5(serialize($showcases[ $id ])); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize -- Hash only.
+		}
+
+		return md5($version);
+	}
+
+	/**
+	 * Whether this request's renders reflect a real frontend view.
+	 * Editor previews enqueue every layout, AJAX/REST renders are partial.
+	 *
+	 * @return bool
+	 */
+	private function can_record_preload() {
+		if ( is_admin() || wp_doing_ajax() || ( defined('REST_REQUEST') && REST_REQUEST ) || is_feed() || is_embed() ) {
+			return false;
+		}
+		return ! $this->is_builder_preview();
+	}
+
+	/**
+	 * Whether the request is a page-builder or customizer preview.
+	 *
+	 * @return bool
+	 */
+	private function is_builder_preview() {
+		if ( is_customize_preview() ) {
+			return true;
+		}
+		if ( isset($_GET['elementor-preview']) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only check.
+			return true;
+		}
+		if ( class_exists('\Elementor\Plugin') && isset(\Elementor\Plugin::$instance->preview) && \Elementor\Plugin::$instance->preview->is_preview_mode() ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Merge captured handles into a showcase's preload entry.
+	 *
+	 * @param string $key     Preload key.
+	 * @param array  $handles Style handles the render enqueued.
+	 */
+	private function record_preload( $key, $handles ) {
+		// Only this plugin's (and Pro's) own stylesheets.
+		$handles = array_values(array_filter((array) $handles, function ( $handle ) {
+			return 0 === strpos($handle, 'wcps-') || 0 === strpos($handle, 'proddisp-');
+		}));
+		if ( empty($handles) ) {
+			return;
+		}
+
+		$version = $this->get_preload_version($key);
+		if ( false === $version ) {
+			return;
+		}
+
+		$map   = $this->get_preload_map();
+		$entry = isset($map[ $key ]) ? $map[ $key ] : array();
+
+		if ( ! isset($entry['v']) || $entry['v'] !== $version || empty($entry['s']) ) {
+			$merged = $handles;
+		} else {
+			// Union: a showcase can need more styles on some renders (overrides, data).
+			$merged = array_values(array_unique(array_merge((array) $entry['s'], $handles)));
+			if ( count($merged) === count($entry['s']) ) {
+				return; // Nothing new.
+			}
+		}
+
+		unset($map[ $key ]);
+		$map[ $key ] = array(
+			'v' => $version,
+			's' => $merged,
+		);
+		if ( count($map) > self::PRELOAD_MAX_ENTRIES ) {
+			$map = array_slice($map, -self::PRELOAD_MAX_ENTRIES, null, true);
+		}
+
+		$this->preload_map   = $map;
+		$this->preload_dirty = true;
+	}
+
+	/**
+	 * Get the preload map.
+	 *
+	 * @return array
+	 */
+	private function get_preload_map() {
+		if ( null === $this->preload_map ) {
+			$map               = get_option(self::PRELOAD_OPTION, array());
+			$this->preload_map = is_array($map) ? $map : array();
+		}
+		return $this->preload_map;
+	}
+
+	/**
+	 * Save the preload map at the end of the request if it changed.
+	 */
+	public function save_preload_map() {
+		if ( $this->preload_dirty ) {
+			update_option(self::PRELOAD_OPTION, $this->preload_map, true);
+			$this->preload_dirty = false;
+		}
+	}
+
+	/**
+	 * Output per-showcase custom CSS in <head> at priority 999, after every
+	 * stylesheet printed in <head>, so its selectors win without !important.
+	 *
+	 * Only for showcases on this page whose styles are in <head>. Showcases
+	 * whose styles print late get their custom CSS after those, in the footer.
+	 * Builder and customizer previews get all of it, as showcases are added live.
 	 */
 	public function output_custom_css_in_head() {
-		$all_css = get_option( 'proddisp_custom_css', array() );
+		if ( $this->is_builder_preview() ) {
+			$all_css = get_option( 'proddisp_custom_css', array() );
+			$ids     = is_array($all_css) ? array_keys($all_css) : array();
+		} else {
+			$ids = array_keys($this->head_ready_ids);
+		}
 
+		$this->print_custom_css($ids, 'product-display-custom-style');
+	}
+
+	/**
+	 * Output custom CSS for showcases rendered after <head>, once their late
+	 * styles have printed (wp_footer priority 20).
+	 */
+	public function output_late_custom_css() {
+		$this->print_custom_css(array_keys($this->rendered_ids), 'product-display-custom-style-late');
+	}
+
+	/**
+	 * Print the saved custom CSS of the given showcases, each at most once.
+	 *
+	 * @param array  $ids       Showcase IDs.
+	 * @param string $element_id HTML id of the <style> element.
+	 */
+	private function print_custom_css( $ids, $element_id ) {
+		if ( empty($ids) ) {
+			return;
+		}
+
+		$all_css = get_option( 'proddisp_custom_css', array() );
 		if ( empty( $all_css ) || ! is_array( $all_css ) ) {
 			return;
 		}
@@ -404,17 +915,21 @@ class PRODDISP_Assets {
 		$existing_showcases = get_option( 'proddisp_saved_showcases', array() );
 
 		$combined = '';
-		foreach ( $all_css as $showcase_id => $css ) {
+		foreach ( $ids as $showcase_id ) {
 			$showcase_id = absint( $showcase_id );
-			$css         = trim( $css );
-			if ( $showcase_id && $css && isset( $existing_showcases[ $showcase_id ] ) ) {
+			if ( ! $showcase_id || isset($this->custom_css_printed[ $showcase_id ]) || ! isset($all_css[ $showcase_id ]) ) {
+				continue;
+			}
+			$css = trim( (string) $all_css[ $showcase_id ] );
+			if ( $css && isset( $existing_showcases[ $showcase_id ] ) ) {
 				$combined .= "\n/* PD — #" . $showcase_id . " */\n" . $css . "\n";
+				$this->custom_css_printed[ $showcase_id ] = true;
 			}
 		}
 
 		if ( $combined ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS is stored by admin-only AJAX handler; HTML tags are stripped with preg_replace on save.
-			echo "<style id=\"product-display-custom-style\">\n" . $combined . "\n</style>\n";
+			echo '<style id="' . esc_attr($element_id) . "\">\n" . $combined . "\n</style>\n";
 		}
 	}
 
@@ -549,14 +1064,57 @@ class PRODDISP_Assets {
 	 * Enqueue showcase assets for showcase layouts.
 	 */
 	public function enqueue_showcase_style_assets() {
-		wp_enqueue_style('wcps-style-showcase');
+		$this->enqueue_style_if_not_empty('wcps-style-showcase', 'wcps-style-showcase.min.css');
 	}
 
 	/**
 	 * Enqueue masonry assets for masonry layouts.
 	 */
 	public function enqueue_masonry_style_assets() {
-		wp_enqueue_style('wcps-style-masonry');
+		$this->enqueue_style_if_not_empty('wcps-style-masonry', 'wcps-style-masonry.min.css');
+	}
+
+	/**
+	 * Enqueue imagesLoaded for layouts that wait for images (gallery).
+	 */
+	public function enqueue_imagesloaded_assets() {
+		wp_enqueue_script('wcps-imagesloaded');
+	}
+
+	/**
+	 * Enqueue a built stylesheet unless the file is empty: an empty layout
+	 * stylesheet would cost a request for nothing.
+	 *
+	 * @param string $handle Style handle.
+	 * @param string $file   File name in assets/build/css/.
+	 */
+	private function enqueue_style_if_not_empty( $handle, $file ) {
+		static $sizes = array();
+
+		if ( ! isset($sizes[ $file ]) ) {
+			$path           = PRODDISP_PLUGIN_DIR . 'assets/build/css/' . $file;
+			$sizes[ $file ] = file_exists($path) ? (int) filesize($path) : 1;
+		}
+
+		if ( $sizes[ $file ] > 0 ) {
+			wp_enqueue_style($handle);
+		}
+	}
+
+	/**
+	 * Enqueue Hover Reveal assets (style + engine).
+	 */
+	public function enqueue_reveal_assets() {
+		wp_enqueue_style('wcps-style-reveal');
+		wp_enqueue_script('wcps-reveal');
+	}
+
+	/**
+	 * Enqueue Scroll Story assets (style + engine).
+	 */
+	public function enqueue_story_assets() {
+		wp_enqueue_style('wcps-style-story');
+		wp_enqueue_script('wcps-story');
 	}
 
 	/**
