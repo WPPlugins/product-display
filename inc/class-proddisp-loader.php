@@ -194,22 +194,16 @@ class PRODDISP_Loader {
 	 */
 	public static function is_pro_active() {
 		// First check if the pro plugin file exists
-		$pro_file_exists = file_exists( WP_PLUGIN_DIR . '/product-display-pro/product-display-pro.php' );
+		// Detect Pro by main file name, regardless of its folder name.
+		$pro_basename = defined( 'PRODDISP_PRO_PLUGIN_BASENAME' ) ? PRODDISP_PRO_PLUGIN_BASENAME : proddisp_get_pro_basename();
 
-		if ( ! $pro_file_exists ) {
+		if ( '' === $pro_basename || ! file_exists( WP_PLUGIN_DIR . '/' . $pro_basename ) ) {
 			return false;
 		}
 
 		// Then check if it's active in WordPress
 		include_once ABSPATH . 'wp-admin/includes/plugin.php';
-		$is_plugin_active = \is_plugin_active(
-			defined('PRODDISP_PRO_PLUGIN_BASENAME')
-				? PRODDISP_PRO_PLUGIN_BASENAME
-				: 'product-display-pro/product-display-pro.php'
-		);
-
-		// If plugin is not active, return false
-		if ( ! $is_plugin_active ) {
+		if ( ! \is_plugin_active( $pro_basename ) ) {
 			return false;
 		}
 

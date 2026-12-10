@@ -3,7 +3,7 @@
  * Plugin Name: Product Display
  * Plugin URI: https://wordpress.org/plugins/product-display
  * Description: Advanced product display with multiple layouts including Grid, Table with customization options.
- * Version: 2.8.0
+ * Version: 2.8.1
  * Requires at least: 5.9
  * Requires PHP: 7.2
  * Author: wpazleen
@@ -20,7 +20,7 @@ if ( ! defined('ABSPATH') ) {
 }
 
 // Define plugin constants.
-define('PRODDISP_VERSION', '2.8.0');
+define('PRODDISP_VERSION', '2.8.1');
 define('PRODDISP_MIN_PRO_VERSION', '1.2.2'); // Minimum required PRO version for compatibility
 define('PRODDISP_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_DIR', plugin_dir_path(__FILE__));
@@ -33,6 +33,44 @@ if ( file_exists(__DIR__ . '/vendor/autoload.php') ) {
 	require_once __DIR__ . '/vendor/autoload.php';
 }
 
+
+/**
+ * Pro detection by main FILE name (product-display-pro.php), independent of the Pro folder name.
+ */
+if ( ! function_exists( 'proddisp_get_pro_basename' ) ) {
+	function proddisp_get_pro_basename() {
+		$active = (array) get_option( 'active_plugins', array() );
+		if ( is_multisite() ) {
+			$active = array_merge( $active, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+		}
+		foreach ( $active as $basename ) {
+			if ( is_string( $basename ) && 'product-display-pro.php' === basename( $basename ) ) {
+				return $basename;
+			}
+		}
+		return '';
+	}
+}
+
+if ( ! function_exists( 'proddisp_is_pro_plugin_active' ) ) {
+	function proddisp_is_pro_plugin_active() {
+		// Pro already loaded.
+		if ( function_exists( 'pd_pro_fs' ) || defined( 'PRODDISP_PRO_PLUGIN_FILE' ) ) {
+			return true;
+		}
+		return '' !== proddisp_get_pro_basename();
+	}
+}
+
+if ( ! function_exists( 'proddisp_get_pro_dir' ) ) {
+	function proddisp_get_pro_dir() {
+		if ( defined( 'PRODDISP_PRO_PLUGIN_DIR' ) ) {
+			return PRODDISP_PRO_PLUGIN_DIR;
+		}
+		$basename = proddisp_get_pro_basename();
+		return '' !== $basename ? trailingslashit( WP_PLUGIN_DIR . '/' . dirname( $basename ) ) : '';
+	}
+}
 
 if ( ! function_exists( 'pd_fs' ) ) {
 	// Create a helper function for easy SDK access.
@@ -63,7 +101,7 @@ if ( ! function_exists( 'pd_fs' ) ) {
 
 				'parallel_activation' => array(
                     'enabled'                  => true,
-                    'premium_version_basename' => 'product-display-pro/product-display-pro.php',
+                    'premium_version_basename' => ( proddisp_get_pro_basename() ? proddisp_get_pro_basename() : 'product-display-pro/product-display-pro.php' ),
                 ),
 
 			) );
@@ -73,7 +111,7 @@ if ( ! function_exists( 'pd_fs' ) ) {
 	}
 
 	// Init Freemius only if Pro plugin is not active.
-	if ( ! is_plugin_active( 'product-display-pro/product-display-pro.php' ) ) {
+	if ( ! proddisp_is_pro_plugin_active() ) {
 		pd_fs();
 		// Signal that SDK was initiated.
 		do_action( 'pd_fs_loaded' );
@@ -98,7 +136,7 @@ function get_freemius_instance() {
  */
 function product_display_get_freemius_instance() {
 	// If Pro is active, get Freemius instance from Pro
-	if ( is_plugin_active( 'product-display-pro/product-display-pro.php' ) ) {
+	if ( proddisp_is_pro_plugin_active() ) {
 		// Pro handles Freemius, so get it from Pro's function
 		if ( function_exists( 'product_display_pro_get_freemius_instance' ) ) {
 			return product_display_pro_get_freemius_instance();
@@ -126,7 +164,7 @@ function product_display_check_pro_version_compatibility() {
 	}
 
 	// Check if Pro plugin is active
-	if ( ! is_plugin_active( 'product-display-pro/product-display-pro.php' ) ) {
+	if ( ! proddisp_is_pro_plugin_active() ) {
 		// Pro is not active, clear any existing flags
 		product_display_clear_pro_upgrade_flags();
 		return;
@@ -149,7 +187,10 @@ function product_display_check_pro_version_compatibility() {
 	// Check if Pro version is below 1.2.2 (incompatible)
 	if ( version_compare( $pro_version, PRODDISP_MIN_PRO_VERSION, '<' ) ) {
 		// Deactivate the Pro plugin
-		deactivate_plugins( 'product-display-pro/product-display-pro.php' );
+		$pro_basename = proddisp_get_pro_basename();
+		if ( '' !== $pro_basename ) {
+			deactivate_plugins( $pro_basename );
+		}
 		
 		// Set flag to show upgrade notice
 		update_option( 'product_display_pro_upgrade_required', true );
@@ -298,7 +339,7 @@ add_action( 'wp_ajax_product_display_dismiss_pro_upgrade_notice', 'product_displ
  * 
  * @since 1.7.0
  */
-function product_display_prevent_old_pro_activation() {
+function product_display_prevent_old_pro_activation( $pro_basename = '' ) {
 	// Get Pro version being activated
 	$pro_version = defined( 'PRODDISP_PRO_VERSION' ) ? PRODDISP_PRO_VERSION : '0.0.0';
 	
@@ -310,7 +351,12 @@ function product_display_prevent_old_pro_activation() {
 	$free_version = PRODDISP_VERSION;
 	if ( version_compare( $free_version, '2.2.1', '>=' ) && version_compare( $pro_version, PRODDISP_MIN_PRO_VERSION, '<' ) ) {
 		// Deactivate the Pro plugin immediately
-		deactivate_plugins( 'product-display-pro/product-display-pro.php' );
+		if ( '' === $pro_basename ) {
+			$pro_basename = proddisp_get_pro_basename();
+		}
+		if ( '' !== $pro_basename ) {
+			deactivate_plugins( $pro_basename );
+		}
 		
 		// Set upgrade flags
 		update_option( 'product_display_pro_upgrade_required', true );
@@ -333,7 +379,19 @@ function product_display_prevent_old_pro_activation() {
 		product_display_clear_pro_upgrade_flags();
 	}
 }
-add_action( 'activate_product-display-pro/product-display-pro.php', 'product_display_prevent_old_pro_activation' );
+// Hook Pro's activation by main file name (any folder). 'activate_plugin' fires before the
+// plugin file is included; 'activate_{plugin}' fires after, so Pro constants are defined.
+add_action( 'activate_plugin', 'product_display_register_pro_activation_hook' );
+function product_display_register_pro_activation_hook( $plugin ) {
+	if ( is_string( $plugin ) && 'product-display-pro.php' === basename( $plugin ) ) {
+		add_action(
+			'activate_' . $plugin,
+			function () use ( $plugin ) {
+				product_display_prevent_old_pro_activation( $plugin );
+			}
+		);
+	}
+}
 
 /**
  * Clear upgrade flags when Pro plugin is properly loaded with compatible version.
@@ -343,7 +401,7 @@ add_action( 'activate_product-display-pro/product-display-pro.php', 'product_dis
  */
 function product_display_clear_flags_on_plugins_loaded() {
 	// Check if Pro is active and compatible
-	if ( is_plugin_active( 'product-display-pro/product-display-pro.php' ) ) {
+	if ( proddisp_is_pro_plugin_active() ) {
 		$pro_version = defined( 'PRODDISP_PRO_VERSION' ) ? PRODDISP_PRO_VERSION : '0.0.0';
 		
 		// If Pro version is compatible, clear any lingering flags
