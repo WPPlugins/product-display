@@ -188,7 +188,7 @@
                     url: proddisp_cart_params.ajax_url,
                     type: 'POST',
                     data: {
-                        action: 'proddisp_add_to_cart',
+                        action: 'proddisp_cart_add_to_cart',
                         nonce: proddisp_cart_params.nonce,
                         product_id: productId,
                         quantity: 1

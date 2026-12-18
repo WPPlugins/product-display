@@ -1,0 +1,398 @@
+/**
+ * Hover Image Swap - 20 premium effects.
+ * Rooted at .wcps-hs:not(#wcps-hs-x) so ID-level specificity beats layout rules
+ * without !important. Effects use individual transform properties (translate,
+ * scale, rotate) so they compose with layouts' own transform: scale() zoom.
+ */
+$R: '.wcps-hs:not(#wcps-hs-x)';
+$IMG: '.wcps-hs-img';
+$MAIN: '.wcps-hs-main';
+$effects: fade, slide-up, slide-side, slide-down, wipe, split, diagonal, circle, diamond, ripple, zoom, kenburns, tilt, flip, cube, blinds, shutter, develop, glitch, neon;
+
+@property --wcps-hs-slat {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 0%;
+}
+
+// "On" state: card hover / focus / touch, stage hover, demo hover, no-JS fallback.
+@mixin on($fx, $t) {
+	$e: '#{$R}.wcps-hs-fx-#{$fx}';
+	#{$e} .wcps-hs-card:hover .wcps-hs-loaded > #{$t},
+	#{$e} .wcps-hs-card:has(:focus-visible) .wcps-hs-loaded > #{$t},
+	#{$e} .wcps-hs-card.wcps-hs-touch .wcps-hs-loaded > #{$t},
+	#{$e} .wcps-hs-loaded:hover > #{$t},
+	#{$e} .wcps-hs-loaded.wcps-hs-card:hover > #{$t},
+	#{$e} .wcps-hs-loaded.wcps-hs-card:has(:focus-visible) > #{$t},
+	#{$e} .wcps-hs-loaded.wcps-hs-card.wcps-hs-touch > #{$t},
+	#{$e}.wcps-hs-demo:hover .wcps-hs-loaded > #{$t},
+	html:not(.wcps-hs-js) #{$e} .wcps-hs-stage:hover > #{$t} {
+		@content;
+	}
+}
+
+@mixin rest($fx, $t) {
+	#{$R}.wcps-hs-fx-#{$fx} #{$t} {
+		@content;
+	}
+}
+
+@mixin vars($fx, $d, $ease: null) {
+	#{$R}.wcps-hs-fx-#{$fx} {
+		--wcps-hs-d: #{$d};
+		@if $ease {
+			--wcps-hs-ease: #{$ease};
+		}
+	}
+}
+
+// ---------------------------------------------------------------- Base
+#{$R} {
+	--wcps-hs-d: .75s;
+	--wcps-hs-ease: cubic-bezier(.22, .61, .36, 1);
+	--wcps-hs-ease-io: cubic-bezier(.77, 0, .18, 1);
+	--wcps-hs-fit: cover;
+
+	.wcps-hs-stage {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		border-radius: inherit;
+		isolation: isolate;
+		line-height: 0;
+	}
+
+	#{$MAIN},
+	#{$IMG} {
+		transition:
+			opacity var(--wcps-hs-d) var(--wcps-hs-ease),
+			clip-path var(--wcps-hs-d) var(--wcps-hs-ease),
+			filter var(--wcps-hs-d) var(--wcps-hs-ease),
+			translate var(--wcps-hs-d) var(--wcps-hs-ease),
+			scale var(--wcps-hs-d) var(--wcps-hs-ease),
+			rotate var(--wcps-hs-d) var(--wcps-hs-ease),
+			transform var(--wcps-hs-d) var(--wcps-hs-ease),
+			-webkit-mask-size var(--wcps-hs-d) var(--wcps-hs-ease),
+			mask-size var(--wcps-hs-d) var(--wcps-hs-ease),
+			--wcps-hs-slat var(--wcps-hs-d) var(--wcps-hs-ease);
+	}
+
+	#{$IMG} {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		object-fit: var(--wcps-hs-fit);
+		z-index: 2;
+		pointer-events: none;
+		opacity: 0;
+		will-change: opacity, clip-path, translate, scale;
+	}
+
+	.wcps-hs-stage.wcps-hs-off #{$IMG} {
+		display: none;
+	}
+}
+
+// ---------------------------------------------------------------- Layout fixes
+#{$R} {
+	// Table rows
+	.wcps-product-image-col .wcps-hs-stage,
+	table .wcps-hs-stage {
+		display: inline-block;
+		width: auto;
+		height: auto;
+		vertical-align: middle;
+		--wcps-hs-fit: contain;
+	}
+
+	// Showcase main image
+	.wcps-product-showcase-image > .wcps-hs-stage {
+		border-radius: 4px;
+	}
+	.wcps-product-showcase-image > .wcps-hs-stage > #{$MAIN} {
+		width: 100%;
+		height: auto;
+		border-radius: 4px;
+	}
+
+	// Showcase gallery thumbs
+	.wcps-product-gallery .wcps-hs-stage {
+		display: inline-block;
+		width: auto;
+		height: auto;
+	}
+
+	// List layout 2: circular images
+	&.wcps-layout-list-layout-2 .wcps-hs-stage,
+	.wcps-layout-list-layout-2 .wcps-hs-stage {
+		border-radius: 50%;
+	}
+}
+
+// ---------------------------------------------------------------- Effects
+// 1. Silk Crossfade
+@include vars(fade, .8s);
+@include rest(fade, $IMG) { opacity: 0; scale: 1.08; filter: blur(8px); }
+@include rest(fade, $MAIN) { filter: blur(0px); }
+@include on(fade, $IMG) { opacity: 1; scale: 1; filter: blur(0px); }
+@include on(fade, $MAIN) { filter: blur(3px); scale: 1.04; }
+
+// 2. Parallax Rise
+@include vars(slide-up, .8s, var(--wcps-hs-ease-io));
+@include rest(slide-up, $IMG) { opacity: 1; translate: 0 100%; }
+@include on(slide-up, $IMG) { translate: 0 0; }
+@include on(slide-up, $MAIN) { translate: 0 -30%; }
+
+// 3. Parallax Glide
+@include vars(slide-side, .8s, var(--wcps-hs-ease-io));
+@include rest(slide-side, $IMG) { opacity: 1; translate: 100% 0; }
+@include rest(slide-side, $MAIN) { filter: brightness(1); }
+@include on(slide-side, $IMG) { translate: 0 0; }
+@include on(slide-side, $MAIN) { translate: -30% 0; filter: brightness(.7); }
+
+// 4. Bounce Drop
+@include vars(slide-down, .85s, cubic-bezier(.34, 1.56, .64, 1));
+@include rest(slide-down, $IMG) { opacity: 1; translate: 0 -100%; }
+@include rest(slide-down, $MAIN) { filter: brightness(1); }
+@include on(slide-down, $IMG) { translate: 0 0; }
+@include on(slide-down, $MAIN) { scale: .92; filter: brightness(.6); }
+
+// 5. Curtain Wipe
+@include vars(wipe, .9s, var(--wcps-hs-ease-io));
+@include rest(wipe, $IMG) { opacity: 1; clip-path: inset(0 100% 0 0); scale: 1.15; }
+@include on(wipe, $IMG) { clip-path: inset(0 0 0 0); scale: 1; }
+@include on(wipe, $MAIN) { scale: 1.06; }
+
+// 6. Center Split
+@include vars(split, .8s, var(--wcps-hs-ease-io));
+@include rest(split, $IMG) { opacity: 1; clip-path: inset(0 50% 0 50%); scale: 1.1; }
+@include on(split, $IMG) { clip-path: inset(0 0 0 0); scale: 1; }
+
+// 7. Diagonal Sweep
+@include vars(diagonal, .9s, var(--wcps-hs-ease-io));
+@include rest(diagonal, $IMG) { opacity: 1; clip-path: polygon(0 0, 0 0, 0 0); }
+@include on(diagonal, $IMG) { clip-path: polygon(0 0, 200% 0, 0 200%); }
+
+// 8. Spotlight Reveal
+@include vars(circle, .9s);
+@include rest(circle, $IMG) { opacity: 1; clip-path: circle(0% at 50% 50%); scale: 1.2; }
+@include on(circle, $IMG) { clip-path: circle(75% at 50% 50%); scale: 1; }
+
+// 9. Diamond Burst
+@include vars(diamond, .85s, var(--wcps-hs-ease-io));
+@include rest(diamond, $IMG) { opacity: 1; clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); scale: 1.15; }
+@include on(diamond, $IMG) { clip-path: polygon(50% -50%, 150% 50%, 50% 150%, -50% 50%); scale: 1; }
+
+// 10. Liquid Rise
+@include vars(ripple, 1s, cubic-bezier(.25, 1, .5, 1));
+@include rest(ripple, $IMG) { opacity: 1; clip-path: ellipse(0% 0% at 50% 100%); translate: 0 6%; }
+@include on(ripple, $IMG) { clip-path: ellipse(150% 150% at 50% 100%); translate: 0 0; }
+
+// 11. Depth Zoom
+@include vars(zoom, .8s);
+@include rest(zoom, $IMG) { opacity: 0; scale: 1.35; filter: blur(6px); }
+@include rest(zoom, $MAIN) { filter: blur(0px); }
+@include on(zoom, $IMG) { opacity: 1; scale: 1; filter: blur(0px); }
+@include on(zoom, $MAIN) { scale: .85; opacity: 0; filter: blur(4px); }
+
+// 12. Ken Burns
+@include vars(kenburns, .9s, ease);
+@include rest(kenburns, $IMG) {
+	opacity: 0;
+	scale: 1;
+	translate: 0 0;
+	transition: opacity .9s ease, scale .8s ease, translate .8s ease;
+}
+@include on(kenburns, $IMG) {
+	opacity: 1;
+	scale: 1.14;
+	translate: -2% -2%;
+	transition: opacity .9s ease, scale 6s cubic-bezier(.2, .6, .3, 1), translate 6s cubic-bezier(.2, .6, .3, 1);
+}
+@include on(kenburns, $MAIN) { opacity: 0; }
+
+// 13. Tilt Swing
+@include vars(tilt, .8s, cubic-bezier(.34, 1.3, .64, 1));
+@include rest(tilt, $IMG) { opacity: 0; rotate: -8deg; scale: 1.25; }
+@include on(tilt, $IMG) { opacity: 1; rotate: 0deg; scale: 1; }
+@include on(tilt, $MAIN) { rotate: 4deg; scale: 1.1; opacity: 0; }
+
+// 14. 3D Flip
+@include vars(flip, .9s, var(--wcps-hs-ease-io));
+#{$R}.wcps-hs-fx-flip .wcps-hs-stage { perspective: 1200px; }
+@include rest(flip, $MAIN) { backface-visibility: hidden; -webkit-backface-visibility: hidden; rotate: y 0deg; }
+@include rest(flip, $IMG) { opacity: 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; rotate: y 180deg; }
+@include on(flip, $IMG) { rotate: y 0deg; }
+@include on(flip, $MAIN) { rotate: y -180deg; }
+
+// 15. Cube Roll
+@include vars(cube, .9s, var(--wcps-hs-ease-io));
+#{$R}.wcps-hs-fx-cube .wcps-hs-stage { perspective: 1000px; }
+@include rest(cube, $MAIN) { transform-origin: 100% 50%; filter: brightness(1); }
+@include rest(cube, $IMG) { opacity: 1; transform-origin: 0% 50%; translate: 100% 0; rotate: y 90deg; }
+@include on(cube, $IMG) { translate: 0 0; rotate: y 0deg; }
+@include on(cube, $MAIN) { translate: -100% 0; rotate: y -90deg; filter: brightness(.5); }
+
+// 16. Venetian Blinds
+@include vars(blinds, .8s, var(--wcps-hs-ease-io));
+@include rest(blinds, $IMG) {
+	opacity: 1;
+	--wcps-hs-slat: 0%;
+	-webkit-mask-image: linear-gradient(90deg, #000 var(--wcps-hs-slat), transparent var(--wcps-hs-slat));
+	mask-image: linear-gradient(90deg, #000 var(--wcps-hs-slat), transparent var(--wcps-hs-slat));
+	-webkit-mask-size: 12.5% 100%;
+	mask-size: 12.5% 100%;
+	-webkit-mask-repeat: repeat;
+	mask-repeat: repeat;
+}
+@include on(blinds, $IMG) { --wcps-hs-slat: 101%; }
+
+// 17. Shutter Slats
+@include vars(shutter, .8s, var(--wcps-hs-ease-io));
+@include rest(shutter, $IMG) {
+	opacity: 1;
+	--wcps-hs-slat: 0%;
+	-webkit-mask-image: linear-gradient(180deg, #000 var(--wcps-hs-slat), transparent var(--wcps-hs-slat));
+	mask-image: linear-gradient(180deg, #000 var(--wcps-hs-slat), transparent var(--wcps-hs-slat));
+	-webkit-mask-size: 100% 12.5%;
+	mask-size: 100% 12.5%;
+	-webkit-mask-repeat: repeat;
+	mask-repeat: repeat;
+}
+@include on(shutter, $IMG) { --wcps-hs-slat: 101%; }
+
+// 18. Polaroid Develop
+@include vars(develop, 1.2s);
+@include rest(develop, $IMG) { opacity: 0; filter: sepia(1) brightness(1.9) contrast(.55) saturate(.4) blur(2px); }
+@include rest(develop, $MAIN) { filter: brightness(1) saturate(1); }
+@include on(develop, $IMG) { opacity: 1; filter: sepia(0) brightness(1) contrast(1) saturate(1) blur(0px); }
+@include on(develop, $MAIN) { filter: brightness(1.8) saturate(.3); }
+
+// 19. RGB Glitch
+@include vars(glitch, .2s, linear);
+@include rest(glitch, $IMG) { opacity: 0; }
+@include on(glitch, $IMG) { opacity: 1; animation: wcps-hs-glitch .55s steps(1, end) both; }
+@include on(glitch, $MAIN) { animation: wcps-hs-glitch-out .35s steps(1, end) both; }
+
+// 20. Neon Flicker
+@include vars(neon, .4s, ease);
+@include rest(neon, $IMG) { opacity: 0; }
+@include on(neon, $IMG) { opacity: 1; animation: wcps-hs-neon .9s linear both; }
+@include on(neon, $MAIN) { opacity: 0; transition-delay: .35s; }
+
+// ---------------------------------------------------------------- Keyframes
+@keyframes wcps-hs-glitch {
+	0% { clip-path: inset(10% 0 70% 0); translate: -4% 0; filter: hue-rotate(90deg) saturate(3); }
+	14% { clip-path: inset(60% 0 8% 0); translate: 5% 0; filter: hue-rotate(-90deg) saturate(2.5); }
+	28% { clip-path: inset(30% 0 40% 0); translate: -3% 1%; filter: hue-rotate(180deg) saturate(3); }
+	42% { clip-path: inset(75% 0 5% 0); translate: 4% 0; filter: hue-rotate(40deg) saturate(2); }
+	56% { clip-path: inset(5% 0 80% 0); translate: -2% -1%; filter: hue-rotate(-40deg) saturate(2.5); }
+	70% { clip-path: inset(45% 0 25% 0); translate: 2% 0; filter: hue-rotate(120deg) saturate(2); }
+	84% { clip-path: inset(0 0 0 0); translate: -1% 0; filter: hue-rotate(20deg) saturate(1.4); }
+	100% { clip-path: inset(0 0 0 0); translate: 0 0; filter: none; }
+}
+
+@keyframes wcps-hs-glitch-out {
+	0% { translate: 0 0; filter: none; opacity: 1; }
+	25% { translate: 3% 0; filter: hue-rotate(-70deg) saturate(3); opacity: 1; }
+	50% { translate: -4% 1%; filter: hue-rotate(100deg) saturate(2.5); opacity: 1; }
+	75% { translate: 2% -1%; filter: hue-rotate(30deg) saturate(2); opacity: .6; }
+	100% { translate: 0 0; filter: none; opacity: 0; }
+}
+
+@keyframes wcps-hs-neon {
+	0% { opacity: 0; filter: brightness(2.2) saturate(2) drop-shadow(0 0 14px rgba(99, 102, 241, .95)); }
+	12% { opacity: .9; filter: brightness(1.8) saturate(1.8) drop-shadow(0 0 14px rgba(99, 102, 241, .95)); }
+	22% { opacity: .1; filter: brightness(1.4) saturate(1.4) drop-shadow(0 0 6px rgba(99, 102, 241, .6)); }
+	34% { opacity: .95; filter: brightness(1.7) saturate(1.7) drop-shadow(0 0 14px rgba(99, 102, 241, .95)); }
+	46% { opacity: .2; filter: brightness(1.4) saturate(1.4) drop-shadow(0 0 6px rgba(99, 102, 241, .6)); }
+	58% { opacity: 1; filter: brightness(1.6) saturate(1.6) drop-shadow(0 0 12px rgba(99, 102, 241, .9)); }
+	72% { opacity: .6; filter: brightness(1.3) saturate(1.3) drop-shadow(0 0 8px rgba(99, 102, 241, .7)); }
+	86% { opacity: 1; filter: brightness(1.2) saturate(1.2) drop-shadow(0 0 4px rgba(99, 102, 241, .4)); }
+	100% { opacity: 1; filter: brightness(1) saturate(1) drop-shadow(0 0 0 rgba(99, 102, 241, 0)); }
+}
+
+// ---------------------------------------------------------------- Admin demo
+#{$R}.wcps-hs-demo {
+	.wcps-hs-stage {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		border-radius: 8px;
+	}
+
+	#{$MAIN},
+	#{$IMG} {
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 100%;
+		background-size: cover;
+	}
+
+	#{$MAIN} {
+		position: relative;
+		background-image: linear-gradient(135deg, #6366f1, #8b5cf6);
+		&::after { content: '1'; }
+	}
+
+	#{$IMG} {
+		background-image: linear-gradient(135deg, #f59e0b, #ef4444);
+		&::after { content: '2'; }
+	}
+
+	#{$MAIN}::after,
+	#{$IMG}::after {
+		color: #fff;
+		font: 700 22px/1 sans-serif;
+	}
+}
+
+// ---------------------------------------------------------------- Reduced motion
+@media (prefers-reduced-motion: reduce) {
+	#{$R}[class*='wcps-hs-fx-'] #{$IMG} {
+		opacity: 0;
+		clip-path: none;
+		translate: none;
+		scale: none;
+		rotate: none;
+		filter: none;
+		animation: none;
+		-webkit-mask-image: none;
+		mask-image: none;
+		transition: opacity .3s ease;
+	}
+	#{$R}[class*='wcps-hs-fx-'] #{$MAIN} {
+		transition: opacity .3s ease;
+	}
+
+	@each $fx in $effects {
+		@include on($fx, $IMG) {
+			opacity: 1;
+			clip-path: none;
+			translate: none;
+			scale: none;
+			rotate: none;
+			filter: none;
+			animation: none;
+			-webkit-mask-image: none;
+			mask-image: none;
+			transition: opacity .3s ease;
+		}
+		@include on($fx, $MAIN) {
+			opacity: 1;
+			translate: none;
+			scale: none;
+			rotate: none;
+			filter: none;
+			animation: none;
+			transition: opacity .3s ease;
+		}
+	}
+}

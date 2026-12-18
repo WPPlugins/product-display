@@ -206,6 +206,7 @@ class PRODDISP_Shop_Integration {
 					if ( is_shop() ) return true;
 					break;
 				case 'category_page':
+				case 'category_pages': // Key sent by the admin screen.
 					if ( is_product_category() ) {
 						if ( empty($condition['categories']) || in_array(get_queried_object_id(), $condition['categories']) ) {
 							return true;
@@ -213,6 +214,7 @@ class PRODDISP_Shop_Integration {
 					}
 					break;
 				case 'tag_page':
+				case 'tag_pages': // Key sent by the admin screen.
 					if ( is_product_tag() ) {
 						if ( empty($condition['tags']) || in_array(get_queried_object_id(), $condition['tags']) ) {
 							return true;
@@ -264,6 +266,21 @@ class PRODDISP_Shop_Integration {
 		static $product_count = 0;
 		static $rendered_positions = array();
 
+		// Store template (Shop Layouts) rendering products with a layout style:
+		// the WooCommerce loop hooks don't run per product, so listen to the
+		// template's after-nth-product action instead.
+		if ( class_exists('PRODDISP_Store_Template_Settings') ) {
+			$store_context = PRODDISP_Store_Template_Settings::get_instance()->resolve('shop');
+			if ( $store_context && PRODDISP_Store_Template_Renderer::uses_layout($store_context) ) {
+				add_action('proddisp_store_after_product_' . $this->get_insert_position($position), function() use ( $integration, $position ) {
+					echo '<div class="proddisp-between-products proddisp-between-' . esc_attr($position) . '">';
+					$this->render_integration_layout($integration);
+					echo '</div>';
+				});
+				return;
+			}
+		}
+
 		add_action('woocommerce_shop_loop_item_title', function() use ( $integration, $position, &$product_count, &$rendered_positions ) {
 			$product_count++;
 			
@@ -288,12 +305,13 @@ class PRODDISP_Shop_Integration {
 	 */
 	private function get_insert_position( $position ) {
 		$products_per_page = wc_get_default_products_per_row() * wc_get_default_product_rows_per_page();
-		
+
+		// Cast to int: the caller compares with ===, and floor() returns a float.
 		switch ( $position ) {
 			case 'top':
-				return min(3, floor($products_per_page * 0.25));
+				return max(1, (int) min(3, floor($products_per_page * 0.25)));
 			case 'middle':
-				return floor($products_per_page * 0.5);
+				return max(1, (int) floor($products_per_page * 0.5));
 			default:
 				return 3;
 		}

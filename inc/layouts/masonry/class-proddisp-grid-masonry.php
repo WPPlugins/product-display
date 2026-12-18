@@ -27,11 +27,7 @@ class PRODDISP_Masonry extends PRODDISP_Layout_Base {
 		PRODDISP_Assets::get_instance()->enqueue_masonry_style_assets();
 
 		// Handle pro layout modes
-		$pro_result = $this->handle_pro_layout_mode('masonry-grid', 'PRODDISP_PRO_Masonry', 'masonry-grid-locked-style-1.gif', $products);
-		if ( $pro_result !== false ) {
-			return $pro_result;
-		}
-
+		// Style 1 (masonry-grid) is free and rendered below; styles 2-5 need Pro.
 		$pro_result = $this->handle_pro_layout_mode('masonry-grid-2', 'PRODDISP_PRO_Masonry', 'masonry-grid-locked-style-2.gif', $products);
 		if ( $pro_result !== false ) {
 			return $pro_result;

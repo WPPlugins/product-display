@@ -29,6 +29,26 @@ class PRODDISP_Filter_Engine {
 
 		// Auto-injection hooks
 		add_action( 'template_redirect', array( $this, 'setup_auto_injections' ), 10 );
+
+		// "Show per page" of a Filter layout on the WooCommerce shop page.
+		add_action( 'pre_get_posts', array( $this, 'apply_shop_per_page' ), 10000 );
+	}
+
+	/**
+	 * Apply the Filter layout's "Show per page" choice (wcps_per_page) to the
+	 * main WooCommerce product query. Runs after themes and Shop Layouts.
+	 *
+	 * @param WP_Query $query Query.
+	 */
+	public function apply_shop_per_page( $query ) {
+		if ( is_admin() || ! ( $query instanceof WP_Query ) || ! $query->is_main_query() || 'product_query' !== $query->get( 'wc_query' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only listing parameter.
+		$per_page = isset( $_GET['wcps_per_page'] ) ? absint( $_GET['wcps_per_page'] ) : 0;
+		if ( $per_page > 0 ) {
+			$query->set( 'posts_per_page', min( 100, $per_page ) );
+		}
 	}
 
 	/**
@@ -82,6 +102,21 @@ class PRODDISP_Filter_Engine {
 		);
 
 		$config = isset( $hook_map[ $position ] ) ? $hook_map[ $position ] : $hook_map['left_sidebar'];
+
+		/**
+		 * Filter where an auto-injected Filter layout is printed.
+		 * Return an empty array to skip it (e.g. Shop Layouts already shows it).
+		 *
+		 * @param array  $config      { hook, priority }.
+		 * @param string $showcase_id Filter layout id.
+		 * @param string $position    Configured position.
+		 * @param array  $settings    Filter layout settings.
+		 */
+		$config = apply_filters( 'proddisp_filter_injection', $config, $showcase_id, $position, $settings );
+		if ( empty( $config['hook'] ) ) {
+			return;
+		}
+		$config['priority'] = isset( $config['priority'] ) ? (int) $config['priority'] : 10;
 
 		// Load this showcase's styles in <head> rather than late in the footer.
 		PRODDISP_Assets::get_instance()->preload_showcase( $showcase_id );

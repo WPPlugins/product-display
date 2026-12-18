@@ -1,0 +1,672 @@
+/* Product Display store templates: shared primitives. */
+.pd-st-active {
+	--pd-st-accent-color: #111827;
+	--pd-st-radius: 12px;
+	--pd-st-border: #e5e7eb;
+	--pd-st-muted: #6b7280;
+	--pd-st-surface: #ffffff;
+	--pd-st-bg-soft: #f9fafb;
+	--pd-st-gap: 24px;
+	--pd-st-container: 1200px;
+}
+
+.pd-st-active .pd-st-page,
+.pd-st-active .pd-st-shop {
+	/* Break out of the theme's content container (Astra .ast-container,
+	   OceanWP .container, …) so "Content layout" works on any theme: the
+	   root spans the viewport and centres its content with padding. */
+	position: relative;
+	box-sizing: border-box;
+	flex: 0 0 auto;
+	width: var(--pd-st-vw, 100vw) !important;
+	max-width: none !important;
+	margin-inline: calc(50% - var(--pd-st-vw, 100vw) / 2) !important;
+	padding-block: 32px;
+	padding-inline: max(var(--pd-st-gutter, 20px), calc((var(--pd-st-vw, 100vw) - var(--pd-st-container)) / 2)) !important;
+}
+
+body.pd-st-active {
+	overflow-x: clip;
+}
+
+.pd-st-active .pd-st-page *,
+.pd-st-active .pd-st-shop * {
+	box-sizing: border-box;
+}
+
+.pd-st-active .pd-st-page__title {
+	margin: 0 0 24px;
+	font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+	line-height: 1.2;
+}
+
+/* Buttons */
+.pd-st-active .pd-st-page .button,
+.pd-st-active .pd-st-page button.button,
+.pd-st-active .pd-st-page a.button,
+.pd-st-active .pd-st-shop .button,
+.pd-st-active .pd-st-shop a.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 10px 20px;
+	border: 1px solid var(--pd-st-accent-color, #111827);
+	border-radius: 8px;
+	background: var(--pd-st-accent-color, #111827);
+	color: #fff;
+	font-weight: 600;
+	line-height: 1.2;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.pd-st-active .pd-st-page .button:hover,
+.pd-st-active .pd-st-shop .button:hover {
+	opacity: 0.88;
+	color: #fff;
+}
+
+.pd-st-active .pd-st-page .button:focus-visible,
+.pd-st-active .pd-st-shop .button:focus-visible {
+	outline: 2px solid var(--pd-st-accent-color, #111827);
+	outline-offset: 2px;
+}
+
+/* Form fields */
+.pd-st-active .pd-st-page input[type="text"],
+.pd-st-active .pd-st-page input[type="email"],
+.pd-st-active .pd-st-page input[type="tel"],
+.pd-st-active .pd-st-page input[type="password"],
+.pd-st-active .pd-st-page input[type="number"],
+.pd-st-active .pd-st-page textarea,
+.pd-st-active .pd-st-page select {
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 12px;
+	border: 1px solid var(--pd-st-border, #e5e7eb);
+	border-radius: 8px;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+}
+
+.pd-st-active .pd-st-page textarea {
+	min-height: 96px;
+}
+
+.pd-st-active .pd-st-page input:focus,
+.pd-st-active .pd-st-page textarea:focus,
+.pd-st-active .pd-st-page select:focus {
+	border-color: var(--pd-st-accent-color, #111827);
+	outline: 2px solid transparent;
+	box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.12);
+}
+
+/* Cards and sticky helper */
+.pd-st-active .pd-st-summary-card {
+	padding: 24px;
+	border: 1px solid var(--pd-st-border, #e5e7eb);
+	border-radius: var(--pd-st-radius, 12px);
+	background: var(--pd-st-surface, #fff);
+}
+
+@media (min-width: 1024px) {
+	.pd-st-active .pd-st-sticky {
+		position: sticky;
+		top: 32px;
+		align-self: start;
+	}
+}
+
+.pd-st-active .pd-st-page .woocommerce-message,
+.pd-st-active .pd-st-page .woocommerce-info,
+.pd-st-active .pd-st-page .woocommerce-error {
+	border-radius: 8px;
+}
+
+/* ==========================================================================
+   Shop layout system (shared by every shop template).
+   Columns, sidebar and width come from the template options as CSS custom
+   properties on .pd-st-shop (see PRODDISP_Store_Template_Renderer::wrapper_style()).
+   Rules are scoped and some use !important on layout properties only, so the
+   theme's WooCommerce CSS cannot break the grid.
+   ========================================================================== */
+
+.pd-st-active .pd-st-shop {
+	--pd-st-columns: 4;
+	--pd-st-columns-tablet: 2;
+	--pd-st-columns-mobile: 1;
+	--pd-st-sidebar-width: 280px;
+	float: none;
+	clear: both;
+}
+
+/* Canvas mode (no theme header/footer) */
+body.pd-st-canvas {
+	margin: 0;
+}
+
+/* Breadcrumb */
+.pd-st-active .pd-st-breadcrumb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 20px;
+	padding: 0;
+	color: var(--pd-st-muted, #6b7280);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.pd-st-active .pd-st-breadcrumb a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.pd-st-active .pd-st-breadcrumb a:hover,
+.pd-st-active .pd-st-breadcrumb a:focus-visible {
+	color: var(--pd-st-accent-color, #111827);
+	text-decoration: underline;
+}
+
+.pd-st-active .pd-st-breadcrumb__sep {
+	opacity: 0.5;
+}
+
+/* Layout: main + optional sidebar */
+.pd-st-active .pd-st-shop__layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 32px;
+	align-items: start;
+}
+
+.pd-st-active .pd-st-shop__main,
+.pd-st-active .pd-st-sidebar {
+	min-width: 0;
+}
+
+@media (min-width: 992px) {
+	.pd-st-active .pd-st-shop--sidebar-left .pd-st-shop__layout {
+		grid-template-columns: var(--pd-st-sidebar-width) minmax(0, 1fr);
+	}
+
+	.pd-st-active .pd-st-shop--sidebar-right .pd-st-shop__layout {
+		grid-template-columns: minmax(0, 1fr) var(--pd-st-sidebar-width);
+	}
+
+	.pd-st-active .pd-st-shop--sidebar-right .pd-st-sidebar {
+		order: 2;
+	}
+
+	.pd-st-active .pd-st-sidebar.is-sticky {
+		position: sticky;
+		top: 32px;
+		max-height: calc(100vh - 64px);
+		overflow-y: auto;
+	}
+
+	.pd-st-active .pd-st-sidebar__summary {
+		display: none !important;
+	}
+}
+
+/* Sidebar (built-in filters or theme widgets, same design) */
+.pd-st-active .pd-st-sidebar__toggle {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.pd-st-active .pd-st-sidebar__summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 44px;
+	padding: 10px 16px;
+	border: 1px solid var(--pd-st-border, #e5e7eb);
+	border-radius: var(--pd-st-radius, 12px);
+	background: var(--pd-st-surface, #fff);
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+}
+
+.pd-st-active .pd-st-sidebar__summary::-webkit-details-marker {
+	display: none;
+}
+
+.pd-st-active .pd-st-sidebar__summary::after {
+	content: "+";
+	font-size: 18px;
+	line-height: 1;
+}
+
+.pd-st-active .pd-st-sidebar__toggle[open] > .pd-st-sidebar__summary::after {
+	content: "\2212";
+}
+
+.pd-st-active .pd-st-sidebar__inner {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-block-start: 12px;
+}
+
+@media (min-width: 992px) {
+	.pd-st-active .pd-st-sidebar__inner {
+		margin-block-start: 0;
+	}
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .widget,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .pd-st-widget {
+	float: none !important;
+	width: auto !important;
+	margin: 0 !important;
+	padding: 20px;
+	border: 1px solid var(--pd-st-border, #e5e7eb);
+	border-radius: var(--pd-st-radius, 12px);
+	background: var(--pd-st-surface, #fff);
+	box-shadow: none;
+	font-size: 14px;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .widget-title,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .widgettitle,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .widget > h2,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .widget > h3,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .wp-block-heading,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .pd-st-widget__title {
+	margin: 0 0 14px !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: none !important;
+	color: inherit;
+	font-size: 15px !important;
+	font-weight: 700;
+	letter-spacing: 0;
+	line-height: 1.3;
+	text-transform: none;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .widget-title::before,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .widget-title::after,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .widgettitle::before,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .widgettitle::after {
+	display: none !important;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) ul ul {
+	margin-block-start: 6px;
+	padding-inline-start: 14px;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	margin: 0;
+	padding: 6px 0;
+	border: 0;
+	line-height: 1.4;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) li > ul {
+	flex-basis: 100%;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) a:hover,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) a:focus-visible,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .current-cat > a,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .chosen > a {
+	color: var(--pd-st-accent-color, #111827);
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .count {
+	min-width: 26px;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: var(--pd-st-bg-soft, #f3f4f6);
+	color: var(--pd-st-muted, #6b7280);
+	font-size: 12px;
+	text-align: center;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) input[type="search"],
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) input[type="text"],
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) select {
+	width: 100%;
+	min-height: 42px;
+	padding: 8px 12px;
+	border: 1px solid var(--pd-st-border, #e5e7eb);
+	border-radius: 8px;
+	background: #fff;
+	font: inherit;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .woocommerce-product-search {
+	display: flex;
+	gap: 8px;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .woocommerce-product-search button,
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .button {
+	min-height: 42px;
+	padding: 8px 16px;
+	border: 1px solid var(--pd-st-accent-color, #111827);
+	border-radius: 8px;
+	background: var(--pd-st-accent-color, #111827);
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* Price filter slider */
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .price_slider_wrapper .ui-widget-content {
+	height: 4px;
+	margin: 8px 6px 18px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--pd-st-border, #e5e7eb);
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .price_slider_wrapper .ui-slider-range {
+	background: var(--pd-st-accent-color, #111827);
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .price_slider_wrapper .ui-slider-handle {
+	top: -6px;
+	width: 16px;
+	height: 16px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: var(--pd-st-accent-color, #111827);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .price_slider_amount {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 13px;
+}
+
+.pd-st-active .pd-st-sidebar:not(.pd-st-sidebar--filter) .price_slider_amount .button {
+	order: 2;
+	min-height: 36px;
+	padding: 6px 14px;
+}
+
+/* Product grid (template card) */
+.pd-st-active .pd-st-shop .pd-st-products--cards ul.products,
+.pd-st-active .pd-st-page .pd-st-products--cards ul.products {
+	display: grid !important;
+	grid-template-columns: repeat(var(--pd-st-columns-mobile), minmax(0, 1fr)) !important;
+	gap: 16px;
+	width: auto !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	list-style: none;
+}
+
+.pd-st-active .pd-st-products--cards ul.products::before,
+.pd-st-active .pd-st-products--cards ul.products::after {
+	display: none !important;
+	content: none !important;
+}
+
+.pd-st-active .pd-st-products--cards ul.products > li.product {
+	float: none !important;
+	clear: none !important;
+	width: auto !important;
+	min-width: 0;
+	max-width: none !important;
+	margin: 0 !important;
+}
+
+@media (min-width: 600px) {
+	.pd-st-active .pd-st-shop .pd-st-products--cards ul.products,
+	.pd-st-active .pd-st-page .pd-st-products--cards ul.products {
+		grid-template-columns: repeat(var(--pd-st-columns-tablet), minmax(0, 1fr)) !important;
+		gap: 20px;
+	}
+}
+
+@media (min-width: 1024px) {
+	.pd-st-active .pd-st-shop .pd-st-products--cards ul.products,
+	.pd-st-active .pd-st-page .pd-st-products--cards ul.products {
+		grid-template-columns: repeat(var(--pd-st-columns), minmax(0, 1fr)) !important;
+		gap: 24px;
+	}
+}
+
+/* Product layout styles: the layout owns its design, keep the theme out. */
+.pd-st-active .pd-st-products--layout {
+	width: 100%;
+	min-width: 0;
+}
+
+.pd-st-active .pd-st-products--layout .wcps-container {
+	max-width: 100%;
+	margin-inline: 0;
+}
+
+/* Toolbar items */
+.pd-st-active .pd-st-loop > .woocommerce-notices-wrapper:empty {
+	display: none;
+}
+
+.pd-st-active .pd-st-loop > .woocommerce-ordering select {
+	width: auto;
+	max-width: 100%;
+	font: inherit;
+}
+
+/* Pagination */
+.pd-st-active .pd-st-shop .woocommerce-pagination {
+	margin-block-start: 40px;
+	text-align: center;
+}
+
+.pd-st-active .pd-st-shop .woocommerce-pagination ul.page-numbers {
+	display: inline-flex !important;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0 !important;
+	list-style: none;
+}
+
+.pd-st-active .pd-st-shop .woocommerce-pagination ul.page-numbers li {
+	float: none;
+	margin: 0;
+	border: 0 !important;
+	overflow: visible;
+}
+
+.pd-st-active .pd-st-shop .woocommerce-pagination .page-numbers a,
+.pd-st-active .pd-st-shop .woocommerce-pagination .page-numbers span {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	height: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--pd-st-border, #e5e7eb) !important;
+	border-radius: 8px;
+	background: var(--pd-st-surface, #fff);
+	color: inherit;
+	font-size: 14px;
+	line-height: 1;
+	text-decoration: none;
+}
+
+.pd-st-active .pd-st-shop .woocommerce-pagination .page-numbers span.current,
+.pd-st-active .pd-st-shop .woocommerce-pagination .page-numbers a:hover,
+.pd-st-active .pd-st-shop .woocommerce-pagination .page-numbers a:focus-visible {
+	border-color: var(--pd-st-accent-color, #111827) !important;
+	background: var(--pd-st-accent-color, #111827);
+	color: #fff;
+}
+
+/* Star rating inside our cards */
+.pd-st-active .pd-st-card .star-rating {
+	float: none;
+	margin: 0;
+	font-size: 13px;
+}
+
+/* ==========================================================================
+   Cart / checkout: undo theme and WooCommerce float widths. Our templates
+   place these blocks in their own grid, so they must fill their column.
+   ========================================================================== */
+.pd-st-active .pd-st-page #customer_details,
+.pd-st-active .pd-st-page .col2-set,
+.pd-st-active .pd-st-page .col2-set .col-1,
+.pd-st-active .pd-st-page .col2-set .col-2,
+.pd-st-active .pd-st-page #order_review_heading,
+.pd-st-active .pd-st-page #order_review,
+.pd-st-active .pd-st-page .woocommerce-checkout-review-order,
+.pd-st-active .pd-st-page .woocommerce-checkout-review-order-table,
+.pd-st-active .pd-st-page #payment,
+.pd-st-active .pd-st-page .cart-collaterals,
+.pd-st-active .pd-st-page .cart-collaterals .cart_totals,
+.pd-st-active .pd-st-page .cart-collaterals .cross-sells,
+.pd-st-active .pd-st-page .woocommerce-cart-form {
+	float: none !important;
+	clear: none !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin-inline: 0 !important;
+}
+
+.pd-st-active .pd-st-page .col2-set::before,
+.pd-st-active .pd-st-page .col2-set::after {
+	display: none !important;
+}
+
+.pd-st-active .pd-st-page .col2-set .col-2 {
+	margin-block-start: 24px;
+}
+
+.pd-st-active .pd-st-page .col2-set .col-2:empty {
+	display: none;
+}
+
+/* Grid columns must be allowed to shrink (long product names, tables). */
+.pd-st-active .pd-st-page .pd-st-checkout__grid > *,
+.pd-st-active .pd-st-page .pd-st-cart__layout > * {
+	min-width: 0;
+}
+
+.pd-st-active .pd-st-page .woocommerce-checkout-review-order-table {
+	table-layout: auto;
+}
+
+.pd-st-active .pd-st-page .woocommerce-checkout-review-order-table th,
+.pd-st-active .pd-st-page .woocommerce-checkout-review-order-table td {
+	width: auto;
+	word-break: normal;
+	overflow-wrap: anywhere;
+}
+
+.pd-st-active .pd-st-page .woocommerce-checkout-review-order-table .product-total,
+.pd-st-active .pd-st-page .woocommerce-checkout-review-order-table td:last-child {
+	text-align: end;
+	white-space: nowrap;
+}
+
+/* Checkout review rows: the flex layout lives on an inner wrapper so the cell stays a real table cell. */
+.pd-st-active .pd-st-page .woocommerce-checkout-review-order-table td.product-name {
+	display: table-cell !important;
+	vertical-align: middle;
+}
+
+.pd-st-active .pd-st-page .pd-st-review-line {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.pd-st-active .pd-st-page .pd-st-review-thumb {
+	flex: 0 0 auto;
+	line-height: 0;
+}
+
+.pd-st-active .pd-st-page .pd-st-review-thumb img {
+	max-width: none;
+	margin: 0;
+}
+
+.pd-st-active .pd-st-page .pd-st-review-item {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Form fields: neutralise theme geometry so every design's field style lands the same way. */
+.pd-st-active .pd-st-page .select2-container {
+	width: 100% !important;
+}
+
+.pd-st-active .pd-st-page .select2-container--default .select2-selection--single {
+	display: flex !important;
+	align-items: center;
+	box-sizing: border-box;
+	height: var(--pd-st-field-height, 46px) !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.pd-st-active .pd-st-page .select2-container--default .select2-selection--single .select2-selection__rendered {
+	display: block;
+	flex: 1 1 auto;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0 !important;
+	padding: 0 40px 0 14px !important;
+	overflow: hidden;
+	line-height: 1.4 !important;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pd-st-active .pd-st-page .select2-container--default .select2-selection--single .select2-selection__arrow {
+	top: 0 !important;
+	right: 10px !important;
+	height: 100% !important;
+}
+
+.pd-st-active .pd-st-page .woocommerce-checkout select,
+.pd-st-active .pd-st-page .woocommerce-cart-form select,
+.pd-st-active .pd-st-page .cart-collaterals select {
+	box-sizing: border-box;
+	width: 100%;
+	height: var(--pd-st-field-height, 46px);
+	padding-block: 0;
+	line-height: normal;
+}

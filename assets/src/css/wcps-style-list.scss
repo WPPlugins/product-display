@@ -39,7 +39,7 @@ $breakpoint-xl: 1200px;
 
     // Common styles for all list layouts
     &[class*="wcps-layout-list-layout"] {
-        margin: 30px 0;
+        margin: var(--wcps-container-margin, 30px 0);
         position: relative;
 
         // Products container
@@ -51,16 +51,594 @@ $breakpoint-xl: 1200px;
 
         // Grid structure
         .wcps-list-products {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+            display: grid;
+            // grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(var(--wcps-columns, 2), minmax(0, 1fr));
+            gap: var(--wcps-grid-gap, 20px);
+            width: var(--wcps-grid-width, 100%);
+
+            @media (max-width: 1024px) {
+                grid-template-columns: repeat(1, 1fr);
+            }
 
             @media (max-width: 768px) {
-                gap: 16px;
+                gap: 15px;
             }
 
             @media (max-width: 480px) {
                 gap: 12px;
+            }
+        }
+
+        // List item
+        .wcps-list-item {
+            border-radius: var(--wcps-border-radius, 16px);
+            border-width: var(--wcps-border-width, 0);
+            border-style: var(--wcps-border-style, solid);
+            border-color: var(--wcps-border-color, transparent);
+            overflow: hidden;
+            position: relative;
+            transition: all var(--wcps-hover-transition, 0.3s) ease;
+        }
+
+        // Inner container
+        .wcps-list-inner {
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            min-height: 200px;
+            margin: var(--wcps-product-content-margin, 0);
+            background: var(--wcps-product-content-background, transparent);
+
+            @media (max-width: 768px) {
+                flex-direction: column;
+                min-height: auto;
+            }
+        }
+
+        // Left section - Image
+        .wcps-list-left {
+            flex-shrink: 0;
+            position: relative;
+
+            @media (max-width: 768px) {
+                width: 100%;
+            }
+
+            .wcps-list-image-link {
+                display: block;
+                overflow: hidden;
+                position: relative;
+                transition: all 0.3s ease;
+
+                img.wcps-list-image {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    transition: transform 0.4s ease;
+                }
+
+                &:hover img.wcps-list-image {
+                    transform: scale(1.05);
+                }
+            }
+
+            // Circular action buttons - shared base
+            .wcps-list-actions-on-image {
+                position: absolute;
+                display: flex;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                z-index: 10;
+
+                @media (max-width: 768px) {
+                    position: static;
+                    opacity: 1;
+                    visibility: visible;
+                    justify-content: center;
+                    margin-top: 10px;
+                    flex-direction: row;
+                }
+
+                .wcps-product-actions {
+                    display: flex;
+                    gap: 8px;
+
+                    @media (max-width: 768px) {
+                        gap: 6px;
+                    }
+                }
+
+                a {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 36px;
+                    height: 36px;
+                    background: var(--wcps-button-bg-color, rgba(255, 255, 255, 0.95));
+                    backdrop-filter: blur(10px);
+                    border: var(--wcps-button-border, 2px solid rgba(255, 255, 255, 0.3));
+                    border-radius: var(--wcps-button-border-radius, 50%);
+                    color: var(--wcps-button-text-color, #333);
+                    font-size: var(--wcps-button-font-size, 16px);
+                    padding: var(--wcps-button-padding, 0);
+                    margin: var(--wcps-button-margin, 0);
+                    text-decoration: none;
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+                    @media (max-width: 768px) {
+                        width: 32px;
+                        height: 32px;
+                        font-size: var(--wcps-button-font-size, 14px);
+                    }
+
+                    @media (max-width: 480px) {
+                        width: 28px;
+                        height: 28px;
+                        font-size: var(--wcps-button-font-size, 12px);
+                    }
+
+                    // Hide text, show icons only
+                    .wcps-btn-text {
+                        display: none;
+                    }
+
+                    i,
+                    svg {
+                        transition: transform 0.3s ease;
+                    }
+
+                    &:hover {
+                        background: var(--wcps-button-hover-bg, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+                        color: var(--wcps-button-hover-text-color, #fff);
+                        transform: scale(1.15) translateY(-2px);
+                        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+                        border: var(--wcps-button-hover-border, 2px solid rgba(102, 126, 234, 0.5));
+
+                        i,
+                        svg {
+                            transform: scale(1.1);
+                        }
+                    }
+
+                    &:active {
+                        transform: scale(1.05) translateY(0);
+                    }
+                }
+            }
+
+            &:hover .wcps-list-actions-on-image {
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+
+        // Middle section - Content
+        .wcps-list-middle {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+            text-align: var(--wcps-text-align, inherit);
+
+            @media (max-width: 768px) {
+                text-align: center;
+            }
+
+            .wcps-list-title {
+                margin: 0;
+                font-size: var(--wcps-title-size, 18px);
+                font-weight: var(--wcps-title-weight, 600);
+                line-height: 1.3;
+
+                a {
+                    color: var(--wcps-product-title, #333);
+                    text-decoration: none;
+                    transition: color 0.3s ease;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #667eea);
+                    }
+                }
+
+                @media (max-width: 480px) {
+                    font-size: 16px;
+                }
+            }
+
+            .wcps-list-desc-price {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+
+                .wcps-list-desc {
+                    font-size: var(--wcps-desc-size, 14px);
+                    color: var(--wcps-description-color, #666);
+                    line-height: 1.4;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+
+                    @media (max-width: 480px) {
+                        font-size: 12px;
+                        -webkit-line-clamp: 1;
+                    }
+                }
+
+                .wcps-list-price {
+                    font-weight: var(--wcps-price-font-weight, 700);
+                    font-size: var(--wcps-price-font-size, 16px);
+                    color: var(--wcps-price-font-color, #333);
+
+                    del {
+                        color: var(--wcps-price-delete-font-color, #888);
+                        margin-right: 8px;
+                        font-weight: 500;
+                    }
+
+                    @media (max-width: 480px) {
+                        font-size: 14px;
+                    }
+                }
+            }
+        }
+
+        // Right section - Quality & Actions
+        .wcps-list-right {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+
+            @media (max-width: 768px) {
+                align-items: center;
+                width: 100%;
+            }
+
+            .wcps-list-quality {
+                font-size: 11px;
+                color: #fff;
+                font-weight: 600;
+                padding: 6px 12px;
+                background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+                border-radius: 20px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                box-shadow: 0 4px 15px rgba(67, 233, 123, 0.3);
+
+                @media (max-width: 480px) {
+                    font-size: 10px;
+                    padding: 4px 8px;
+                }
+            }
+
+            // Quantity & Add to Cart
+            .wcps-list-qty-add {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-end;
+
+                @media (max-width: 768px) {
+                    align-items: stretch;
+                    width: 100%;
+                }
+
+                .wcps-qty-input {
+                    width: 60px;
+                    padding: 6px 8px;
+                    border: 2px solid #e2e8f0;
+                    border-radius: 8px;
+                    font-size: 14px;
+                    text-align: center;
+                    transition: border-color 0.3s ease;
+
+                    @media (max-width: 768px) {
+                        width: 100%;
+                        max-width: 80px;
+                        align-self: flex-end;
+                    }
+
+                    @media (max-width: 480px) {
+                        padding: 5px 6px;
+                        font-size: 12px;
+                    }
+
+                    &:focus {
+                        outline: none;
+                        border-color: #667eea;
+                        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+                    }
+                }
+
+                .wcps-add-to-cart-button,
+                .button,
+                .add_to_cart_button {
+                    background: var(--wcps-button-bg-color, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
+                    color: var(--wcps-button-text-color, #fff);
+                    border: var(--wcps-button-border, none);
+                    padding: var(--wcps-button-padding, 10px 16px);
+                    margin: var(--wcps-button-margin, 0);
+                    border-radius: var(--wcps-button-border-radius, 8px);
+                    font-size: var(--wcps-button-font-size, 13px);
+                    font-weight: 600;
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: all 0.3s ease;
+                    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+                    text-transform: capitalize;
+                    min-width: 100px;
+                    position: relative;
+                    overflow: hidden;
+
+                    @media (max-width: 768px) {
+                        width: 100%;
+                    }
+
+                    @media (max-width: 480px) {
+                        padding: var(--wcps-button-padding, 8px 12px);
+                        font-size: var(--wcps-button-font-size, 12px);
+                        min-width: 80px;
+                    }
+
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        top: 0;
+                        left: -100%;
+                        width: 100%;
+                        height: 100%;
+                        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+                        transition: left 0.5s ease;
+                    }
+
+                    &:hover {
+                        transform: translateY(-2px);
+                        color: var(--wcps-button-hover-text-color, #fff);
+                        border: var(--wcps-button-hover-border, none);
+                        background: var(--wcps-button-hover-bg, linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%));
+                        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+
+                        &::before {
+                            left: 100%;
+                        }
+                    }
+
+                    &:active {
+                        transform: translateY(0);
+                    }
+                }
+            }
+        }
+
+        // No products message
+        .wcps-no-products {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: var(--wcps-border-radius, 16px);
+            color: var(--wcps-description-color, #666);
+            font-size: var(--wcps-desc-size, 16px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+        }
+    }
+
+    // ============================================================================
+    // LAYOUT 1 - Glassmorphism (FREE) - Actions on LEFT
+    // ============================================================================
+
+    &.wcps-layout-list-layout {
+
+        .wcps-list-products {
+            padding: var(--wcps-container-padding, 25px);
+        }
+
+        .wcps-list-item {
+            background: var(--wcps-product-background, rgba(255, 255, 255, 0.25));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-width: var(--wcps-border-width, 1px);
+            border-style: var(--wcps-border-style, solid);
+            border-color: var(--wcps-border-color, rgba(255, 255, 255, 0.18));
+            box-shadow: var(--wcps-box-shadow, 0 8px 32px 0 rgba(31, 38, 135, 0.37));
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 1px;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+                z-index: 1;
+            }
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--wcps-box-shadow, 0 12px 40px 0 rgba(31, 38, 135, 0.5));
+                background: var(--wcps-product-background, rgba(255, 255, 255, 0.35));
+                border-color: var(--wcps-border-color, rgba(255, 255, 255, 0.3));
+            }
+        }
+
+        .wcps-list-inner {
+            padding: var(--wcps-product-content-padding, 20px);
+            gap: 20px;
+            height: 280px;
+
+            @media (max-width: 768px) {
+                padding: 15px;
+                gap: 15px;
+            }
+
+            @media (max-width: 480px) {
+                padding: 12px;
+                gap: 12px;
+            }
+        }
+
+        .wcps-list-left {
+            width: 125px;
+            height: 90%;
+
+            @media (max-width: 768px) {
+                width: 100px;
+                height: 100px;
+            }
+
+            @media (max-width: 480px) {
+                width: 80px;
+                height: 80px;
+            }
+
+            .wcps-list-image-link {
+                width: 100%;
+                height: 100%;
+                border-radius: var(--wcps-image-border-radius, 12px);
+                // background: rgba(255, 255, 255, 0.1);
+                // backdrop-filter: blur(5px);
+                // border: 1px solid rgba(255, 255, 255, 0.2);
+                background: #f8fafc;
+                border: 2px solid #e2e8f0;
+            }
+
+            // Actions positioned AROUND the image (circular pattern)
+            .wcps-list-actions-on-image {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+
+                @media (max-width: 768px) {
+                    position: static;
+                    opacity: 1;
+                    visibility: visible;
+                    width: auto;
+                    height: auto;
+                }
+
+                .wcps-product-actions {
+                    position: relative;
+                    width: 100%;
+                    height: 100%;
+
+                    @media (max-width: 768px) {
+                        display: flex;
+                        gap: 6px;
+                    }
+
+                    a {
+                        position: absolute;
+
+                        @media (max-width: 768px) {
+                            position: static;
+                        }
+
+                        // Top - centered horizontally
+                        &:nth-child(1) {
+                            top: -18px;
+                            // top: 0px;
+                            left: 50%;
+                            transform: translate(-50%, -8px);
+                        }
+
+                        // Right - centered vertically
+                        &:nth-child(2) {
+                            top: 50%;
+                            // right: 0px;
+                            right: -18px;
+                            transform: translate(8px, -50%);
+                        }
+
+                        // Bottom - centered horizontally
+                        &:nth-child(3) {
+                            bottom: -18px;
+                            // bottom: 0px;
+                            left: 50%;
+                            transform: translate(-50%, 8px);
+                        }
+
+                        // Left - centered vertically (if exists)
+                        &:nth-child(4) {
+                            top: 50%;
+                            // left: 0px;
+                            left: -18px;
+                            transform: translate(-8px, -50%);
+                        }
+
+                        @media (max-width: 768px) {
+                            transform: none !important;
+                        }
+                    }
+                }
+            }
+
+            &:hover .wcps-list-actions-on-image {
+                opacity: 1;
+                visibility: visible;
+
+                .wcps-product-actions a {
+
+                    // Slide in on hover
+                    &:nth-child(1) {
+                        transform: translate(-50%, 0);
+                    }
+
+                    &:nth-child(2) {
+                        transform: translate(0, -50%);
+                    }
+
+                    &:nth-child(3) {
+                        transform: translate(-50%, 0);
+                    }
+
+                    &:nth-child(4) {
+                        transform: translate(0, -50%);
+                    }
+
+                    @media (max-width: 768px) {
+                        transform: none !important;
+                    }
+                }
+            }
+        }
+
+        .wcps-list-right {
+            min-width: 120px;
+
+            @media (max-width: 768px) {
+                flex-direction: row;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            @media (max-width: 480px) {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .wcps-list-quality {
+                position: relative;
+                top: -65px;
+
+                @media (max-width: 768px) {
+                    top: 0;
+                }
             }
         }
     }

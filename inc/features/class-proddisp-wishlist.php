@@ -437,10 +437,21 @@ class PRODDISP_Wishlist {
 			setcookie(
 				'proddisp_wishlist_items',
 				implode(',', $items),
-				time() + ( 86400 * 30 ), // 30 days.
+				time() + ( DAY_IN_SECONDS * $this->get_guest_expiry_days() ), // "Guest wishlist expiry" setting.
 				'/'
 			);
 		}
+	}
+
+	/**
+	 * Days a guest wishlist cookie is kept (Wishlist settings, 1-365, default 30).
+	 *
+	 * @return int
+	 */
+	private function get_guest_expiry_days() {
+		$settings = get_option( 'proddisp_wishlist_settings', array() );
+		$days     = isset( $settings['guest_wishlist_expiry'] ) ? absint( $settings['guest_wishlist_expiry'] ) : 30;
+		return max( 1, min( 365, $days ? $days : 30 ) );
 	}
 
 	/**

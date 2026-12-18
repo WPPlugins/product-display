@@ -81,6 +81,13 @@ class PRODDISP_Loader {
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-wishlist.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-wishlist-analytics.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-shop-integration.php';
+
+		// Store templates (Shop Layouts): shop / cart / checkout page templates.
+		require_once PRODDISP_PLUGIN_DIR . 'inc/store-templates/class-proddisp-store-template-registry.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/store-templates/class-proddisp-store-template-settings.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/store-templates/class-proddisp-store-template-renderer.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/store-templates/class-proddisp-store-templates.php';
+		require_once PRODDISP_PLUGIN_DIR . 'inc/store-templates/functions-store-templates.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-filter-engine.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-cart.php';
 		require_once PRODDISP_PLUGIN_DIR . 'inc/features/class-proddisp-cart-analytics.php';
@@ -125,6 +132,7 @@ class PRODDISP_Loader {
 		add_action('wp_loaded', array( $this, 'init_cart' ));
 		
 		PRODDISP_Shop_Integration::get_instance();
+		PRODDISP_Store_Templates::get_instance();
 
 		// Initialize admin if in admin area.
 		if ( is_admin() ) {
@@ -187,6 +195,49 @@ class PRODDISP_Loader {
 			'<a href="' . admin_url('admin.php?page=product-display') . '">' . __('Settings', 'product-display') . '</a>',
 		);
 		return array_merge($plugin_links, $links);
+	}
+
+	/**
+	 * Layout modes (styles) that work without Pro.
+	 *
+	 * @return string[]
+	 */
+	public static function get_free_layout_modes() {
+		$modes = array(
+			'basic-grid', 'basic-grid-7', 'basic-grid-8', 'basic-grid-11',
+			'card-grid',
+			'slider',
+			'masonry-grid',
+			'gallery',
+			'flip-layout', 'flip-layout-2',
+			'table',
+			'category_tabs',
+			'list-layout',
+			'cta-layout',
+			'reveal-list',
+			'scroll-story',
+			'blinds-vertical', 'blocks-zoom-top-left',
+			'vertical-filter', 'horizontal-filter', 'accordion-filter', 'offcanvas-filter',
+		);
+
+		/**
+		 * Filter the layout modes available without Pro.
+		 *
+		 * Keep in sync with the "(Pro)" labels in react/components/LayoutSelector.jsx.
+		 *
+		 * @param string[] $modes Free layout mode keys.
+		 */
+		return (array) apply_filters('proddisp_free_layout_modes', $modes);
+	}
+
+	/**
+	 * Whether a layout mode (e.g. "basic-grid-2") needs Pro.
+	 *
+	 * @param string $mode Layout mode key.
+	 * @return bool
+	 */
+	public static function is_pro_layout_mode( $mode ) {
+		return ! in_array((string) $mode, self::get_free_layout_modes(), true);
 	}
 
 	/**

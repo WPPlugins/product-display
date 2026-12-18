@@ -3,7 +3,7 @@
  * Plugin Name: Product Display
  * Plugin URI: https://wordpress.org/plugins/product-display
  * Description: Advanced product display with multiple layouts including Grid, Table with customization options.
- * Version: 2.8.1
+ * Version: 2.9.0
  * Requires at least: 5.9
  * Requires PHP: 7.2
  * Author: wpazleen
@@ -20,7 +20,7 @@ if ( ! defined('ABSPATH') ) {
 }
 
 // Define plugin constants.
-define('PRODDISP_VERSION', '2.8.1');
+define('PRODDISP_VERSION', '2.9.0');
 define('PRODDISP_MIN_PRO_VERSION', '1.2.2'); // Minimum required PRO version for compatibility
 define('PRODDISP_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('PRODDISP_PLUGIN_DIR', plugin_dir_path(__FILE__));
@@ -448,6 +448,11 @@ if ( ! class_exists( 'PRODDISP_Free_Loader' ) ) {
 			// Register hooks
 			add_action('before_woocommerce_init', array( $this, 'declare_hpos_compatibility' ));
 			add_action('init', array( $this, 'init_loader' )); // Changed from plugins_loaded to init
+
+			// Shop Layouts: record WooCommerce's default hooks before the theme
+			// loads (the loader itself runs on init, after the theme).
+			require_once PRODDISP_PLUGIN_DIR . 'inc/store-templates/class-proddisp-store-template-isolation.php';
+			PRODDISP_Store_Template_Isolation::init();
 			add_action('admin_init', array( $this, 'activation_redirect' ));
 			register_activation_hook(__FILE__, array( 'PRODDISP_Free_Loader', 'activate' ));
 		}

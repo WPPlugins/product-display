@@ -67,26 +67,8 @@ $breakpoint-xl: 1200px;
             transition: all var(--wcps-hover-transition, 0.3s) ease;
             overflow: hidden;
 
-            // Conditional box shadow based on setting
-            @if var(--wcps-box-shadow)=="none" {
-                box-shadow: none;
-            }
-
-            @else if var(--wcps-box-shadow)=="light" {
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            }
-
-            @else if var(--wcps-box-shadow)=="medium" {
-                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
-            }
-
-            @else if var(--wcps-box-shadow)=="heavy" {
-                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-            }
-
-            @else {
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            }
+            // Box shadow comes from the Style tab (--wcps-box-shadow); design shadow is the fallback.
+            box-shadow: var(--wcps-box-shadow, 0 1px 3px rgba(0, 0, 0, 0.1));
 
             &:hover {
 
@@ -144,7 +126,7 @@ $breakpoint-xl: 1200px;
                 font-size: var(--wcps-product-badge-font-size, 14px);
                 font-weight: var(--wcps-product-badge-font-weight, 600);
                 text-transform: var(--wcps-product-badge-text-transform, capitalize);
-                text-align: center;
+                text-align: var(--wcps-product-badge-text-align, center);
                 word-break: break-all;
                 letter-spacing: 0.4px;
                 line-height: 1.2;
@@ -158,8 +140,10 @@ $breakpoint-xl: 1200px;
                 background: var(--wcps-product-badge-background, rgb(54, 182, 217));
                 color: var(--wcps-product-badge-font-color, #fff);
                 position: absolute;
-                right: 5px;
-                top: 5px;
+                left: var(--wcps-badge-left, auto);
+                right: var(--wcps-badge-right, 5px);
+                translate: var(--wcps-badge-shift, 0 0);
+                top: var(--wcps-product-badge-margin, 5px);
             }
 
             a {
@@ -689,7 +673,8 @@ $breakpoint-xl: 1200px;
             position: relative;
             transition: box-shadow 0.35s ease, transform 0.35s ease;
             background: var(--wcps-product-background, #fff);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.06);
+            border: var(--wcps-border-width, 0) var(--wcps-border-style, solid) var(--wcps-border-color, transparent);
+            box-shadow: var(--wcps-box-shadow, 0 2px 8px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.06));
 
             &:hover {
                 transform: translateY(-4px);
@@ -712,17 +697,19 @@ $breakpoint-xl: 1200px;
             // Sale badge
             .wcps-product-badge {
                 position: absolute;
-                top: 10px;
-                left: 10px;
+                top: var(--wcps-product-badge-margin, 10px);
+                left: var(--wcps-badge-left, 10px);
+                right: var(--wcps-badge-right, auto);
+                translate: var(--wcps-badge-shift, 0 0);
                 z-index: 3;
-                background: #C84B2F;
-                color: #fff;
-                font-size: 11px;
-                font-weight: 700;
+                background: var(--wcps-product-badge-background, #C84B2F);
+                color: var(--wcps-product-badge-font-color, #fff);
+                font-size: var(--wcps-product-badge-font-size, 11px);
+                font-weight: var(--wcps-product-badge-font-weight, 700);
                 letter-spacing: 0.6px;
-                text-transform: uppercase;
-                padding: 4px 10px;
-                border-radius: 2px;
+                text-transform: var(--wcps-product-badge-text-transform, uppercase);
+                padding: var(--wcps-product-badge-padding, 4px 10px);
+                border-radius: var(--wcps-product-badge-border-radius, 2px);
             }
 
             // Subtle warm overlay on hover
@@ -748,8 +735,8 @@ $breakpoint-xl: 1200px;
         // ── Content pane ──────────────────────────────────────────────────────
         .wcps-product-content {
             flex: 1 1 auto;
-            padding: 22px 22px 18px;
-            flex-direction: column;
+            padding: var(--wcps-product-content-padding, 22px 22px 18px);
+            flex-direction: var(--wcps-product-content-direction, column);
             justify-content: space-between;
             background: var(--wcps-product-content-background, #FDFAF7);
             border-left: 3px solid #C84B2F;
@@ -982,4 +969,3661 @@ $breakpoint-xl: 1200px;
     }
 
 
+    /* ==========================================================================
+       Layout 5 — OLED Dark Showcase
+       Near-black cards with electric-cyan glow ring on hover.
+       Forced dark regardless of site theme — product images pop.
+       ========================================================================== */
+    &.wcps-layout-basic-grid-5 {
+
+        // Tinted page wrapper so cards don't float on pure white
+        background: var(--wcps-container-background, #0D0D0F);
+        padding: var(--wcps-container-padding, 28px);
+        border-radius: 16px;
+
+        .wcps-products-container {
+            background: transparent;
+            padding: 0;
+        }
+
+        // ── Grid ─────────────────────────────────────────────────────────────
+        .wcps-grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--wcps-columns, 4), minmax(0, 1fr));
+            gap: var(--wcps-grid-gap, 18px);
+            width: var(--wcps-grid-width, 100%);
+
+            @media (max-width: 1100px) {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            @media (max-width: 768px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            @media (max-width: 480px) {
+                grid-template-columns: repeat(1, 1fr);
+            }
+        }
+
+        // ── Card shell ────────────────────────────────────────────────────────
+        .wcps-grid-item {
+            background: var(--wcps-product-background, #111113);
+            border-radius: var(--wcps-border-radius, 14px);
+            border: var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, #222226);
+            box-shadow: var(--wcps-box-shadow, none);
+            overflow: hidden;
+            position: relative;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.35s ease;
+
+            // Glow ring pseudo-element
+            &::before {
+                content: '';
+                position: absolute;
+                inset: -1px;
+                border-radius: calc(var(--wcps-border-radius, 14px) + 1px);
+                background: transparent;
+                border: 1px solid transparent;
+                transition: border-color 0.4s ease, box-shadow 0.4s ease;
+                pointer-events: none;
+                z-index: 10;
+            }
+
+            &:hover {
+                border-color: transparent;
+                transform: translateY(-5px);
+
+                &::before {
+                    border-color: rgba(0, 229, 255, 0.7);
+                    box-shadow:
+                        0 0 0 1px rgba(0, 229, 255, 0.25),
+                        0 0 20px rgba(0, 229, 255, 0.2),
+                        0 0 60px rgba(0, 229, 255, 0.08),
+                        inset 0 0 20px rgba(0, 229, 255, 0.04);
+                }
+            }
+        }
+
+        // ── Product wrapper ───────────────────────────────────────────────────
+        .wcps-product {
+            flex-direction: column;
+            background: transparent;
+        }
+
+        // ── Image area ────────────────────────────────────────────────────────
+        .wcps-product-image {
+            aspect-ratio: var(--wcps-image-aspect-ratio, 4/3);
+            width: var(--wcps-product-image-width, 100%);
+            height: var(--wcps-product-image-height, auto);
+
+            // Sale badge — neon pill
+            .wcps-product-badge {
+                position: absolute;
+                top: var(--wcps-product-badge-margin, 10px);
+                left: var(--wcps-badge-left, auto);
+                right: var(--wcps-badge-right, 10px);
+                translate: var(--wcps-badge-shift, 0 0);
+                z-index: 3;
+                background: var(--wcps-product-badge-background, transparent);
+                color: var(--wcps-product-badge-font-color, #00E5FF);
+                font-size: var(--wcps-product-badge-font-size, 10px);
+                font-weight: var(--wcps-product-badge-font-weight, 700);
+                letter-spacing: 1px;
+                text-transform: var(--wcps-product-badge-text-transform, uppercase);
+                padding: var(--wcps-product-badge-padding, 3px 9px);
+                border-radius: var(--wcps-product-badge-border-radius, 20px);
+                border: 1px solid #00E5FF;
+                box-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+            }
+
+            img.wcps-image {
+                transition: transform 0.5s ease, filter 0.5s ease;
+                filter: brightness(0.92) saturate(1.05);
+            }
+
+            // Scan-line texture overlay
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: repeating-linear-gradient(0deg,
+                        transparent,
+                        transparent 3px,
+                        rgba(0, 0, 0, 0.06) 3px,
+                        rgba(0, 0, 0, 0.06) 4px);
+                pointer-events: none;
+                opacity: 0.6;
+                transition: opacity 0.3s ease;
+            }
+
+            &:hover {
+                img.wcps-image {
+                    transform: scale(1.07);
+                    filter: brightness(1) saturate(1.15);
+                }
+
+                &::after {
+                    opacity: 0;
+                }
+            }
+        }
+
+        // ── Content area ──────────────────────────────────────────────────────
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 14px 16px 16px);
+            background: var(--wcps-product-content-background, transparent);
+            border-top: 1px solid #1E1E22;
+
+            .wcps-product-title {
+                margin: 0 0 8px;
+
+                a {
+                    font-size: var(--wcps-title-size, 14px);
+                    font-weight: var(--wcps-title-weight, 600);
+                    // color: #E8E8EC;
+                    color: var(--wcps-product-title, #333);
+                    line-height: 1.4;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                    transition: color 0.2s ease;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #00E5FF);
+                    }
+                }
+            }
+
+            .wcps-product-rating {
+                margin-bottom: 8px;
+
+                .star-rating {
+                    font-size: var(--wcps-star-size, 10px);
+
+                    &::before {
+                        color: var(--wcps-star-color, #00E5FF);
+                    }
+                }
+            }
+
+            .wcps-product-description {
+                margin-bottom: 10px;
+
+                p.wcps-product-description-content {
+                    font-size: var(--wcps-desc-size, 12px);
+                    color: var(--wcps-description-color, #666870);
+                    line-height: 1.5;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+            }
+
+            .wcps-product-price {
+                font-weight: var(--wcps-price-font-weight, 700);
+                font-size: var(--wcps-price-font-size, 16px);
+                color: var(--wcps-price-font-color, #00E5FF);
+                margin-top: auto;
+                margin-bottom: 0;
+
+                del {
+                    font-size: 12px;
+                    font-weight: 400;
+                    color: #44454A;
+                    margin-right: 4px;
+                }
+            }
+        }
+
+        // ── Action bar: slides up from below on card hover ────────────────────
+        // Works whether actions are rendered in .wcps-product-image (hover position)
+        // or directly in .wcps-product (below/panel position)
+        .wcps-product-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px 16px 14px;
+            background: rgba(13, 13, 15, 0.92);
+            border-top: 1px solid #1A1A1E;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(6px);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            overflow: visible;
+
+            a {
+                flex: 0 0 32px;
+                width: 32px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                height: 32px;
+                border-radius: 8px;
+                background: #1C1C20;
+                border: 1px solid #2A2A30;
+                color: #8A8B90;
+                font-size: 14px;
+                text-decoration: none;
+                transition: background 0.25s ease, border-color 0.25s ease,
+                    color 0.25s ease, box-shadow 0.25s ease;
+                position: relative;
+                overflow: visible;
+
+                .wcps-btn-icon i {
+                    font-size: 14px;
+                    transition: color 0.25s ease;
+                }
+
+                // Tooltip — above button, cyan themed
+                .wcps-btn-cta {
+                    position: absolute;
+                    bottom: calc(100% + 7px);
+                    left: 50%;
+                    transform: translateX(-50%) translateY(4px);
+                    background: #0d0d0f;
+                    border: 1px solid rgba(0, 229, 255, 0.35);
+                    color: #67eeff;
+                    padding: 4px 8px;
+                    border-radius: 5px;
+                    font-size: 11px;
+                    font-weight: 500;
+                    white-space: nowrap;
+                    opacity: 0;
+                    visibility: hidden;
+                    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+                    box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.6);
+                    z-index: 100;
+                    pointer-events: none;
+
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        top: 100%;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        border: 4px solid transparent;
+                        border-top: 4px solid #0d0d0f;
+                    }
+                }
+
+                &:hover {
+                    background: rgba(0, 229, 255, 0.08);
+                    border-color: rgba(0, 229, 255, 0.4);
+                    color: #00E5FF;
+                    box-shadow: 0 0 10px rgba(0, 229, 255, 0.15);
+                    z-index: 50;
+
+                    .wcps-btn-icon i {
+                        color: #00E5FF;
+                    }
+
+                    .wcps-btn-cta {
+                        opacity: 1;
+                        visibility: visible;
+                        transform: translateX(-50%) translateY(0);
+                    }
+                }
+
+                // Add-to-cart: filled solid cyan
+                &.wcps-add-to-cart {
+                    flex: 0 0 32px;
+                    width: 32px;
+                    background: #00E5FF;
+                    border-color: #00E5FF;
+                    color: #000;
+
+                    .wcps-btn-icon i {
+                        color: #000;
+                    }
+
+                    .wcps-btn-cta {
+                        background: #00b8cc;
+                        border-color: rgba(0, 229, 255, 0.5);
+                        color: #000;
+
+                        &::after {
+                            border-top-color: #00b8cc;
+                        }
+                    }
+
+                    &:hover {
+                        background: #33ECFF;
+                        border-color: #33ECFF;
+                        box-shadow: 0 0 16px rgba(0, 229, 255, 0.45);
+                        color: #000;
+
+                        .wcps-btn-icon i {
+                            color: #000;
+                        }
+                    }
+                }
+            }
+
+            // Staggered delay on slide-up
+            a:nth-child(1) {
+                transition-delay: 0.04s;
+            }
+
+            a:nth-child(2) {
+                transition-delay: 0.08s;
+            }
+
+            a:nth-child(3) {
+                transition-delay: 0.12s;
+            }
+
+            a:nth-child(4) {
+                transition-delay: 0.16s;
+            }
+        }
+
+        .wcps-grid-item:hover .wcps-product-actions {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+    }
+
+
+    /* ==========================================================================
+       Layout 6 — Polaroid / Scrapbook
+       White paper-frame cards with craft-tape strip, subtle rotation on hover.
+       Warm handmade feel — great for artisan, food, or boutique stores.
+       ========================================================================== */
+    &.wcps-layout-basic-grid-6 {
+
+        .wcps-products-container {
+            padding: var(--wcps-container-padding, 30px);
+            background: var(--wcps-container-background, #F2EDE4);
+            border-radius: 12px;
+        }
+
+        // ── Grid ─────────────────────────────────────────────────────────────
+        .wcps-grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--wcps-columns, 4), minmax(0, 1fr));
+            gap: var(--wcps-grid-gap, 32px 24px);
+            width: var(--wcps-grid-width, 100%);
+            // Extra vertical gap so rotated cards don't clip siblings
+            padding: 10px 4px 16px;
+
+            @media (max-width: 1024px) {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            @media (max-width: 768px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            @media (max-width: 480px) {
+                grid-template-columns: repeat(1, 1fr);
+                gap: 28px 0;
+            }
+        }
+
+        // ── Card shell — Polaroid frame ───────────────────────────────────────
+        .wcps-grid-item {
+            background: var(--wcps-product-background, #FFFFFF);
+            padding: 10px 10px 22px;
+            border-radius: var(--wcps-border-radius, 3px);
+            border: var(--wcps-border-width, 0) var(--wcps-border-style, solid) var(--wcps-border-color, transparent);
+            box-shadow: var(--wcps-box-shadow, 0 2px 4px rgba(0, 0, 0, 0.08),
+                0 6px 20px rgba(0, 0, 0, 0.10),
+                0 1px 0 rgba(255, 255, 255, 0.9) inset);
+            position: relative;
+            transition:
+                transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.35s ease;
+
+            // nth-child tilt — different angles per card
+            &:nth-child(odd) {
+                --wcps-card-tilt: -1.8deg;
+                transform: rotate(-1.8deg);
+            }
+
+            &:nth-child(even) {
+                --wcps-card-tilt: 1.4deg;
+                transform: rotate(1.4deg);
+            }
+
+            &:nth-child(3n) {
+                --wcps-card-tilt: -0.6deg;
+                transform: rotate(-0.6deg);
+            }
+
+            &:nth-child(4n) {
+                --wcps-card-tilt: 2.2deg;
+                transform: rotate(2.2deg);
+            }
+
+            // Craft tape strip — uses layout-scoped keyframe name wcps-l6-tape-shimmer
+            &::before {
+                content: '';
+                position: absolute;
+                top: -10px;
+                left: 50%;
+                transform: translateX(-50%) rotate(1deg);
+                width: 60px;
+                height: 22px;
+                background: rgba(240, 210, 120, 0.75);
+                border-radius: 2px;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+                z-index: 20;
+                animation: wcps-l6-tape-shimmer 3s ease-in-out infinite;
+                background-image:
+                    linear-gradient(90deg,
+                        rgba(255, 255, 255, 0.18) 0%,
+                        rgba(255, 255, 255, 0.0) 50%,
+                        rgba(255, 255, 255, 0.18) 100%),
+                    linear-gradient(rgba(240, 210, 120, 0.75), rgba(240, 210, 120, 0.75));
+            }
+
+            // Tape shadow cast on card surface
+            &::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 60px;
+                height: 12px;
+                background: rgba(180, 150, 60, 0.12);
+                border-radius: 0 0 4px 4px;
+                pointer-events: none;
+                z-index: 19;
+            }
+
+            // Hover: flatten rotation, lift with spring easing
+            &:hover {
+                transform: rotate(0deg) translateY(-8px) scale(1.03) !important;
+                box-shadow:
+                    0 16px 40px rgba(0, 0, 0, 0.16),
+                    0 4px 10px rgba(0, 0, 0, 0.10),
+                    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+                z-index: 50;
+            }
+        }
+
+        // ── Product wrapper ───────────────────────────────────────────────────
+        .wcps-product {
+            flex-direction: column;
+            background: transparent;
+        }
+
+        // ── Image — fills the polaroid window ────────────────────────────────
+        .wcps-product-image {
+            aspect-ratio: var(--wcps-image-aspect-ratio, 1/1);
+            width: var(--wcps-product-image-width, 100%);
+            height: var(--wcps-product-image-height, auto);
+            background: #F0ECE6;
+
+            // Sale badge
+            .wcps-product-badge {
+                position: absolute;
+                bottom: var(--wcps-product-badge-margin, 12px);
+                left: var(--wcps-badge-left, auto);
+                right: var(--wcps-badge-right, 12px);
+                translate: var(--wcps-badge-shift, 0 0);
+                z-index: 3;
+                height: 25px;
+                width: 55px;
+                background: var(--wcps-product-badge-background, #C84B2F);
+                color: var(--wcps-product-badge-font-color, #fff);
+                font-size: var(--wcps-product-badge-font-size, 9px);
+                font-weight: var(--wcps-product-badge-font-weight, 700);
+                letter-spacing: 1.5px;
+                text-transform: var(--wcps-product-badge-text-transform, uppercase);
+                padding: var(--wcps-product-badge-padding, 5px 10px);
+                border-radius: var(--wcps-product-badge-border-radius, 10px);
+                border: 1px solid rgba(212, 168, 67, 0.5);
+            }
+
+            img.wcps-image {
+                transition: transform 0.5s ease, filter 0.4s ease;
+                filter: contrast(0.97) saturate(0.95);
+            }
+
+            &:hover img.wcps-image {
+                transform: scale(1.04);
+                filter: contrast(1) saturate(1.05);
+            }
+        }
+
+        // ── Caption area (under the photo, inside white frame) ────────────────
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 12px 6px 4px);
+            text-align: var(--wcps-text-align, center);
+            background: var(--wcps-product-content-background, transparent);
+            flex-direction: var(--wcps-product-content-direction, column);
+            align-items: center;
+
+            .wcps-product-title {
+                margin: 0 0 6px;
+                width: 100%;
+
+                a {
+                    font-size: var(--wcps-title-size, 14px);
+                    font-weight: var(--wcps-title-weight, 600);
+                    color: var(--wcps-product-title, #2A2420);
+                    line-height: 1.35;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                    letter-spacing: 0.2px;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #C84B2F);
+                    }
+                }
+            }
+
+            .wcps-product-rating {
+                margin-bottom: 6px;
+
+                .star-rating {
+                    font-size: var(--wcps-star-size, 10px);
+
+                    &::before {
+                        color: var(--wcps-star-color, #D4860A);
+                    }
+                }
+            }
+
+            .wcps-product-description {
+                width: 100%;
+                margin-bottom: 6px;
+
+                p.wcps-product-description-content {
+                    font-size: var(--wcps-desc-size, 11.5px);
+                    color: var(--wcps-description-color, #7A7068);
+                    line-height: 1.45;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+            }
+
+            .wcps-product-price {
+                font-weight: var(--wcps-price-font-weight, 700);
+                font-size: var(--wcps-price-font-size, 15px);
+                color: var(--wcps-price-font-color, #2A2420);
+                margin-top: auto;
+                padding-top: 6px;
+
+                del {
+                    font-size: 11px;
+                    font-weight: 400;
+                    color: var(--wcps-price-delete-font-color, #B0A89C);
+                    margin-right: 3px;
+                }
+            }
+        }
+
+        // ── Action buttons — circular icons, slide up on hover ───────────────
+        .wcps-product-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 6px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            overflow: visible;
+            background: rgba(242, 237, 228, 0.92);
+            backdrop-filter: blur(4px);
+
+            // Dotted separator line above buttons
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 10%;
+                width: 80%;
+                height: 1px;
+                background: repeating-linear-gradient(90deg,
+                        #D8D0C5 0px, #D8D0C5 4px,
+                        transparent 4px, transparent 8px);
+            }
+
+            a {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                background: #F5F0EA;
+                border: 1px solid #DDD5C8;
+                color: #6A6058;
+                font-size: 13px;
+                text-decoration: none;
+                transition: all 0.2s ease;
+                position: relative;
+                overflow: visible;
+
+                .wcps-btn-icon i {
+                    font-size: 13px;
+                }
+
+                // Tooltip — above button, warm parchment themed
+                .wcps-btn-cta {
+                    position: absolute;
+                    bottom: calc(100% + 7px);
+                    left: 50%;
+                    transform: translateX(-50%) translateY(4px);
+                    background: #2A2420;
+                    border: 1px solid rgba(200, 75, 47, 0.35);
+                    color: #f0d0c4;
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    font-size: 11px;
+                    font-weight: 500;
+                    white-space: nowrap;
+                    opacity: 0;
+                    visibility: hidden;
+                    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+                    z-index: 100;
+                    pointer-events: none;
+
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        top: 100%;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        border: 4px solid transparent;
+                        border-top: 4px solid #2A2420;
+                    }
+                }
+
+                &:hover {
+                    background: #FFF;
+                    border-color: #C84B2F;
+                    color: #C84B2F;
+                    box-shadow: 0 2px 6px rgba(200, 75, 47, 0.2);
+                    transform: scale(1.1);
+                    z-index: 50;
+
+                    .wcps-btn-cta {
+                        opacity: 1;
+                        visibility: visible;
+                        transform: translateX(-50%) translateY(0);
+                    }
+                }
+
+                &.wcps-add-to-cart {
+                    background: #2A2420;
+                    border-color: #2A2420;
+                    color: #fff;
+                    width: 34px;
+                    height: 34px;
+                    font-size: 14px;
+
+                    .wcps-btn-cta {
+                        background: #C84B2F;
+                        border-color: rgba(200, 75, 47, 0.5);
+                        color: #fff;
+
+                        &::after {
+                            border-top-color: #C84B2F;
+                        }
+                    }
+
+                    &:hover {
+                        background: #C84B2F;
+                        border-color: #C84B2F;
+                        box-shadow: 0 3px 10px rgba(200, 75, 47, 0.3);
+                    }
+                }
+            }
+        }
+
+        .wcps-grid-item:hover .wcps-product-actions {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        // ── Reduce motion — strips ALL animation for accessibility ────────────
+        @media (prefers-reduced-motion: reduce) {
+            .wcps-grid-item {
+                transition: none !important;
+                animation: none !important;
+
+                &::before {
+                    animation: none !important;
+                }
+            }
+
+            .wcps-product-actions {
+                transition: opacity 0.15s ease;
+            }
+        }
+    }
+
+}
+
+// end .wcps-container
+
+
+// New more 
+
+
+/**
+ * Grid Layout Styles for Product Display — Layouts 7, 8, 9
+ *
+ * Follows the exact same nesting pattern as layouts 4–6:
+ *   .wcps-container {
+ *     &.wcps-layout-basic-grid-7 { … }
+ *     &.wcps-layout-basic-grid-8 { … }
+ *     &.wcps-layout-basic-grid-9 { … }
+ *   }
+ *
+ * @package Product_Display
+ */
+
+// Breakpoints (shared reference)
+$breakpoint-xs: 480px;
+$breakpoint-sm: 576px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 992px;
+$breakpoint-xl: 1200px;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Layout-specific keyframes — declared at root, prefixed to prevent collisions
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Layout 7 — Botanical Luxury
+@keyframes wcps-l7-gold-shimmer {
+    0% {
+        background-position: -200% center;
+    }
+
+    100% {
+        background-position: 200% center;
+    }
+}
+
+@keyframes wcps-l7-leaf-sway {
+
+    0%,
+    100% {
+        transform: rotate(-2deg) scale(1.0);
+    }
+
+    50% {
+        transform: rotate(1deg) scale(1.015);
+    }
+}
+
+// Layout 8 — Brutalist Utility
+@keyframes wcps-l8-glitch-x {
+
+    0%,
+    100% {
+        clip-path: inset(0 0 100% 0);
+        transform: translateX(0);
+    }
+
+    20% {
+        clip-path: inset(20% 0 60% 0);
+        transform: translateX(-3px);
+    }
+
+    40% {
+        clip-path: inset(50% 0 30% 0);
+        transform: translateX(3px);
+    }
+
+    60% {
+        clip-path: inset(70% 0 10% 0);
+        transform: translateX(-2px);
+    }
+
+    80% {
+        clip-path: inset(10% 0 80% 0);
+        transform: translateX(2px);
+    }
+}
+
+// Layout 9 — Aurora Glassmorphism
+@keyframes wcps-l9-aurora-drift {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes wcps-l9-iridescent {
+    0% {
+        opacity: 0;
+        transform: translateX(-100%) skewX(-15deg);
+    }
+
+    40% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateX(200%) skewX(-15deg);
+    }
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main container — all three layout variants live inside here
+// ─────────────────────────────────────────────────────────────────────────────
+.wcps-container {
+
+    // =========================================================================
+    // Shared base for layouts 7 · 8 · 9
+    // =========================================================================
+    &.wcps-layout-basic-grid-7,
+    &.wcps-layout-basic-grid-8,
+    &.wcps-layout-basic-grid-9 {
+        margin: var(--wcps-container-margin, 30px 0);
+        position: relative;
+
+        .wcps-products-container {
+            background: var(--wcps-container-background, #ffffff3b);
+            padding: var(--wcps-container-padding, 25px);
+            margin: var(--wcps-container-margin, 0px);
+        }
+
+        .wcps-product {
+            display: flex;
+            flex-direction: var(--wcps-product-flex-direction, column);
+            height: var(--wcps-product-width, 100%);
+            background: var(--wcps-product-background, #fff);
+        }
+
+        .wcps-product-title a {
+            text-decoration: none;
+        }
+
+        .wcps-product-image {
+            position: relative;
+            overflow: hidden;
+            z-index: 5;
+
+            a {
+                display: block;
+                width: 100%;
+                height: 100%;
+            }
+
+            img.wcps-image {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                transition: transform 0.4s ease;
+                border-radius: var(--wcps-image-border-radius, 0);
+            }
+        }
+
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 15px);
+            margin: var(--wcps-product-content-margin, 0px);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: var(--wcps-product-content-direction, column);
+            z-index: 1;
+            text-align: var(--wcps-text-align, left);
+
+            .wcps-product-price del {
+                color: var(--wcps-price-delete-font-color, #888);
+            }
+        }
+    }
+
+
+    /* ==========================================================================
+       Layout 7 — Botanical Luxury
+       Tall portrait cards on a deep forest-green ground. Gold foil stripe
+       as a signature detail; leaf-sway animation on the image at rest.
+       Ideal for apothecary, botanical, premium food, or cosmetic brands.
+       ========================================================================== */
+    &.wcps-layout-basic-grid-7 {
+
+        // Rich forest backdrop
+        background: var(--wcps-container-background, #1B2E1F);
+        padding: var(--wcps-container-padding, 36px);
+        border-radius: 0;
+
+        .wcps-products-container {
+            background: transparent;
+            padding: 0;
+        }
+
+        // ── Grid — 4-column portrait tiles ───────────────────────────────────
+        .wcps-grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--wcps-columns, 4), minmax(0, 1fr));
+            gap: var(--wcps-grid-gap, 22px);
+            width: var(--wcps-grid-width, 100%);
+
+            @media (max-width: 1100px) {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            @media (max-width: 768px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            @media (max-width: 480px) {
+                grid-template-columns: repeat(1, 1fr);
+            }
+        }
+
+        // ── Card shell ────────────────────────────────────────────────────────
+        .wcps-grid-item {
+            background: var(--wcps-product-background, #F7F3EC);
+            border-radius: var(--wcps-border-radius, 2px);
+            overflow: visible; // allow tooltip to escape
+            position: relative;
+            border: var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, rgba(180, 155, 90, 0.25));
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            box-shadow: var(--wcps-box-shadow, 0 2px 6px rgba(0, 0, 0, 0.18),
+                0 0 0 1px rgba(180, 155, 90, 0.12) inset);
+
+            // Signature gold foil top stripe
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 3px;
+                background: linear-gradient(90deg,
+                        #8B6914 0%,
+                        #D4A843 25%,
+                        #F0CC6A 50%,
+                        #D4A843 75%,
+                        #8B6914 100%);
+                background-size: 200% auto;
+                z-index: 10;
+                animation: wcps-l7-gold-shimmer 4s linear infinite;
+            }
+
+            // Subtle vignette corner on the card face
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(ellipse at 100% 100%, rgba(27, 46, 31, 0.08) 0%, transparent 65%);
+                pointer-events: none;
+                z-index: 2;
+            }
+
+            &:hover {
+                transform: translateY(-6px);
+                box-shadow:
+                    0 20px 50px rgba(0, 0, 0, 0.3),
+                    0 0 0 1px rgba(180, 155, 90, 0.35) inset;
+            }
+        }
+
+        // ── Product wrapper ───────────────────────────────────────────────────
+        .wcps-product {
+            flex-direction: column;
+            background: transparent;
+        }
+
+        // ── Image — portrait format, ambient sway at rest ─────────────────────
+        .wcps-product-image {
+            aspect-ratio: var(--wcps-image-aspect-ratio, 3/4);
+            width: var(--wcps-product-image-width, 100%);
+            height: var(--wcps-product-image-height, auto);
+            background: #E8E2D6;
+
+            // Sale badge — botanical stamp style
+            .wcps-product-badge {
+                position: absolute;
+                bottom: var(--wcps-product-badge-margin, 12px);
+                left: var(--wcps-badge-left, auto);
+                right: var(--wcps-badge-right, 12px);
+                translate: var(--wcps-badge-shift, 0 0);
+                z-index: 3;
+                height: 25px;
+                background: var(--wcps-product-badge-background, #1B2E1F);
+                color: var(--wcps-product-badge-font-color, #D4A843);
+                font-size: var(--wcps-product-badge-font-size, 9px);
+                font-weight: var(--wcps-product-badge-font-weight, 700);
+                letter-spacing: 1.5px;
+                text-transform: var(--wcps-product-badge-text-transform, uppercase);
+                padding: var(--wcps-product-badge-padding, 5px 10px);
+                border-radius: var(--wcps-product-badge-border-radius, 0);
+                border: 1px solid rgba(212, 168, 67, 0.5);
+            }
+
+            img.wcps-image {
+                transform-origin: center bottom;
+                animation: wcps-l7-leaf-sway 7s ease-in-out infinite;
+                transition: transform 0.5s ease, filter 0.4s ease;
+                filter: saturate(0.9) contrast(1.02);
+            }
+
+            // Warm amber overlay on hover
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(to top, rgba(27, 46, 31, 0.35) 0%, transparent 60%);
+                pointer-events: none;
+                opacity: 1;
+                transition: opacity 0.4s ease;
+            }
+
+            &:hover {
+                img.wcps-image {
+                    animation: none;
+                    transform: scale(1.06);
+                    filter: saturate(1.08) contrast(1);
+                }
+
+                &::after {
+                    opacity: 0.5;
+                }
+            }
+        }
+
+        // ── Content — cream panel with botanical details ───────────────────────
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 18px 16px 14px);
+            background: var(--wcps-product-content-background, #F7F3EC);
+            border-top: 1px solid rgba(180, 155, 90, 0.2);
+            position: relative;
+
+            // Thin gold rule under the title area
+            .wcps-product-title {
+                margin: 0 0 10px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid rgba(180, 155, 90, 0.25);
+
+                a {
+                    font-size: var(--wcps-title-size, 14px);
+                    font-weight: var(--wcps-title-weight, 600);
+                    color: var(--wcps-product-title, #1B2E1F);
+                    line-height: 1.4;
+                    letter-spacing: 0.3px;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                    font-variant: small-caps;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #8B6914);
+                    }
+                }
+            }
+
+            .wcps-product-rating {
+                margin-bottom: 8px;
+
+                .star-rating {
+                    font-size: var(--wcps-star-size, 10px);
+
+                    &::before {
+                        color: var(--wcps-star-color, #D4A843);
+                    }
+                }
+            }
+
+            .wcps-product-description {
+                margin-bottom: 10px;
+
+                p.wcps-product-description-content {
+                    font-size: var(--wcps-desc-size, 12px);
+                    color: var(--wcps-description-color, #5A5446);
+                    line-height: 1.6;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                    font-style: italic;
+                }
+            }
+
+            .wcps-product-price {
+                font-weight: var(--wcps-price-font-weight, 700);
+                font-size: var(--wcps-price-font-size, 16px);
+                color: var(--wcps-price-font-color, #1B2E1F);
+                letter-spacing: 0.5px;
+                margin-top: auto;
+
+                del {
+                    font-size: 12px;
+                    font-weight: 400;
+                    color: var(--wcps-price-delete-font-color, #A8A090);
+                    margin-right: 4px;
+                    font-style: italic;
+                }
+            }
+        }
+
+        // ── Action buttons — slide up from bottom, earthy tones ───────────────
+        .wcps-product-actions {
+            display: flex;
+            gap: 5px;
+            padding: 10px 14px 14px;
+            background: #F0EBE0;
+            border-top: 1px solid rgba(180, 155, 90, 0.2);
+            justify-content: flex-end;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            overflow: visible;
+
+            a {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                background: #fff;
+                border: 1px solid rgba(139, 105, 20, 0.25);
+                color: #4A4034;
+                font-size: 13px;
+                text-decoration: none;
+                transition: all 0.25s ease;
+                position: relative;
+                overflow: visible;
+
+                .wcps-btn-icon i {
+                    font-size: 13px;
+                }
+
+                // Tooltip — above button, botanical gold themed
+                .wcps-btn-cta {
+                    position: absolute;
+                    bottom: calc(100% + 7px);
+                    left: 50%;
+                    transform: translateX(-50%) translateY(4px);
+                    background: #1B2E1F;
+                    border: 1px solid rgba(212, 168, 67, 0.4);
+                    color: #D4A843;
+                    padding: 4px 8px;
+                    border-radius: 3px;
+                    font-size: 11px;
+                    font-weight: 600;
+                    letter-spacing: 0.4px;
+                    white-space: nowrap;
+                    opacity: 0;
+                    visibility: hidden;
+                    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+                    z-index: 100;
+                    pointer-events: none;
+
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        top: 100%;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        border: 4px solid transparent;
+                        border-top: 4px solid #1B2E1F;
+                    }
+                }
+
+                &:hover {
+                    background: #1B2E1F;
+                    border-color: #1B2E1F;
+                    color: #D4A843;
+                    transform: scale(1.12);
+                    z-index: 50;
+
+                    .wcps-btn-cta {
+                        opacity: 1;
+                        visibility: visible;
+                        transform: translateX(-50%) translateY(0);
+                    }
+                }
+
+                &.wcps-add-to-cart {
+                    width: 80px;
+                    border-radius: 2px;
+                    background: #1B2E1F;
+                    border-color: #1B2E1F;
+                    color: #D4A843;
+                    font-size: 11px;
+                    font-weight: 600;
+                    letter-spacing: 0.8px;
+                    text-transform: uppercase;
+                    gap: 4px;
+                    overflow: visible;
+
+                    .wcps-btn-icon i {
+                        font-size: 12px;
+                        color: #D4A843;
+                    }
+
+                    .wcps-btn-cta {
+                        background: #8B6914;
+                        border-color: rgba(212, 168, 67, 0.5);
+                        color: #fff;
+
+                        &::after {
+                            border-top-color: #8B6914;
+                        }
+                    }
+
+                    &:hover {
+                        background: #8B6914;
+                        border-color: #8B6914;
+                        color: #fff;
+
+                        .wcps-btn-icon i {
+                            color: #fff;
+                        }
+                    }
+                }
+            }
+
+            a:nth-child(1) {
+                transition-delay: 0.05s;
+            }
+
+            a:nth-child(2) {
+                transition-delay: 0.10s;
+            }
+
+            a:nth-child(3) {
+                transition-delay: 0.15s;
+            }
+
+            a:nth-child(4) {
+                transition-delay: 0.20s;
+            }
+        }
+
+        .wcps-grid-item:hover .wcps-product-actions {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .wcps-product-image img.wcps-image {
+                animation: none !important;
+            }
+
+            .wcps-grid-item::before {
+                animation: none !important;
+            }
+        }
+    }
+
+
+    /* ==========================================================================
+       Layout 8 — Brutalist Utility
+       Zero border-radius, raw concrete-paper background, heavy black rules,
+       stencil-stamp badges, and a deliberate glitch effect on hover.
+       For brands that reject polish: streetwear, tools, hardware, zines.
+       ========================================================================== */
+    &.wcps-layout-basic-grid-8 {
+
+        background: var(--wcps-container-background, #E8E4DC);
+        padding: var(--wcps-container-padding, 24px);
+        border-radius: 0;
+
+        // Concrete grain overlay on the wrapper
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.07'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 0;
+        }
+
+        .wcps-products-container {
+            background: transparent;
+            padding: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        // ── Grid — asymmetric 3-column heavy grid ─────────────────────────────
+        .wcps-grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--wcps-columns, 3), minmax(0, 1fr));
+            gap: var(--wcps-grid-gap, 0px); // No gap — borders do the work
+            width: var(--wcps-grid-width, 100%);
+            // border: 3px solid #0A0A0A;
+
+            @media (max-width: 900px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            @media (max-width: 540px) {
+                grid-template-columns: repeat(1, 1fr);
+            }
+        }
+
+        // ── Card shell — raw, zero radius, borders define the grid ───────────
+        .wcps-grid-item {
+            background: var(--wcps-product-background, #F2EDE3);
+            border-radius: var(--wcps-border-radius, 0);
+            border-right: var(--wcps-border-width, 3px) var(--wcps-border-style, solid) var(--wcps-border-color, #0A0A0A);
+            border-bottom: var(--wcps-border-width, 3px) var(--wcps-border-style, solid) var(--wcps-border-color, #0A0A0A);
+            overflow: hidden;
+            position: relative;
+            transition: background 0.15s ease;
+
+            // No shadow — brutalism rejects that softness
+            box-shadow: var(--wcps-box-shadow, none);
+
+            // Thick left accent bar (changes per nth on hover)
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 6px;
+                height: 100%;
+                background: #0A0A0A;
+                z-index: 3;
+                transition: background 0.15s ease;
+            }
+
+            // Product number stamp — top right
+            counter-increment: wcps-brutalist-card;
+
+            &::after {
+                content: counter(wcps-brutalist-card, decimal-leading-zero);
+                position: absolute;
+                top: 8px;
+                right: 8px;
+                font-size: 10px;
+                font-weight: 900;
+                font-family: 'Courier New', monospace;
+                color: rgba(10, 10, 10, 0.35);
+                letter-spacing: 1px;
+                z-index: 6;
+                line-height: 1;
+            }
+
+            &:hover {
+                background: #ECEAE0;
+
+                &::before {
+                    background: #E63535;
+                }
+            }
+        }
+
+        // Reset counter on the grid container
+        .wcps-grid-container {
+            counter-reset: wcps-brutalist-card;
+        }
+
+        // ── Product wrapper ───────────────────────────────────────────────────
+        .wcps-product {
+            flex-direction: column;
+            background: transparent;
+        }
+
+        // ── Image — full-bleed, glitch-scan on hover ──────────────────────────
+        .wcps-product-image {
+            aspect-ratio: var(--wcps-image-aspect-ratio, 4/3);
+            width: var(--wcps-product-image-width, 100%);
+            height: var(--wcps-product-image-height, auto);
+            background: #D6D0C4;
+            border-bottom: 3px solid #0A0A0A;
+
+            // Sale badge — stencil stamp
+            .wcps-product-badge {
+                position: absolute;
+                top: var(--wcps-product-badge-margin, 12px);
+                left: var(--wcps-badge-left, 18px);
+                right: var(--wcps-badge-right, auto);
+                translate: var(--wcps-badge-shift, 0 0);
+                z-index: 6;
+                width: 50px;
+                background: var(--wcps-product-badge-background, #E63535);
+                color: var(--wcps-product-badge-font-color, #fff);
+                font-size: var(--wcps-product-badge-font-size, 9px);
+                font-weight: var(--wcps-product-badge-font-weight, 900);
+                letter-spacing: 2px;
+                text-transform: var(--wcps-product-badge-text-transform, uppercase);
+                padding: var(--wcps-product-badge-padding, 4px 8px);
+                border-radius: var(--wcps-product-badge-border-radius, 0);
+                font-family: 'Courier New', monospace;
+                box-shadow: 2px 2px 0 #0A0A0A;
+            }
+
+            img.wcps-image {
+                transition: transform 0.2s ease, filter 0.2s ease;
+                filter: contrast(1.05) saturate(0.88);
+            }
+
+            // Glitch scan-line overlay
+            &::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: repeating-linear-gradient(0deg,
+                        rgba(10, 10, 10, 0.04) 0px,
+                        rgba(10, 10, 10, 0.04) 1px,
+                        transparent 1px,
+                        transparent 4px);
+                pointer-events: none;
+                opacity: 1;
+                z-index: 2;
+            }
+
+            &:hover {
+                img.wcps-image {
+                    transform: scale(1.04) translateX(-2px);
+                    filter: contrast(1.12) saturate(0.75) hue-rotate(5deg);
+                }
+            }
+        }
+
+        // ── Content — monospace, raw, dense ───────────────────────────────────
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 14px 14px 10px 20px); // extra left padding for the accent bar
+            background: var(--wcps-product-content-background, transparent);
+
+            .wcps-product-title {
+                margin: 0 0 6px;
+
+                a {
+                    font-size: var(--wcps-title-size, 15px);
+                    font-weight: var(--wcps-title-weight, 900);
+                    color: var(--wcps-product-title, #0A0A0A);
+                    line-height: 1.25;
+                    letter-spacing: -0.3px;
+                    text-transform: uppercase;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #E63535);
+                        text-decoration: underline;
+                        text-underline-offset: 3px;
+                    }
+                }
+            }
+
+            .wcps-product-rating {
+                margin-bottom: 6px;
+
+                .star-rating {
+                    font-size: var(--wcps-star-size, 10px);
+
+                    &::before {
+                        color: var(--wcps-star-color, #0A0A0A);
+                    }
+                }
+            }
+
+            .wcps-product-description {
+                margin-bottom: 8px;
+                border-left: 2px solid #0A0A0A;
+                padding-left: 8px;
+
+                p.wcps-product-description-content {
+                    font-size: var(--wcps-desc-size, 11px);
+                    font-family: 'Courier New', monospace;
+                    color: var(--wcps-description-color, #4A4640);
+                    line-height: 1.55;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+            }
+
+            .wcps-product-price {
+                font-weight: var(--wcps-price-font-weight, 900);
+                font-size: var(--wcps-price-font-size, 20px);
+                color: var(--wcps-price-font-color, #0A0A0A);
+                font-family: 'Courier New', monospace;
+                letter-spacing: -0.5px;
+                margin-top: auto;
+                line-height: 1;
+
+                del {
+                    font-size: 13px;
+                    font-weight: 400;
+                    color: var(--wcps-price-delete-font-color, #888);
+                    margin-right: 4px;
+                    text-decoration: line-through;
+                    text-decoration-thickness: 2px;
+                }
+            }
+        }
+
+        // ── Action buttons — always-visible utility bar ───────────────────────
+        // position: absolute so it works inside .wcps-product-image (hover position)
+        // AND as a natural block when below image (below/panel position).
+        .wcps-product-image {
+            .wcps-product-actions {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                transition: none;
+            }
+        }
+
+        .wcps-product-actions {
+            display: flex;
+            gap: 0;
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            transition: none;
+            border-top: 3px solid #0A0A0A;
+            overflow: visible;
+
+            a {
+                flex: 1;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                height: 38px;
+                border-radius: 0;
+                background: #F2EDE3;
+                border: none;
+                border-right: 2px solid #0A0A0A;
+                color: #0A0A0A;
+                font-size: 14px;
+                text-decoration: none;
+                transition: background 0.15s ease, color 0.15s ease;
+                font-family: 'Courier New', monospace;
+                position: relative;
+                overflow: visible;
+
+                .wcps-btn-icon i {
+                    font-size: 14px;
+                }
+
+                // Tooltip — above button, brutalist stamped style
+                .wcps-btn-cta {
+                    position: absolute;
+                    bottom: calc(100% + 6px);
+                    left: 50%;
+                    transform: translateX(-50%) translateY(4px);
+                    background: #0A0A0A;
+                    border: 2px solid #0A0A0A;
+                    color: #F2EDE3;
+                    padding: 3px 7px;
+                    border-radius: 0;
+                    font-size: 10px;
+                    font-weight: 900;
+                    letter-spacing: 1px;
+                    text-transform: uppercase;
+                    font-family: 'Courier New', monospace;
+                    white-space: nowrap;
+                    opacity: 0;
+                    visibility: hidden;
+                    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+                    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+                    z-index: 100;
+                    pointer-events: none;
+
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        top: 100%;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        border: 4px solid transparent;
+                        border-top: 4px solid #0A0A0A;
+                    }
+                }
+
+                &:last-child {
+                    border-right: none;
+                }
+
+                &:hover {
+                    background: #0A0A0A;
+                    color: #F2EDE3;
+                    z-index: 50;
+
+                    .wcps-btn-cta {
+                        opacity: 1;
+                        visibility: visible;
+                        transform: translateX(-50%) translateY(0);
+                    }
+                }
+
+                &.wcps-add-to-cart {
+                    flex: 2;
+                    background: #0A0A0A;
+                    color: #F2EDE3;
+                    font-size: 10px;
+                    font-weight: 900;
+                    letter-spacing: 1.5px;
+                    text-transform: uppercase;
+                    gap: 5px;
+
+                    .wcps-btn-icon i {
+                        font-size: 13px;
+                        color: #F2EDE3;
+                    }
+
+                    .wcps-btn-cta {
+                        background: #E63535;
+                        border-color: #E63535;
+                        color: #fff;
+
+                        &::after {
+                            border-top-color: #E63535;
+                        }
+                    }
+
+                    &:hover {
+                        background: #E63535;
+                        color: #fff;
+
+                        .wcps-btn-icon i {
+                            color: #fff;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+    /* ==========================================================================
+       Layout 9 — Aurora Glassmorphism
+       Frosted glass cards floating over an animated aurora-gradient ground.
+       Iridescent shimmer sweep on hover — dreamy, immersive, luxury-tech feel.
+       Best for beauty, wellness, digital products, or premium lifestyle brands.
+       ========================================================================== */
+    &.wcps-layout-basic-grid-9 {
+
+        // Aurora gradient ground — animated
+        background: var(--wcps-container-background, #0A0616);
+        padding: var(--wcps-container-padding, 40px 32px);
+        border-radius: 24px;
+        position: relative;
+        overflow: hidden;
+
+        .wcps-products-container {
+            background: transparent;
+            padding: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        // ── Grid ─────────────────────────────────────────────────────────────
+        .wcps-grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--wcps-columns, 4), minmax(0, 1fr));
+            gap: var(--wcps-grid-gap, 20px);
+            width: var(--wcps-grid-width, 100%);
+            position: relative;
+            z-index: 1;
+
+            @media (max-width: 1100px) {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            @media (max-width: 768px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            @media (max-width: 480px) {
+                grid-template-columns: repeat(1, 1fr);
+            }
+        }
+
+        // ── Card shell — frosted glass ────────────────────────────────────────
+        .wcps-grid-item {
+            background: var(--wcps-product-background, rgba(255, 255, 255, 0.07));
+            backdrop-filter: blur(18px) saturate(1.4);
+            -webkit-backdrop-filter: blur(18px) saturate(1.4);
+            border-radius: var(--wcps-border-radius, 16px);
+            border: var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, rgba(255, 255, 255, 0.14));
+            box-shadow: var(--wcps-box-shadow, none);
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.45s ease,
+                border-color 0.4s ease;
+
+            // Iridescent shimmer sweep — hidden until hover
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 60%;
+                height: 100%;
+                background: linear-gradient(105deg,
+                        transparent 20%,
+                        rgba(255, 255, 255, 0.04) 30%,
+                        rgba(160, 100, 255, 0.12) 40%,
+                        rgba(100, 220, 255, 0.12) 50%,
+                        rgba(255, 180, 100, 0.08) 60%,
+                        rgba(255, 255, 255, 0.04) 70%,
+                        transparent 80%);
+                z-index: 20;
+                pointer-events: none;
+                transform: skewX(-15deg);
+                opacity: 0;
+            }
+
+            // Top prismatic highlight line
+            &::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 10%;
+                right: 10%;
+                height: 1px;
+                background: linear-gradient(90deg,
+                        transparent 0%,
+                        rgba(160, 100, 255, 0.6) 25%,
+                        rgba(100, 220, 255, 0.6) 50%,
+                        rgba(255, 180, 100, 0.5) 75%,
+                        transparent 100%);
+                z-index: 10;
+                opacity: 0.7;
+                transition: opacity 0.4s ease;
+            }
+
+            &:hover {
+                transform: translateY(-8px) scale(1.02);
+                border-color: rgba(255, 255, 255, 0.28);
+                box-shadow:
+                    0 20px 60px rgba(0, 0, 0, 0.35),
+                    0 0 0 1px rgba(160, 100, 255, 0.25),
+                    0 0 40px rgba(99, 102, 241, 0.15),
+                    0 1px 0 rgba(255, 255, 255, 0.15) inset;
+
+                &::before {
+                    animation: wcps-l9-iridescent 0.7s ease forwards;
+                }
+
+                &::after {
+                    opacity: 1;
+                }
+            }
+        }
+
+        // ── Product wrapper ───────────────────────────────────────────────────
+        .wcps-product {
+            flex-direction: column;
+            background: transparent;
+        }
+
+        // ── Image area ────────────────────────────────────────────────────────
+        .wcps-product-image {
+            aspect-ratio: var(--wcps-image-aspect-ratio, 1/1);
+            width: var(--wcps-product-image-width, 100%);
+            height: var(--wcps-product-image-height, auto);
+            background: rgba(255, 255, 255, 0.05);
+
+            // Sale badge — prismatic pill
+            .wcps-product-badge {
+                position: absolute;
+                top: var(--wcps-product-badge-margin, 10px);
+                left: var(--wcps-badge-left, 10px);
+                right: var(--wcps-badge-right, auto);
+                translate: var(--wcps-badge-shift, 0 0);
+                z-index: 6;
+                width: 55px;
+                background: var(--wcps-product-badge-background, linear-gradient(135deg, #7C3AED, #2563EB));
+                color: var(--wcps-product-badge-font-color, #fff);
+                font-size: var(--wcps-product-badge-font-size, 9px);
+                font-weight: var(--wcps-product-badge-font-weight, 700);
+                letter-spacing: 1px;
+                text-transform: var(--wcps-product-badge-text-transform, uppercase);
+                padding: var(--wcps-product-badge-padding, 4px 10px);
+                border-radius: var(--wcps-product-badge-border-radius, 20px);
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                box-shadow: 0 2px 8px rgba(124, 58, 237, 0.45);
+            }
+
+            img.wcps-image {
+                transition: transform 0.55s ease, filter 0.4s ease;
+                filter: brightness(0.95) saturate(1.05);
+            }
+
+            // Gradient veil at base of image
+            &::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 50%;
+                background: linear-gradient(to top, rgba(10, 6, 22, 0.55) 0%, transparent 100%);
+                pointer-events: none;
+                z-index: 2;
+                transition: height 0.4s ease;
+            }
+
+            &:hover {
+                img.wcps-image {
+                    transform: scale(1.07);
+                    filter: brightness(1.02) saturate(1.1);
+                }
+
+                &::after {
+                    height: 35%;
+                }
+            }
+        }
+
+        // ── Content — dark glass text area ────────────────────────────────────
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 14px 16px 12px);
+            background: var(--wcps-product-content-background, rgba(0, 0, 0, 0.18));
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+            .wcps-product-title {
+                margin: 0 0 8px;
+
+                a {
+                    font-size: var(--wcps-title-size, 14px);
+                    font-weight: var(--wcps-title-weight, 600);
+                    // color: rgba(255, 255, 255, 0.9);
+                    color: var(--wcps-product-title, #333);
+                    line-height: 1.4;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                    transition: color 0.2s ease;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #C4B5FD);
+                    }
+                }
+            }
+
+            .wcps-product-rating {
+                margin-bottom: 8px;
+
+                .star-rating {
+                    font-size: var(--wcps-star-size, 10px);
+
+                    &::before {
+                        color: var(--wcps-star-color, #A78BFA);
+                    }
+                }
+            }
+
+            .wcps-product-description {
+                margin-bottom: 10px;
+
+                p.wcps-product-description-content {
+                    font-size: var(--wcps-desc-size, 12px);
+                    color: var(--wcps-description-color, rgba(255, 255, 255, 0.45));
+                    line-height: 1.55;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+            }
+
+            .wcps-product-price {
+                font-weight: var(--wcps-price-font-weight, 700);
+                font-size: var(--wcps-price-font-size, 16px);
+                color: var(--wcps-price-font-color, #0A0A0A);
+                // Gradient price text — the signature detail
+                background: linear-gradient(90deg, #C4B5FD 0%, #93C5FD 50%, #6EE7B7 100%);
+                -webkit-background-clip: text;
+                background-clip: text;
+                margin-top: auto;
+
+                del {
+                    font-size: 12px;
+                    font-weight: 400;
+                    color: var(--wcps-price-delete-font-color, #888);
+                    margin-right: 4px;
+                }
+            }
+        }
+
+        // ── Action buttons — glassy icon strip, slides up ─────────────────────
+        .wcps-product-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px 14px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            overflow: visible;
+
+            a {
+                flex: 0 0 32px;
+                width: 32px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                height: 32px;
+                border-radius: 10px;
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                color: rgba(255, 255, 255, 0.6);
+                font-size: 13px;
+                text-decoration: none;
+                transition: background 0.25s ease, border-color 0.25s ease,
+                    color 0.25s ease, box-shadow 0.25s ease;
+                backdrop-filter: blur(4px);
+                -webkit-backdrop-filter: blur(4px);
+                position: relative;
+                overflow: visible;
+
+                .wcps-btn-icon i {
+                    font-size: 13px;
+                    transition: color 0.2s ease;
+                }
+
+                // Tooltip — above button, aurora violet themed
+                .wcps-btn-cta {
+                    position: absolute;
+                    bottom: calc(100% + 7px);
+                    left: 50%;
+                    transform: translateX(-50%) translateY(4px);
+                    background: #0A0616;
+                    border: 1px solid rgba(196, 181, 253, 0.4);
+                    color: #ddd6fe;
+                    padding: 4px 8px;
+                    border-radius: 6px;
+                    font-size: 11px;
+                    font-weight: 500;
+                    white-space: nowrap;
+                    opacity: 0;
+                    visibility: hidden;
+                    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+                    box-shadow: 0 0 0 1px rgba(196, 181, 253, 0.12),
+                        0 4px 14px rgba(0, 0, 0, 0.6);
+                    z-index: 100;
+                    pointer-events: none;
+
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        top: 100%;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        border: 4px solid transparent;
+                        border-top: 4px solid #0A0616;
+                    }
+                }
+
+                &:hover {
+                    background: rgba(196, 181, 253, 0.15);
+                    border-color: rgba(196, 181, 253, 0.4);
+                    color: #C4B5FD;
+                    box-shadow: 0 0 12px rgba(196, 181, 253, 0.2);
+                    z-index: 50;
+
+                    .wcps-btn-icon i {
+                        color: #C4B5FD;
+                    }
+
+                    .wcps-btn-cta {
+                        opacity: 1;
+                        visibility: visible;
+                        transform: translateX(-50%) translateY(0);
+                    }
+                }
+
+                // Add-to-cart: gradient filled
+                &.wcps-add-to-cart {
+                    flex: 0 0 36px;
+                    width: 36px;
+                    background: linear-gradient(135deg, #7C3AED 0%, #2563EB 100%);
+                    border-color: rgba(124, 58, 237, 0.6);
+                    color: #fff;
+                    box-shadow: 0 2px 12px rgba(124, 58, 237, 0.35);
+
+                    .wcps-btn-icon i {
+                        color: #fff;
+                    }
+
+                    .wcps-btn-cta {
+                        background: #5b21b6;
+                        border-color: rgba(124, 58, 237, 0.5);
+                        color: #ede9fe;
+
+                        &::after {
+                            border-top-color: #5b21b6;
+                        }
+                    }
+
+                    &:hover {
+                        background: linear-gradient(135deg, #6D28D9 0%, #1D4ED8 100%);
+                        border-color: rgba(109, 40, 217, 0.8);
+                        box-shadow: 0 4px 20px rgba(124, 58, 237, 0.55);
+                        color: #fff;
+                        transform: scale(1.08);
+
+                        .wcps-btn-icon i {
+                            color: #fff;
+                        }
+                    }
+                }
+            }
+
+            a:nth-child(1) {
+                transition-delay: 0.04s;
+            }
+
+            a:nth-child(2) {
+                transition-delay: 0.08s;
+            }
+
+            a:nth-child(3) {
+                transition-delay: 0.12s;
+            }
+
+            a:nth-child(4) {
+                transition-delay: 0.16s;
+            }
+        }
+
+        .wcps-grid-item:hover .wcps-product-actions {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        // ── Reduce motion ─────────────────────────────────────────────────────
+        @media (prefers-reduced-motion: reduce) {
+            &::before {
+                animation: none !important;
+            }
+
+            .wcps-grid-item {
+                transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
+                transform: none !important;
+
+                &:hover {
+                    transform: none !important;
+                }
+
+                &::before {
+                    animation: none !important;
+                }
+            }
+        }
+    }
+
+}
+
+// end .wcps-container
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Layouts 10 · 11 · 12
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Grid Layout Styles for Product Display — Layouts 10, 11, 12
+ *
+ * Layout 10 — Glassmorphism Dark (Dynamous-inspired)
+ *   Near-black canvas, frosted glass cards with blue accent glow.
+ *   Actions slide up from bottom on hover.
+ *   Best for: tech, SaaS, gadgets, digital products.
+ *
+ * Layout 11 — Warm Minimal Ivory
+ *   Clean ivory/cream background, thin-stroke cards, serif-weight titles.
+ *   Actions fade in as a row of pill buttons on hover.
+ *   Best for: fashion, home decor, gifting, lifestyle.
+ *
+ * Layout 12 — Neon Cyberpunk
+ *   Deep navy ground, neon-pink/cyan card accents, scan-line texture.
+ *   Actions fan-in from the right edge on hover.
+ *   Best for: gaming, streetwear, electronics, limited editions.
+ *
+ * Action button pattern
+ * ─────────────────────────────────────────────────────────────────────────────
+ * All three use position:absolute inside .wcps-product-image so they work for
+ * both hover and below action_position settings from the PHP render.
+ * ─────────────────────────────────────────────────────────────────────────────
+ *
+ * @package Product_Display
+ */
+
+// ── Layout-specific keyframes ─────────────────────────────────────────────────
+
+// Layout 10 — blue shimmer sweep on add-to-cart
+@keyframes wcps-l10-shimmer {
+    0% {
+        transform: translateX(-100%) skewX(-15deg);
+    }
+
+    100% {
+        transform: translateX(250%) skewX(-15deg);
+    }
+}
+
+// Layout 11 — subtle fade-rise entrance
+@keyframes wcps-l11-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Layout 12 — neon flicker
+@keyframes wcps-l12-flicker {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    92% {
+        opacity: 1;
+    }
+
+    93% {
+        opacity: 0.4;
+    }
+
+    94% {
+        opacity: 1;
+    }
+
+    96% {
+        opacity: 0.6;
+    }
+
+    97% {
+        opacity: 1;
+    }
+}
+
+// Layout 12 — scan-line drift
+@keyframes wcps-l12-scan {
+    0% {
+        background-position: 0 0;
+    }
+
+    100% {
+        background-position: 0 100px;
+    }
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Main container block
+// ─────────────────────────────────────────────────────────────────────────────
+.wcps-container {
+
+    // =========================================================================
+    // Shared base for layouts 10 · 11 · 12
+    // Minimal resets — each layout is fully self-contained below.
+    // =========================================================================
+    &.wcps-layout-basic-grid-10,
+    &.wcps-layout-basic-grid-11,
+    &.wcps-layout-basic-grid-12 {
+        margin: var(--wcps-container-margin, 30px 0);
+        position: relative;
+
+        .wcps-products-container {
+            background: var(--wcps-container-background, transparent);
+            padding: var(--wcps-container-padding, 25px);
+            margin: var(--wcps-container-margin, 0px);
+        }
+
+        .wcps-product {
+            display: flex;
+            flex-direction: column;
+            height: var(--wcps-product-width, 100%);
+        }
+
+        .wcps-product-title a {
+            text-decoration: none;
+        }
+
+        .wcps-product-image {
+            position: relative;
+            overflow: hidden;
+            z-index: 5;
+
+            a {
+                display: block;
+                width: 100%;
+                height: 100%;
+            }
+
+            img.wcps-image {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                transition: transform 0.45s ease;
+                border-radius: var(--wcps-image-border-radius, 0);
+            }
+        }
+
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 15px);
+            margin: var(--wcps-product-content-margin, 0px);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: var(--wcps-product-content-direction, column);
+            z-index: 1;
+            text-align: var(--wcps-text-align, left);
+
+            .wcps-product-price del {
+                color: var(--wcps-price-delete-font-color, #888);
+            }
+        }
+    }
+
+
+    /* ==========================================================================
+       Layout 10 — Glassmorphism Dark
+       Near-black canvas, frosted glass cards with Dynamous-blue glow ring.
+       Action bar slides up from image bottom on hover.
+       ========================================================================== */
+    &.wcps-layout-basic-grid-10 {
+        background: var(--wcps-container-background, #07090F);
+        padding: var(--wcps-container-padding, 32px);
+        border-radius: 20px;
+
+        // Keep card visually clipped (rounded) while allowing tooltips to escape the grid-item
+        .wcps-product {
+            border-radius: var(--wcps-border-radius, 16px);
+            // overflow: hidden is intentionally NOT set here so tooltips can escape;
+            // visual clipping is handled by clip-path on the inner image wrapper
+        }
+
+        // Clip the image area so the photo stays within card bounds
+        .wcps-product-image>a {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: var(--wcps-border-radius, 16px) var(--wcps-border-radius, 16px) 0 0;
+        }
+
+        // Subtle grid-dot texture on the canvas
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wcps-products-container {
+            background: transparent;
+            padding: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        // ── Grid ──────────────────────────────────────────────────────────────
+        .wcps-grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--wcps-columns, 4), minmax(0, 1fr));
+            gap: var(--wcps-grid-gap, 20px);
+            width: var(--wcps-grid-width, 100%);
+
+            @media (max-width: 1100px) {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            @media (max-width: 768px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            @media (max-width: 480px) {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        // ── Card shell — frosted glass ─────────────────────────────────────────
+        .wcps-grid-item {
+            background: var(--wcps-product-background, rgba(255, 255, 255, 0.04));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, rgba(255, 255, 255, 0.08));
+            box-shadow: var(--wcps-box-shadow, none);
+            border-radius: var(--wcps-border-radius, 16px);
+            overflow: visible; // allow tooltip to escape card bounds
+            position: relative;
+            transition: transform 0.35s cubic-bezier(0, 0, 0.2, 1),
+                border-color 0.35s ease,
+                box-shadow 0.35s ease;
+
+            // Blue glow ring on hover
+            &::after {
+                content: '';
+                position: absolute;
+                inset: -1px;
+                border-radius: calc(var(--wcps-border-radius, 16px) + 1px);
+                border: 1px solid transparent;
+                transition: border-color 0.35s ease, box-shadow 0.35s ease;
+                pointer-events: none;
+                z-index: 20;
+            }
+
+            &:hover {
+                transform: translateY(-6px);
+                border-color: rgba(59, 130, 246, 0.25);
+
+                &::after {
+                    border-color: rgba(59, 130, 246, 0.5);
+                    box-shadow:
+                        0 0 0 1px rgba(59, 130, 246, 0.15),
+                        0 0 24px rgba(59, 130, 246, 0.18),
+                        0 0 60px rgba(59, 130, 246, 0.08);
+                }
+
+                img.wcps-image {
+                    transform: scale(1.06);
+                    filter: brightness(1.05);
+                }
+
+                .wcps-product-actions {
+                    opacity: 1;
+                    visibility: visible;
+                    transform: translateY(0);
+                }
+            }
+        }
+
+        // ── Image ─────────────────────────────────────────────────────────────
+        .wcps-product-image {
+            aspect-ratio: var(--wcps-image-aspect-ratio, 4/3);
+            width: var(--wcps-product-image-width, 100%);
+            height: var(--wcps-product-image-height, auto);
+            overflow: visible; // allow tooltip to escape the image bounds
+
+            img.wcps-image {
+                filter: brightness(0.95) saturate(1.1);
+            }
+
+            // Sale badge — blue pill
+            .wcps-product-badge {
+                position: absolute;
+                top: var(--wcps-product-badge-margin, 10px);
+                left: var(--wcps-badge-left, auto);
+                right: var(--wcps-badge-right, 10px);
+                translate: var(--wcps-badge-shift, 0 0);
+                z-index: 3;
+                background: var(--wcps-product-badge-background, linear-gradient(135deg, #3B82F6, #2563EB));
+                color: var(--wcps-product-badge-font-color, #fff);
+                font-size: var(--wcps-product-badge-font-size, 10px);
+                font-weight: var(--wcps-product-badge-font-weight, 700);
+                letter-spacing: 0.8px;
+                text-transform: var(--wcps-product-badge-text-transform, uppercase);
+                padding: var(--wcps-product-badge-padding, 4px 10px);
+                border-radius: var(--wcps-product-badge-border-radius, 999px);
+                box-shadow: 0 0 12px rgba(59, 130, 246, 0.45);
+            }
+
+            // ── Action bar — slides up from bottom ─────────────────────────────
+            .wcps-product-actions {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                padding: 10px 12px 12px;
+                background: linear-gradient(to top, rgba(7, 9, 15, 0.92) 0%, rgba(7, 9, 15, 0) 100%);
+                backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px);
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(8px);
+                transition: opacity 0.3s cubic-bezier(0, 0, 0.2, 1),
+                    transform 0.3s cubic-bezier(0, 0, 0.2, 1),
+                    visibility 0.3s ease;
+                z-index: 10;
+                overflow: visible; // let tooltips escape upward
+
+                a {
+                    flex: 0 0 34px; // fixed width — no stretching, tooltip centers exactly on icon
+                    width: 34px;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    height: 34px;
+                    border-radius: 8px;
+                    background: rgba(255, 255, 255, 0.06);
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                    color: rgba(255, 255, 255, 0.65);
+                    font-size: 13px;
+                    text-decoration: none;
+                    transition: background 0.2s ease, border-color 0.2s ease,
+                        box-shadow 0.2s ease, color 0.2s ease;
+                    position: relative;
+                    overflow: visible;
+
+                    .wcps-btn-icon i {
+                        font-size: 13px;
+                        transition: color 0.2s ease;
+                    }
+
+                    // ── Tooltip — above the icon, pinned to button center ────────
+                    .wcps-btn-cta {
+                        position: absolute;
+                        bottom: calc(100% + 8px);
+                        left: 50%;
+                        transform: translateX(-50%) translateY(4px);
+                        background: #0f172a;
+                        border: 1px solid rgba(59, 130, 246, 0.45);
+                        color: #93c5fd;
+                        padding: 4px 9px;
+                        border-radius: 5px;
+                        font-size: 11px;
+                        font-weight: 500;
+                        white-space: nowrap;
+                        opacity: 0;
+                        visibility: hidden;
+                        transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+                        box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.15),
+                            0 4px 14px rgba(0, 0, 0, 0.55);
+                        z-index: 100;
+                        pointer-events: none;
+
+                        // Down-pointing arrow
+                        &::after {
+                            content: '';
+                            position: absolute;
+                            top: 100%;
+                            left: 50%;
+                            transform: translateX(-50%);
+                            border: 5px solid transparent;
+                            border-top: 5px solid #0f172a;
+                        }
+                    }
+
+                    &:hover {
+                        background: rgba(59, 130, 246, 0.15);
+                        border-color: rgba(59, 130, 246, 0.45);
+                        color: #60a5fa;
+                        box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+                        z-index: 50; // bring hovered button above siblings so tooltip is never behind them
+
+                        .wcps-btn-icon i {
+                            color: #60a5fa;
+                        }
+
+                        .wcps-btn-cta {
+                            opacity: 1;
+                            visibility: visible;
+                            transform: translateX(-50%) translateY(0);
+                        }
+                    }
+
+                    &.wcps-add-to-cart {
+                        flex: 0 0 38px;
+                        width: 38px;
+                        background: linear-gradient(135deg, #3B82F6, #2563EB);
+                        border-color: rgba(59, 130, 246, 0.5);
+                        color: #fff;
+                        box-shadow: 0 2px 12px rgba(59, 130, 246, 0.3);
+
+                        .wcps-btn-icon i {
+                            color: #fff;
+                        }
+
+                        .wcps-btn-cta {
+                            background: #1d4ed8;
+                            border-color: rgba(59, 130, 246, 0.6);
+                            color: #bfdbfe;
+
+                            &::after {
+                                border-top-color: #1d4ed8;
+                            }
+                        }
+
+                        &:hover {
+                            background: linear-gradient(135deg, #60A5FA, #3B82F6);
+                            box-shadow: 0 0 18px rgba(59, 130, 246, 0.5);
+
+                            .wcps-btn-icon i {
+                                color: #fff;
+                            }
+                        }
+                    }
+
+                    &.wcps-wishlist:hover .wcps-btn-icon i {
+                        color: #f472b6;
+                    }
+
+                    &.wcps-quickview:hover .wcps-btn-icon i {
+                        color: #34d399;
+                    }
+
+                    &.wcps-compare:hover .wcps-btn-icon i {
+                        color: #a78bfa;
+                    }
+
+                    &.wcps-wishlist .wcps-btn-cta {
+                        border-color: rgba(244, 114, 182, 0.4);
+                        color: #fbcfe8;
+
+                        &::after {
+                            border-top-color: #0f172a;
+                        }
+                    }
+
+                    &.wcps-quickview .wcps-btn-cta {
+                        border-color: rgba(52, 211, 153, 0.4);
+                        color: #a7f3d0;
+
+                        &::after {
+                            border-top-color: #0f172a;
+                        }
+                    }
+
+                    &.wcps-compare .wcps-btn-cta {
+                        border-color: rgba(167, 139, 250, 0.4);
+                        color: #ddd6fe;
+
+                        &::after {
+                            border-top-color: #0f172a;
+                        }
+                    }
+                }
+            }
+        }
+
+        // ── Content ───────────────────────────────────────────────────────────
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 14px 16px 16px);
+            background: var(--wcps-product-content-background, transparent);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+
+            .wcps-product-title {
+                margin: 0 0 8px;
+
+                a {
+                    font-size: var(--wcps-title-size, 14px);
+                    font-weight: var(--wcps-title-weight, 600);
+                    color: var(--wcps-product-title, #333);
+                    line-height: 1.4;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                    transition: color 0.2s ease;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #60A5FA);
+                    }
+                }
+            }
+
+            .wcps-product-rating {
+                margin-bottom: 8px;
+
+                .star-rating {
+                    font-size: var(--wcps-star-size, 1em);
+                }
+
+                .star-rating::before {
+                    color: var(--wcps-star-color, #3B82F6);
+                }
+            }
+
+            .wcps-product-description {
+                margin-bottom: 10px;
+
+                p.wcps-product-description-content {
+                    font-size: var(--wcps-desc-size, 12px);
+                    color: var(--wcps-description-color, rgba(255, 255, 255, 0.45));
+                    line-height: 1.5;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+            }
+
+            .wcps-product-price {
+                font-weight: var(--wcps-price-font-weight, 700);
+                font-size: var(--wcps-price-font-size, 16px);
+                color: var(--wcps-price-font-color, #60A5FA);
+
+                del {
+                    font-size: 12px;
+                    font-weight: 400;
+                    color: var(--wcps-price-delete-font-color, #888);
+                    margin-right: 4px;
+                }
+            }
+        }
+
+        // ── Reduced motion ────────────────────────────────────────────────────
+        @media (prefers-reduced-motion: reduce) {
+            .wcps-grid-item {
+                transition: none !important;
+
+                &::after {
+                    transition: none !important;
+                }
+            }
+
+            .wcps-product-actions {
+                transition: opacity 0.15s ease;
+            }
+
+            @keyframes wcps-l10-shimmer {
+
+                0%,
+                100% {
+                    transform: none;
+                }
+            }
+        }
+    }
+
+
+    /* ==========================================================================
+       Layout 11 — Warm Minimal Ivory
+       Ivory/cream canvas, whisper-thin card borders, refined typography.
+       Actions fade in as a row of understated pill buttons on card hover.
+       Best for: fashion, home goods, gifting, food, lifestyle.
+       ========================================================================== */
+    &.wcps-layout-basic-grid-11 {
+        background: var(--wcps-container-background, #F7F4EF);
+        padding: var(--wcps-container-padding, 36px);
+        border-radius: 0;
+
+        .wcps-products-container {
+            background: transparent;
+            padding: 0;
+        }
+
+        // ── Grid ──────────────────────────────────────────────────────────────
+        .wcps-grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--wcps-columns, 4), minmax(0, 1fr));
+            gap: var(--wcps-grid-gap, 24px);
+            width: var(--wcps-grid-width, 100%);
+
+            @media (max-width: 1100px) {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            @media (max-width: 768px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            @media (max-width: 480px) {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        // ── Card shell ────────────────────────────────────────────────────────
+        .wcps-grid-item {
+            background: var(--wcps-product-background, #FFFFFF);
+            border: var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, rgba(0, 0, 0, 0.07));
+            box-shadow: var(--wcps-box-shadow, none);
+            border-radius: var(--wcps-border-radius, 4px);
+            overflow: hidden;
+            position: relative;
+            transition: box-shadow 0.35s ease, transform 0.35s ease, border-color 0.3s ease;
+
+            &:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.07);
+                border-color: rgba(0, 0, 0, 0.12);
+
+                img.wcps-image {
+                    transform: scale(1.04);
+                }
+
+                .wcps-product-actions {
+                    opacity: 1;
+                    visibility: visible;
+                    transform: translateY(0);
+                }
+            }
+        }
+
+        // ── Image ─────────────────────────────────────────────────────────────
+        .wcps-product-image {
+            aspect-ratio: var(--wcps-image-aspect-ratio, 3/4);
+            width: var(--wcps-product-image-width, 100%);
+            height: var(--wcps-product-image-height, auto);
+            background: #F0EDE8;
+
+            // Sale badge — understated dark pill
+            .wcps-product-badge {
+                position: absolute;
+                top: var(--wcps-product-badge-margin, 10px);
+                left: var(--wcps-badge-left, 10px);
+                right: var(--wcps-badge-right, auto);
+                translate: var(--wcps-badge-shift, 0 0);
+                z-index: 3;
+                background: var(--wcps-product-badge-background, #1A1A1A);
+                color: var(--wcps-product-badge-font-color, #F7F4EF);
+                font-size: var(--wcps-product-badge-font-size, 9px);
+                font-weight: var(--wcps-product-badge-font-weight, 700);
+                letter-spacing: 1.2px;
+                text-transform: var(--wcps-product-badge-text-transform, uppercase);
+                padding: var(--wcps-product-badge-padding, 4px 10px);
+                border-radius: var(--wcps-product-badge-border-radius, 2px);
+            }
+
+            // ── Action bar — fades up from image bottom ─────────────────────────
+            .wcps-product-actions {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                display: flex;
+                justify-content: center;
+                gap: 6px;
+                padding: 16px 14px 14px;
+                background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 60%, rgba(255, 255, 255, 0) 100%);
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(6px);
+                transition: opacity 0.3s ease,
+                    transform 0.3s ease,
+                    visibility 0.3s ease;
+                z-index: 10;
+
+                a {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    height: 34px;
+                    padding: 0 14px;
+                    border-radius: 999px;
+                    background: #FFFFFF;
+                    border: 1px solid rgba(0, 0, 0, 0.12);
+                    color: #333;
+                    font-size: 11px;
+                    font-weight: 600;
+                    letter-spacing: 0.4px;
+                    text-decoration: none;
+                    white-space: nowrap;
+                    transition: all 0.2s ease;
+                    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+
+                    .wcps-btn-icon {
+                        display: flex;
+                        align-items: center;
+                    }
+
+                    .wcps-btn-icon i {
+                        font-size: 12px;
+                        margin-right: 5px;
+                    }
+
+                    .wcps-btn-cta {
+                        font-size: 11px;
+                    }
+
+                    &:hover {
+                        background: #1A1A1A;
+                        border-color: #1A1A1A;
+                        color: #fff;
+                        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+                        transform: translateY(-1px);
+
+                        .wcps-btn-icon i {
+                            color: #fff;
+                        }
+                    }
+
+                    &.wcps-add-to-cart {
+                        background: #1A1A1A;
+                        border-color: #1A1A1A;
+                        color: #fff;
+                        padding: 0 18px;
+
+                        .wcps-btn-icon i {
+                            color: #fff;
+                        }
+
+                        &:hover {
+                            background: #333;
+                            border-color: #333;
+                        }
+                    }
+
+                    // Stagger
+                    &:nth-child(1) {
+                        transition-delay: 0.04s;
+                    }
+
+                    &:nth-child(2) {
+                        transition-delay: 0.08s;
+                    }
+
+                    &:nth-child(3) {
+                        transition-delay: 0.12s;
+                    }
+
+                    &:nth-child(4) {
+                        transition-delay: 0.16s;
+                    }
+                }
+            }
+        }
+
+        // ── Content ───────────────────────────────────────────────────────────
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 16px 14px 18px);
+            background: var(--wcps-product-content-background, #FFFFFF);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            animation: wcps-l11-rise 0.5s ease both;
+
+            .wcps-product-title {
+                margin: 0 0 6px;
+
+                a {
+                    font-size: var(--wcps-title-size, 14px);
+                    font-weight: var(--wcps-title-weight, 500);
+                    color: var(--wcps-product-title, #1A1A1A);
+                    line-height: 1.45;
+                    letter-spacing: 0.1px;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                    transition: color 0.2s ease;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #555);
+                    }
+                }
+            }
+
+            .wcps-product-rating {
+                margin-bottom: 6px;
+
+                .star-rating {
+                    font-size: var(--wcps-star-size, 1em);
+                }
+
+                .star-rating::before {
+                    color: var(--wcps-star-color, #B8A178);
+                }
+            }
+
+            .wcps-product-description {
+                margin-bottom: 8px;
+
+                p.wcps-product-description-content {
+                    font-size: var(--wcps-desc-size, 12px);
+                    color: var(--wcps-description-color, #888);
+                    line-height: 1.55;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+            }
+
+            .wcps-product-price {
+                font-weight: var(--wcps-price-font-weight, 600);
+                font-size: var(--wcps-price-font-size, 15px);
+                color: var(--wcps-price-font-color, #1A1A1A);
+                letter-spacing: 0.2px;
+
+                del {
+                    font-size: 11px;
+                    font-weight: 400;
+                    color: var(--wcps-price-delete-font-color, #bdbdbd);
+                    margin-right: 4px;
+                }
+            }
+        }
+
+        // ── Reduced motion ────────────────────────────────────────────────────
+        @media (prefers-reduced-motion: reduce) {
+            .wcps-grid-item {
+                transition: none !important;
+            }
+
+            .wcps-product-actions {
+                transition: opacity 0.15s ease;
+            }
+
+            .wcps-product-content {
+                animation: none;
+            }
+        }
+    }
+
+
+    /* ==========================================================================
+       Layout 12 — Neon Cyberpunk
+       Deep navy canvas, sharp card corners, neon-pink/cyan accent lines.
+       Scan-line overlay texture. Actions fan-in from right edge on card hover.
+       Best for: gaming, streetwear, electronics, limited drops.
+       ========================================================================== */
+    &.wcps-layout-basic-grid-12 {
+        background: var(--wcps-container-background, #050816);
+        padding: var(--wcps-container-padding, 32px);
+        border-radius: 0;
+        position: relative;
+
+        // Animated scan-line overlay
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 3px,
+                    rgba(0, 255, 255, 0.018) 3px,
+                    rgba(0, 255, 255, 0.018) 4px);
+            animation: wcps-l12-scan 8s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wcps-products-container {
+            background: transparent;
+            padding: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        // ── Grid ──────────────────────────────────────────────────────────────
+        .wcps-grid-container {
+            display: grid;
+            grid-template-columns: repeat(var(--wcps-columns, 4), minmax(0, 1fr));
+            gap: var(--wcps-grid-gap, 16px);
+            width: var(--wcps-grid-width, 100%);
+
+            @media (max-width: 1100px) {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            @media (max-width: 768px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            @media (max-width: 480px) {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        // ── Card shell ────────────────────────────────────────────────────────
+        .wcps-grid-item {
+            background: var(--wcps-product-background, #0C0F1E);
+            border: var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, rgba(0, 255, 255, 0.12));
+            box-shadow: var(--wcps-box-shadow, none);
+            border-radius: var(--wcps-border-radius, 4px);
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0, 0, 0.2, 1),
+                box-shadow 0.3s ease,
+                border-color 0.3s ease;
+
+            // Neon corner accent — top-left
+            &::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 28px;
+                height: 28px;
+                border-top: 2px solid #00FFFF;
+                border-left: 2px solid #00FFFF;
+                border-radius: 2px 0 0 0;
+                z-index: 10;
+                transition: width 0.3s ease, height 0.3s ease;
+                pointer-events: none;
+            }
+
+            // Neon corner accent — bottom-right
+            &::after {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                right: 0;
+                width: 28px;
+                height: 28px;
+                border-bottom: 2px solid #FF00AA;
+                border-right: 2px solid #FF00AA;
+                border-radius: 0 0 2px 0;
+                z-index: 10;
+                transition: width 0.3s ease, height 0.3s ease;
+                pointer-events: none;
+            }
+
+            &:hover {
+                transform: translateY(-5px);
+                border-color: rgba(0, 255, 255, 0.35);
+                box-shadow:
+                    0 0 0 1px rgba(0, 255, 255, 0.12),
+                    0 0 20px rgba(0, 255, 255, 0.12),
+                    0 8px 32px rgba(0, 0, 0, 0.5);
+
+                &::before {
+                    width: 48px;
+                    height: 48px;
+                }
+
+                &::after {
+                    width: 48px;
+                    height: 48px;
+                }
+
+                img.wcps-image {
+                    transform: scale(1.06);
+                    filter: brightness(1.08) saturate(1.2);
+                }
+
+                .wcps-product-actions {
+                    opacity: 1;
+                    visibility: visible;
+                    transform: translateX(0);
+                }
+            }
+        }
+
+        // ── Image ─────────────────────────────────────────────────────────────
+        .wcps-product-image {
+            aspect-ratio: var(--wcps-image-aspect-ratio, 1/1);
+            width: var(--wcps-product-image-width, 100%);
+            height: var(--wcps-product-image-height, auto);
+            background: #080B18;
+
+            img.wcps-image {
+                filter: brightness(0.88) saturate(1.15) contrast(1.05);
+                transition: transform 0.45s ease, filter 0.45s ease;
+            }
+
+            // Sale badge — neon pink
+            .wcps-product-badge {
+                position: absolute;
+                top: var(--wcps-product-badge-margin, 10px);
+                left: var(--wcps-badge-left, 10px);
+                right: var(--wcps-badge-right, auto);
+                translate: var(--wcps-badge-shift, 0 0);
+                z-index: 3;
+                background: var(--wcps-product-badge-background, transparent);
+                color: var(--wcps-product-badge-font-color, #FF00AA);
+                font-size: var(--wcps-product-badge-font-size, 9px);
+                font-weight: var(--wcps-product-badge-font-weight, 800);
+                letter-spacing: 1.5px;
+                text-transform: var(--wcps-product-badge-text-transform, uppercase);
+                padding: var(--wcps-product-badge-padding, 3px 8px);
+                border-radius: var(--wcps-product-badge-border-radius, 2px);
+                border: 1px solid #FF00AA;
+                text-shadow: 0 0 8px rgba(255, 0, 170, 0.6);
+                box-shadow: 0 0 8px rgba(255, 0, 170, 0.25),
+                    inset 0 0 6px rgba(255, 0, 170, 0.08);
+                animation: wcps-l12-flicker 5s ease-in-out infinite;
+            }
+
+            // ── Action buttons — fan in from right edge ────────────────────────
+            .wcps-product-actions {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateX(24px) translateY(-50%);
+                display: flex;
+                flex-direction: column;
+                gap: 7px;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.3s cubic-bezier(0, 0, 0.2, 1),
+                    transform 0.3s cubic-bezier(0, 0, 0.2, 1),
+                    visibility 0.3s ease;
+                z-index: 10;
+
+                a {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 4px;
+                    background: rgba(5, 8, 22, 0.88);
+                    border: 1px solid rgba(0, 255, 255, 0.22);
+                    color: rgba(0, 255, 255, 0.7);
+                    font-size: 14px;
+                    text-decoration: none;
+                    transition: all 0.2s ease;
+                    backdrop-filter: blur(8px);
+                    -webkit-backdrop-filter: blur(8px);
+                    position: relative;
+
+
+                    .wcps-btn-icon i {
+                        font-size: 14px;
+                        transition: color 0.2s ease, text-shadow 0.2s ease;
+                    }
+
+                    .wcps-btn-cta {
+                        position: absolute;
+                        right: calc(100% + 10px);
+                        top: 50%;
+                        transform: translateY(-50%);
+                        background: rgba(5, 8, 22, 0.95);
+                        border: 1px solid rgba(0, 255, 255, 0.35);
+                        color: #00FFFF;
+                        padding: 6px 10px;
+                        border-radius: 4px;
+                        font-size: 11px;
+                        font-weight: 600;
+                        white-space: nowrap;
+                        opacity: 0;
+                        visibility: hidden;
+                        transition: all 0.25s ease;
+                        backdrop-filter: blur(8px);
+                        box-shadow: 0 0 12px rgba(0, 255, 255, 0.15);
+                        pointer-events: none;
+
+                        &::after {
+                            content: '';
+                            position: absolute;
+                            top: 50%;
+                            left: 100%;
+                            transform: translateY(-50%);
+                            border-width: 5px;
+                            border-style: solid;
+                            border-color: transparent transparent transparent rgba(0, 255, 255, 0.35);
+                        }
+                    }
+
+
+                    &:hover {
+                        background: rgba(0, 255, 255, 0.1);
+                        border-color: rgba(0, 255, 255, 0.6);
+                        color: #00FFFF;
+                        box-shadow:
+                            0 0 10px rgba(0, 255, 255, 0.2),
+                            inset 0 0 8px rgba(0, 255, 255, 0.06);
+                        transform: scale(1.08);
+
+                        .wcps-btn-icon i {
+                            color: #00FFFF;
+                            text-shadow: 0 0 8px rgba(0, 255, 255, 0.7);
+                        }
+
+                        .wcps-btn-cta {
+                            opacity: 1;
+                            visibility: visible;
+                        }
+                    }
+
+                    &.wcps-add-to-cart {
+                        background: rgba(255, 0, 170, 0.1);
+                        border-color: rgba(255, 0, 170, 0.4);
+                        color: #FF00AA;
+
+                        .wcps-btn-icon i {
+                            color: #FF00AA;
+                        }
+
+                        .wcps-btn-cta {
+                            color: #FF00AA;
+                            border-color: rgba(255, 0, 170, 0.4);
+
+                            &::after {
+                                border-color: transparent transparent transparent rgba(255, 0, 170, 0.4);
+                            }
+                        }
+
+                        &:hover {
+                            background: rgba(255, 0, 170, 0.2);
+                            border-color: #FF00AA;
+                            color: #FF00AA;
+                            box-shadow:
+                                0 0 12px rgba(255, 0, 170, 0.3),
+                                inset 0 0 8px rgba(255, 0, 170, 0.08);
+                            transform: scale(1.08);
+
+                            .wcps-btn-icon i {
+                                color: #FF00AA;
+                                text-shadow: 0 0 10px rgba(255, 0, 170, 0.8);
+                            }
+                        }
+                    }
+
+                    // Stagger entrance
+                    &:nth-child(1) {
+                        transition-delay: 0.04s;
+                    }
+
+                    &:nth-child(2) {
+                        transition-delay: 0.08s;
+                    }
+
+                    &:nth-child(3) {
+                        transition-delay: 0.12s;
+                    }
+
+                    &:nth-child(4) {
+                        transition-delay: 0.16s;
+                    }
+                }
+            }
+        }
+
+        // ── Content ───────────────────────────────────────────────────────────
+        .wcps-product-content {
+            padding: var(--wcps-product-content-padding, 12px 14px 16px);
+            background: var(--wcps-product-content-background, #0C0F1E);
+            border-top: 1px solid rgba(0, 255, 255, 0.1);
+
+            .wcps-product-title {
+                margin: 0 0 8px;
+
+                a {
+                    font-size: var(--wcps-title-size, 13px);
+                    font-weight: var(--wcps-title-weight, 700);
+                    // color: rgba(255, 255, 255, 0.88);
+                    color: var(--wcps-product-title, #333);
+                    line-height: 1.35;
+                    letter-spacing: 0.3px;
+                    text-transform: uppercase;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                    transition: color 0.2s ease, text-shadow 0.2s ease;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #00FFFF);
+                        text-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
+                    }
+                }
+            }
+
+            .wcps-product-rating {
+                margin-bottom: 8px;
+
+                .star-rating {
+                    font-size: var(--wcps-star-size, 1em);
+                }
+
+                .star-rating::before {
+                    color: var(--wcps-star-color, #FF00AA);
+                }
+            }
+
+            .wcps-product-description {
+                margin-bottom: 8px;
+
+                p.wcps-product-description-content {
+                    font-size: var(--wcps-desc-size, 11px);
+                    color: var(--wcps-description-color, rgba(255, 255, 255, 0.35));
+                    line-height: 1.5;
+                    display: -webkit-box;
+                    -webkit-line-clamp: 2;
+                    -webkit-box-orient: vertical;
+                    overflow: hidden;
+                }
+            }
+
+            .wcps-product-price {
+                font-weight: var(--wcps-price-font-weight, 800);
+                font-size: var(--wcps-price-font-size, 16px);
+                color: var(--wcps-price-font-color, #00FFFF);
+                letter-spacing: 0.5px;
+                text-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+
+                del {
+                    font-size: 11px;
+                    font-weight: 400;
+                    color: var(--wcps-price-delete-font-color, #888);
+                    margin-right: 4px;
+                    text-shadow: none;
+                }
+            }
+        }
+
+        // ── Reduced motion ────────────────────────────────────────────────────
+        @media (prefers-reduced-motion: reduce) {
+            &::before {
+                animation: none !important;
+            }
+
+            .wcps-grid-item {
+                transition: none !important;
+            }
+
+            .wcps-product-actions {
+                transition: opacity 0.15s ease;
+            }
+
+            .wcps-product-badge {
+                animation: none;
+            }
+        }
+    }
+
+}
+
+// end .wcps-container (layouts 10 · 11 · 12)
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Style-tab wiring — action buttons (all grid modes)
+// See Doc/style-controls-contract.md. Every value is var(--wcps-button-*, <design literal>)
+// so the mode's own look is the fallback. Selectors mirror the mode's original
+// button rules (same specificity) and come later in the file, so they win.
+// ─────────────────────────────────────────────────────────────────────────────
+@function wcps-fb($var, $fallback) {
+    @return 'var(#{$var}, #{$fallback})';
+}
+
+@mixin wcps-grid-buttons($radius: null, $fs: null, $icon-fs: null, $cta-fs: null, $margin: true, $pad: null,
+    $bg: null, $color: null, $border: null,
+    $hbg: null, $hcolor: null, $hicon: null, $hborder: null,
+    $atc-bg: null, $atc-color: null, $atc-icon: null, $atc-border: null,
+    $atc-hbg: null, $atc-hcolor: null, $atc-hicon: null, $atc-hborder: null,
+    $atc-radius: null, $atc-fs: null, $atc-icon-fs: null, $atc-pad: null) {
+    a {
+        @if $radius {
+            border-radius: var(--wcps-button-border-radius, #{$radius});
+        }
+
+        @if $fs {
+            font-size: var(--wcps-button-font-size, #{$fs});
+        }
+
+        @if $pad {
+            padding: var(--wcps-button-padding, #{$pad});
+        }
+
+        @if $margin {
+            margin: var(--wcps-button-margin, 0);
+        }
+
+        background: var(--wcps-button-bg-color, #{$bg});
+        color: var(--wcps-button-text-color, #{$color});
+
+        @if $border {
+            border: var(--wcps-button-border, #{$border});
+        }
+
+        .wcps-btn-icon i {
+            color: var(--wcps-button-text-color, inherit);
+
+            @if $icon-fs {
+                font-size: var(--wcps-button-font-size, #{$icon-fs});
+            }
+        }
+
+        @if $cta-fs {
+            .wcps-btn-cta {
+                font-size: var(--wcps-button-font-size, #{$cta-fs});
+            }
+        }
+
+        &:hover {
+            background: var(--wcps-button-hover-bg, #{if($hbg, $hbg, wcps-fb('--wcps-button-bg-color', $bg))});
+            color: var(--wcps-button-hover-text-color, #{if($hcolor, $hcolor, wcps-fb('--wcps-button-text-color', $color))});
+
+            @if $border {
+                border: var(--wcps-button-hover-border, #{if($hborder, $hborder, wcps-fb('--wcps-button-border', $border))});
+            }
+
+            .wcps-btn-icon i {
+                color: var(--wcps-button-hover-text-color, #{if($hicon, $hicon, inherit)});
+            }
+        }
+
+        &.wcps-add-to-cart {
+            @if $atc-radius {
+                border-radius: var(--wcps-button-border-radius, #{$atc-radius});
+            }
+
+            @if $atc-fs {
+                font-size: var(--wcps-button-font-size, #{$atc-fs});
+            }
+
+            @if $atc-pad {
+                padding: var(--wcps-button-padding, #{$atc-pad});
+            }
+
+            background: var(--wcps-button-bg-color, #{$atc-bg});
+            color: var(--wcps-button-text-color, #{$atc-color});
+
+            @if $border {
+                border: var(--wcps-button-border, #{$atc-border});
+            }
+
+            .wcps-btn-icon i {
+                color: var(--wcps-button-text-color, #{if($atc-icon, $atc-icon, inherit)});
+
+                @if $atc-icon-fs {
+                    font-size: var(--wcps-button-font-size, #{$atc-icon-fs});
+                }
+            }
+
+            &:hover {
+                background: var(--wcps-button-hover-bg, #{if($atc-hbg, $atc-hbg, wcps-fb('--wcps-button-bg-color', $atc-bg))});
+                color: var(--wcps-button-hover-text-color, #{if($atc-hcolor, $atc-hcolor, wcps-fb('--wcps-button-text-color', $atc-color))});
+
+                @if $border {
+                    border: var(--wcps-button-hover-border, #{if($atc-hborder, $atc-hborder, wcps-fb('--wcps-button-border', $atc-border))});
+                }
+
+                .wcps-btn-icon i {
+                    color: var(--wcps-button-hover-text-color, #{if($atc-hicon, $atc-hicon, inherit)});
+                }
+            }
+        }
+    }
+}
+
+.wcps-container {
+
+    // Modes 1 · 2 · 3 (shared base)
+    &.wcps-layout-basic-grid,
+    &.wcps-layout-basic-grid-2,
+    &.wcps-layout-basic-grid-3 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 20%, $fs: 16px, $icon-fs: 16px,
+                $bg: rgba(255, 255, 255, 0.95), $color: #333, $border: '1px solid rgba(255, 255, 255, 0.2)',
+                $hbg: #fff, $hicon: #667eea, $hborder: '1px solid rgba(102, 126, 234, 0.3)',
+                $atc-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%), $atc-color: #fff, $atc-border: '1px solid transparent',
+                $atc-hbg: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%), $atc-hcolor: #fff, $atc-hicon: #fff, $atc-hborder: '1px solid transparent');
+        }
+    }
+
+    // Mode 4 — Editorial Magazine
+    &.wcps-layout-basic-grid-4 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 6px, $fs: 14px, $icon-fs: 14px,
+                $bg: #fff, $color: #444, $border: '1.5px solid rgba(0, 0, 0, 0.1)',
+                $hbg: #FEF3F0, $hcolor: #C84B2F, $hborder: '1.5px solid #C84B2F',
+                $atc-bg: #C84B2F, $atc-color: #fff, $atc-border: '1.5px solid #C84B2F',
+                $atc-hbg: #A83A21, $atc-hcolor: #fff, $atc-hborder: '1.5px solid #A83A21');
+        }
+    }
+
+    // Mode 5 — OLED Dark
+    &.wcps-layout-basic-grid-5 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 8px, $fs: 14px, $icon-fs: 14px,
+                $bg: #1C1C20, $color: #8A8B90, $border: '1px solid #2A2A30',
+                $hbg: rgba(0, 229, 255, 0.08), $hcolor: #00E5FF, $hicon: #00E5FF, $hborder: '1px solid rgba(0, 229, 255, 0.4)',
+                $atc-bg: #00E5FF, $atc-color: #000, $atc-icon: #000, $atc-border: '1px solid #00E5FF',
+                $atc-hbg: #33ECFF, $atc-hcolor: #000, $atc-hicon: #000, $atc-hborder: '1px solid #33ECFF');
+        }
+    }
+
+    // Mode 6 — Polaroid
+    &.wcps-layout-basic-grid-6 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 50%, $fs: 13px, $icon-fs: 13px,
+                $bg: #F5F0EA, $color: #6A6058, $border: '1px solid #DDD5C8',
+                $hbg: #FFF, $hcolor: #C84B2F, $hborder: '1px solid #C84B2F',
+                $atc-bg: #2A2420, $atc-color: #fff, $atc-border: '1px solid #2A2420', $atc-fs: 14px,
+                $atc-hbg: #C84B2F, $atc-hborder: '1px solid #C84B2F');
+        }
+    }
+
+    // Mode 7 — Botanical Luxury
+    &.wcps-layout-basic-grid-7 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 50%, $fs: 13px, $icon-fs: 13px,
+                $bg: #fff, $color: #4A4034, $border: '1px solid rgba(139, 105, 20, 0.25)',
+                $hbg: #1B2E1F, $hcolor: #D4A843, $hborder: '1px solid #1B2E1F',
+                $atc-bg: #1B2E1F, $atc-color: #D4A843, $atc-icon: #D4A843, $atc-border: '1px solid #1B2E1F',
+                $atc-hbg: #8B6914, $atc-hcolor: #fff, $atc-hicon: #fff, $atc-hborder: '1px solid #8B6914',
+                $atc-radius: 2px, $atc-fs: 11px, $atc-icon-fs: 12px);
+        }
+    }
+
+    // Mode 8 — Brutalist (joined button bar: no border / padding / margin wiring)
+    &.wcps-layout-basic-grid-8 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 0, $fs: 14px, $icon-fs: 14px, $margin: false,
+                $bg: #F2EDE3, $color: #0A0A0A,
+                $hbg: #0A0A0A, $hcolor: #F2EDE3,
+                $atc-bg: #0A0A0A, $atc-color: #F2EDE3, $atc-icon: #F2EDE3,
+                $atc-hbg: #E63535, $atc-hcolor: #fff, $atc-hicon: #fff,
+                $atc-fs: 10px, $atc-icon-fs: 13px);
+        }
+    }
+
+    // Mode 9 — Aurora Glass
+    &.wcps-layout-basic-grid-9 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 10px, $fs: 13px, $icon-fs: 13px,
+                $bg: rgba(255, 255, 255, 0.08), $color: rgba(255, 255, 255, 0.6), $border: '1px solid rgba(255, 255, 255, 0.12)',
+                $hbg: rgba(196, 181, 253, 0.15), $hcolor: #C4B5FD, $hicon: #C4B5FD, $hborder: '1px solid rgba(196, 181, 253, 0.4)',
+                $atc-bg: linear-gradient(135deg, #7C3AED 0%, #2563EB 100%), $atc-color: #fff, $atc-icon: #fff, $atc-border: '1px solid rgba(124, 58, 237, 0.6)',
+                $atc-hbg: linear-gradient(135deg, #6D28D9 0%, #1D4ED8 100%), $atc-hcolor: #fff, $atc-hicon: #fff, $atc-hborder: '1px solid rgba(109, 40, 217, 0.8)');
+        }
+    }
+
+    // Mode 10 — Glassmorphism Dark (actions live inside the image)
+    &.wcps-layout-basic-grid-10 {
+        .wcps-product-image .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 8px, $fs: 13px, $icon-fs: 13px,
+                $bg: rgba(255, 255, 255, 0.06), $color: rgba(255, 255, 255, 0.65), $border: '1px solid rgba(255, 255, 255, 0.1)',
+                $hbg: rgba(59, 130, 246, 0.15), $hcolor: #60a5fa, $hicon: #60a5fa, $hborder: '1px solid rgba(59, 130, 246, 0.45)',
+                $atc-bg: linear-gradient(135deg, #3B82F6, #2563EB), $atc-color: #fff, $atc-icon: #fff, $atc-border: '1px solid rgba(59, 130, 246, 0.5)',
+                $atc-hbg: linear-gradient(135deg, #60A5FA, #3B82F6), $atc-hicon: #fff);
+        }
+    }
+
+    // Mode 11 — Warm Minimal Ivory (pill buttons: padding is part of the design)
+    &.wcps-layout-basic-grid-11 {
+        .wcps-product-image .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 999px, $fs: 11px, $icon-fs: 12px, $cta-fs: 11px, $pad: '0 14px',
+                $bg: #FFFFFF, $color: #333, $border: '1px solid rgba(0, 0, 0, 0.12)',
+                $hbg: #1A1A1A, $hcolor: #fff, $hicon: #fff, $hborder: '1px solid #1A1A1A',
+                $atc-bg: #1A1A1A, $atc-color: #fff, $atc-icon: #fff, $atc-border: '1px solid #1A1A1A', $atc-pad: '0 18px',
+                $atc-hbg: #333, $atc-hborder: '1px solid #333', $atc-hicon: #fff);
+        }
+    }
+
+    // Mode 12 — Neon Cyberpunk
+    &.wcps-layout-basic-grid-12 {
+        .wcps-product-image .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 4px, $fs: 14px, $icon-fs: 14px,
+                $bg: rgba(5, 8, 22, 0.88), $color: rgba(0, 255, 255, 0.7), $border: '1px solid rgba(0, 255, 255, 0.22)',
+                $hbg: rgba(0, 255, 255, 0.1), $hcolor: #00FFFF, $hicon: #00FFFF, $hborder: '1px solid rgba(0, 255, 255, 0.6)',
+                $atc-bg: rgba(255, 0, 170, 0.1), $atc-color: #FF00AA, $atc-icon: #FF00AA, $atc-border: '1px solid rgba(255, 0, 170, 0.4)',
+                $atc-hbg: rgba(255, 0, 170, 0.2), $atc-hcolor: #FF00AA, $atc-hicon: #FF00AA, $atc-hborder: '1px solid #FF00AA');
+        }
+    }
+
+    // Mode 13 — Holo Foil (Pro). Structure lives in the Pro stylesheet; atc matches the other buttons.
+    &.wcps-layout-basic-grid-13 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 50%, $fs: 14px, $icon-fs: 14px,
+                $bg: rgba(255, 255, 255, 0.1), $color: #e6e9ff, $border: '1px solid rgba(255, 255, 255, 0.18)',
+                $hbg: #e0e7ff, $hcolor: #0f1226, $hborder: '1px solid #e0e7ff',
+                $atc-bg: rgba(255, 255, 255, 0.1), $atc-color: #e6e9ff, $atc-border: '1px solid rgba(255, 255, 255, 0.18)',
+                $atc-hbg: #e0e7ff, $atc-hcolor: #0f1226, $atc-hborder: '1px solid #e0e7ff');
+        }
+    }
+
+    // Mode 14 — Swiss Index (Pro)
+    &.wcps-layout-basic-grid-14 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 0px, $fs: 14px, $icon-fs: 14px,
+                $bg: #111111, $color: #ffffff, $border: 'none',
+                $hbg: #e11d1d, $hcolor: #ffffff, $hborder: 'none',
+                $atc-bg: #111111, $atc-color: #ffffff, $atc-border: 'none',
+                $atc-hbg: #e11d1d, $atc-hcolor: #ffffff, $atc-hborder: 'none');
+        }
+    }
+
+    // Mode 15 — Soft Clay (Pro)
+    &.wcps-layout-basic-grid-15 {
+        .wcps-product-actions {
+            @include wcps-grid-buttons($radius: 999px, $fs: 15px, $icon-fs: 15px,
+                $bg: #ffffff, $color: #5b4bd6, $border: 'none',
+                $hbg: #5b4bd6, $hcolor: #ffffff, $hborder: 'none',
+                $atc-bg: #ffffff, $atc-color: #5b4bd6, $atc-border: 'none',
+                $atc-hbg: #5b4bd6, $atc-hcolor: #ffffff, $atc-hborder: 'none');
+        }
+    }
 }

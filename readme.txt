@@ -4,7 +4,7 @@ Tags: product grid, product table, product gallery, product slider, side cart
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.2
-Stable tag: 2.8.1
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -393,34 +393,53 @@ Post in the [WordPress.org support forum](https://wordpress.org/support/plugin/p
 
 == Changelog ==
 
-For the full changelog, see [headwayapp.co/product-display-changelog](https://headwayapp.co/product-display-changelog).
+= 2.9.0 – 2026-12-18 =
+* **New:** Shop Layouts menu to replace your theme's Shop, Cart, and Checkout pages with Product Display designs. WooCommerce hooks and other plugins keep working.
+* **New:** Essential template for the shop, cart, and checkout (free). Pro adds Boutique, Aurora, Noir, Pop, and Bloom.
+* **New:** Use any layout type and style for the shop's product grid, or the template's own product card.
+* **New:** Shop settings for products per row (desktop, tablet, mobile), products per page, hero, breadcrumb, result count, and sorting.
+* **New:** Shop sidebar on the left or right, optionally sticky. It can show built-in filters (search, categories, price, rating), your Filter layout, or any theme widget area.
+* **New:** Product actions settings to show or hide the Add to Cart, Compare, Quick View, and Wishlist buttons and choose their display mode. Changing the icons needs Pro.
+* **New:** Content layout option for every page: boxed with a custom width, wide, full width, or edge to edge. It works on any theme.
+* **New:** Cart and checkout options: sticky order summary, suggested products, numbered checkout steps, and a free shipping goal (Pro).
+* **New:** Preview a template before activating it. Only you see the preview.
+* **New:** Developer hooks, template overrides, and a template registry for adding your own shop, cart, and checkout designs.
+* **New:** The shortcode accepts `mode` as a short alias of `proddisp_layout_mode`.
+* **Improved:** Shop Layouts pages are protected from theme styles, so the page header, wrappers, and sidebars of the theme no longer break the design.
+* **Improved:** Checkout billing details and order summary use a balanced two-column layout, and the selects match each design.
+* **Improved:** Store template styles and scripts refresh automatically after updates.
+* **Improved:** Pro-only features (export, import, saving Custom CSS, cart analytics) are also checked on the server.
+* **Improved:** Extra permission checks on the cart settings, coupons, and recommendations requests.
+* **Improved:** Side cart analytics only record real products and limit repeated events.
+* **Fix:** Filter layout "Show per page" had no effect on the shop page.
+* **Fix:** Shop Integration "Category Pages" and "Tag Pages" conditions never matched.
+* **Fix:** Shop Integration "Between Products (Middle)" position never rendered.
+* **Fix:** Adding to cart from the side cart could fail because it shared an action with the wishlist.
 
-= 2.8.1 - 2026-12-10 =
-* Updated the Freemius SDK, added WordPress 7.2 compatibility, and made several minor improvements
+= 2.8.1 – 2026-12-10 =
+* Updated the Freemius SDK, added WordPress 7.2 compatibility, and made several minor improvements.
 
-= 2.8.0 - 2026-12-05 =
-New: Scroll Story layout with Cinematic Scroll, Progress Rail and more styling options.
-New: Hover Reveal effects, including Neon Index and Split Reveal.
-New: 28+ new layouts.
+= 2.8.0 – 2026-12-05 =
+* **New:** Scroll Story layout with Cinematic Scroll, Progress Rail, and more styling options.
+* **New:** Hover Reveal effects, including Neon Index and Split Reveal.
+* **New:** 28+ new layouts.
 
-= 2.7.0 - 2026-11-22 =
-New: Swap Image on Hover with two hover effects for every layout.
-Improved: Editor panel layout and styles.
+= 2.7.0 – 2026-11-22 =
+* **New:** Swap Image on Hover with two hover effects for every layout.
+* **Improved:** Editor panel layout and styles.
 
-= 2.6.0 - 2026-10-18 =
-New: Slide-out side cart drawer with floating launcher button and live item counter.
-New: Express 1-click checkout inside the side cart drawer.
-New: Customer auto-fill that saves previous billing and shipping details for 1-click checkout.
-New: Free shipping progress bar with customizable threshold and celebration message.
-New: In-cart coupon code field inside the drawer.
-New: Cross-sell and upsell product carousel inside the cart drawer.
-New: Side cart analytics dashboard tracking drawer opens, item additions, checkouts and conversion rate.
-New: Star rating filter with URL state sync and 1-click Clear All.
-New: Build scripts (build-rmap, clear-map) that remove sourcemaps from production builds.
-Improved: Inline required field errors in checkout validation.
-Improved: Theme compatibility for Place Order button placement, with sticky footer support.
+= 2.6.0 – 2026-10-18 =
+* **New:** Slide-out side cart drawer with floating launcher button and live item counter.
+* **New:** Express one-click checkout and customer auto-fill for saved billing and shipping details.
+* **New:** Free shipping progress bar with customizable threshold and celebration message.
+* **New:** In-cart coupon field and cross-sell/upsell product carousel.
+* **New:** Side cart analytics dashboard tracking opens, item additions, checkouts, and conversion rate.
+* **New:** Star rating filter with URL state sync and one-click Clear All.
+* **New:** Build scripts (build-rmap, clear-map) to remove sourcemaps from production builds.
+* **Improved:** Inline required field errors in checkout validation.
+* **Improved:** Theme compatibility for Place Order button placement, including sticky footer support.
 
-= 2.5.2 - 2026-10-03 =
-Improved: Regular maintenance and minor improvements.
+= 2.5.2 – 2026-10-03 =
+* **Improved:** Regular maintenance and minor improvements.
 
 For older entries, see the [changelog.txt file](https://plugins.svn.wordpress.org/product-display/trunk/changelog.txt) in the plugin repository.

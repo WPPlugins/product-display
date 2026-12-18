@@ -94,6 +94,18 @@ class PRODDISP_Cart_Analytics {
 		$product_id  = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
 
 		$allowed = array( 'add', 'remove', 'open', 'checkout' );
+		// Public endpoint: only real products, and at most 120 events per visitor every 10 minutes.
+		if ( $product_id && ( ! function_exists( 'wc_get_product' ) || ! wc_get_product( $product_id ) ) ) {
+			wp_send_json_error( array( 'message' => 'Invalid product' ) );
+		}
+		$ip       = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$throttle = 'proddisp_cart_evt_' . md5( $ip . '|' . get_current_user_id() );
+		$count    = (int) get_transient( $throttle );
+		if ( $count >= 120 ) {
+			wp_send_json_error( array( 'message' => 'Too many events' ) );
+		}
+		set_transient( $throttle, $count + 1, 10 * MINUTE_IN_SECONDS );
+
 		if ( in_array( $action_type, $allowed, true ) ) {
 			self::record_event( $product_id, $action_type );
 			wp_send_json_success();
@@ -111,6 +123,9 @@ class PRODDISP_Cart_Analytics {
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Insufficient permissions', 'product-display' ) ) );
+		}
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
+			wp_send_json_error( array( 'message' => __( 'This feature requires Product Display Pro.', 'product-display' ) ) );
 		}
 
 		$period = isset( $_POST['period'] ) ? sanitize_text_field( wp_unslash( $_POST['period'] ) ) : '30';

@@ -444,14 +444,352 @@ registerBlockType('product-display/showcase', {
 
                     isProActive && overrideOrderBy && wp.element.createElement(Fragment, null,
                         wp.element.createElement(SelectControl, {
-                            label: __('Order By', 'product-display'),   
+                            label: __('Order By', 'product-display'),
                             value: orderBy,
                             options: [
                                 { value: 'date', label: __('Date', 'product-display') },
                                 { value: 'title', label: __('Title', 'product-display') },
-                                { value: 'price', label: __('Price', 'product-display') }
+                                { value: 'menu_order', label: __('Menu Order', 'product-display') },
+                                { value: 'popularity', label: __('Popularity', 'product-display') },
+                                { value: 'rating', label: __('Rating', 'product-display') },
+                                { value: 'price', label: __('Price', 'product-display') },
+                                { value: 'rand', label: __('Random', 'product-display') }
                             ],
+                            onChange: (value) => setAttributes({ orderBy: value }),
+                            __next40pxDefaultSize: true,
+                            __nextHasNoMarginBottom: true
                         }),
+
+                        wp.element.createElement(SelectControl, {
+                            label: __('Order', 'product-display'),
+                            value: order,
+                            options: [
+                                { value: 'DESC', label: __('Descending', 'product-display') },
+                                { value: 'ASC', label: __('Ascending', 'product-display') }
+                            ],
+                            onChange: (value) => setAttributes({ order: value }),
+                            __next40pxDefaultSize: true,
+                            __nextHasNoMarginBottom: true
+                        })
+                    )
+                ),
+
+                // Icon Customization (Pro Feature)
+                showcaseId && wp.element.createElement(PanelBody, {
+                    title: __('Icon Customization', 'product-display') + (!isProActive ? ' (Pro)' : ''),
+                    initialOpen: false
+                },
+                    !isProActive ? 
+                        wp.element.createElement(ProLock, {
+                            featureName: __('Icon Customization', 'product-display'),
+                            description: __('Override default icons for action buttons: cart, wishlist, compare, and quick view.', 'product-display')
+                        }) :
+                        wp.element.createElement(Fragment, null,
+                            wp.element.createElement('p', {
+                                style: {
+                                    background: '#fff3cd',
+                                    padding: '12px',
+                                    borderRadius: '4px',
+                                    borderLeft: '4px solid #ffc107',
+                                    fontSize: '13px',
+                                    margin: '0 0 16px 0'
+                                }
+                            }, __('Override the default icons for action buttons in this showcase. Leave disabled to use showcase defaults.', 'product-display')),
+
+                            wp.element.createElement(ToggleControl, {
+                                label: __('Override Icons', 'product-display'),
+                                checked: overrideIcons,
+                                onChange: (value) => setAttributes({ overrideIcons: value }),
+                                help: __('Customize icons for this block instance', 'product-display')
+                            }),
+
+                            overrideIcons && wp.element.createElement(Fragment, null,
+                                wp.element.createElement(IconSelector, {
+                                    label: __('Add to Cart Icon', 'product-display'),
+                                    value: addtocartIcon,
+                                    context: 'addtocart',
+                                    onChange: (value) => setAttributes({ addtocartIcon: value })
+                                }),
+
+                                wp.element.createElement(IconSelector, {
+                                    label: __('Wishlist Icon', 'product-display'),
+                                    value: wishlistIcon,
+                                    context: 'wishlist',
+                                    onChange: (value) => setAttributes({ wishlistIcon: value })
+                                }),
+
+                                wp.element.createElement(IconSelector, {
+                                    label: __('Compare Icon', 'product-display'),
+                                    value: compareIcon,
+                                    context: 'compare',
+                                    onChange: (value) => setAttributes({ compareIcon: value })
+                                }),
+
+                                wp.element.createElement(IconSelector, {
+                                    label: __('Quick View Icon', 'product-display'),
+                                    value: quickviewIcon,
+                                    context: 'quickview',
+                                    onChange: (value) => setAttributes({ quickviewIcon: value })
+                                })
+                            )
+                        )
+                ),
+
+                // Advanced Settings
+                wp.element.createElement(PanelBody, {
+                    title: __('Advanced', 'product-display'),
+                    initialOpen: false
+                },
+                    wp.element.createElement(TextControl, {
+                        label: __('Custom CSS Class', 'product-display'),
+                        value: customCssClass,
+                        onChange: (value) => setAttributes({ customCssClass: value }),
+                        help: __('Add custom CSS class for additional styling', 'product-display')
+                    })
+                )
+            ),
+
+            // Block Content
+            wp.element.createElement('div', {
+                className: `proddisp-gutenberg-block ${alignment ? `align${alignment}` : ''}`
+            },
+                !showcaseId ?
+                    wp.element.createElement(Placeholder, {
+                        icon: 'products',
+                        label: __('Product Showcase', 'product-display'),
+                        instructions: __('Select a showcase from the block settings to get started.', 'product-display'),
+                        className: 'proddisp-placeholder'
+                    },
+                        showcases.length > 0 ?
+                            wp.element.createElement(SelectControl, {
+                                value: showcaseId,
+                                options: showcaseOptions,
+                                onChange: (value) => setAttributes({ showcaseId: value }),
+                                __next40pxDefaultSize: true,
+                                __nextHasNoMarginBottom: true
+                            }) :
+                            wp.element.createElement('div', {
+                                style: { textAlign: 'center', padding: '20px' }
+                            },
+                                wp.element.createElement('p', {
+                                    style: { margin: '0 0 16px 0', color: '#666' }
+                                }, __('No showcases available. Create one first.', 'product-display')),
+                                typeof proddispGutenberg !== 'undefined' && proddispGutenberg.adminUrl && wp.element.createElement(Button, {
+                                    isPrimary: true,
+                                    href: proddispGutenberg.adminUrl,
+                                    target: '_blank'
+                                }, __('Create Showcase', 'product-display'))
+                            )
+                    ) :
+                    wp.element.createElement('div', {
+                        className: 'proddisp-block-preview',
+                        style: {
+                            border: '2px solid #2271b1',
+                            borderRadius: '8px',
+                            background: 'linear-gradient(135deg, #f0f6fc 0%, #e8f4f8 100%)',
+                            padding: '24px',
+                            margin: '20px 0',
+                            position: 'relative',
+                            overflow: 'hidden'
+                        }
+                    },
+                        // Header
+                        wp.element.createElement('div', {
+                            className: 'proddisp-block-preview-header',
+                            style: {
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                marginBottom: '20px',
+                                paddingBottom: '16px',
+                                borderBottom: '2px solid #2271b1'
+                            }
+                        },
+                            wp.element.createElement('h3', {
+                                style: {
+                                    margin: '0',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '12px',
+                                    color: '#2271b1',
+                                    fontSize: '18px',
+                                    fontWeight: '700'
+                                }
+                            },
+                                wp.element.createElement('span', {
+                                    className: 'dashicons dashicons-products',
+                                    style: { fontSize: '24px' }
+                                }),
+                                selectedShowcase ? selectedShowcase.label : __('Product Showcase', 'product-display')
+                            ),
+                            selectedShowcase && wp.element.createElement('div', {
+                                style: { display: 'flex', gap: '8px' }
+                            },
+                                wp.element.createElement('span', {
+                                    className: 'showcase-badge',
+                                    style: {
+                                        background: '#2271b1',
+                                        color: 'white',
+                                        padding: '6px 12px',
+                                        borderRadius: '16px',
+                                        fontSize: '12px',
+                                        fontWeight: '600'
+                                    }
+                                }, (selectedShowcase.layout || 'Grid') + ' Layout'),
+                                wp.element.createElement('span', {
+                                    className: 'showcase-badge',
+                                    style: {
+                                        background: '#00a32a',
+                                        color: 'white',
+                                        padding: '6px 12px',
+                                        borderRadius: '16px',
+                                        fontSize: '12px',
+                                        fontWeight: '600'
+                                    }
+                                }, (overrideColumns ? columns : (selectedShowcase && selectedShowcase.columns ? parseInt(selectedShowcase.columns) : 4)) + ' Columns')
+                            )
+                        ),
+
+                        // Content Preview
+                        wp.element.createElement('div', {
+                            className: 'proddisp-block-preview-content'
+                        },
+                            wp.element.createElement('p', {
+                                style: {
+                                    margin: '0 0 20px 0',
+                                    color: '#2271b1',
+                                    fontWeight: '500',
+                                    textAlign: 'center',
+                                    fontSize: '14px'
+                                }
+                            }, __('This showcase will display your products with the selected configuration on the frontend.', 'product-display')),
+
+                            // Product Grid Preview
+                            wp.element.createElement('div', {
+                                className: 'preview-grid',
+                                style: {
+                                    display: 'grid',
+                                    gridTemplateColumns: `repeat(${Math.min(overrideColumns ? columns : (selectedShowcase && selectedShowcase.columns ? parseInt(selectedShowcase.columns) : 4), 4)}, 1fr)`,
+                                    gap: '16px',
+                                    marginBottom: '16px'
+                                }
+                            },
+                                Array.from({ length: Math.min(overrideLimit ? limit : (selectedShowcase && selectedShowcase.limit ? parseInt(selectedShowcase.limit) : 4), 4) }, (_, i) =>
+                                    wp.element.createElement('div', {
+                                        key: i,
+                                        className: 'preview-item',
+                                        style: {
+                                            background: 'white',
+                                            border: '1px solid #ddd',
+                                            borderRadius: '8px',
+                                            padding: '16px',
+                                            textAlign: 'center',
+                                            boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                                            transition: 'transform 0.2s ease'
+                                        }
+                                    },
+                                        // Product Image
+                                        wp.element.createElement('div', {
+                                            className: 'preview-image',
+                                            style: {
+                                                width: '100%',
+                                                height: '120px',
+                                                background: 'linear-gradient(45deg, #f8f9fa 25%, transparent 25%), linear-gradient(-45deg, #f8f9fa 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f8f9fa 75%), linear-gradient(-45deg, transparent 75%, #f8f9fa 75%)',
+                                                backgroundSize: '12px 12px',
+                                                backgroundPosition: '0 0, 0 6px, 6px -6px, -6px 0px',
+                                                borderRadius: '6px',
+                                                marginBottom: '12px',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center'
+                                            }
+                                        },
+                                            wp.element.createElement('span', {
+                                                className: 'dashicons dashicons-format-image',
+                                                style: { fontSize: '32px', color: '#ccc' }
+                                            })
+                                        ),
+
+                                        // Product Title
+                                        wp.element.createElement('div', {
+                                            className: 'preview-title',
+                                            style: {
+                                                height: '16px',
+                                                background: '#e9ecef',
+                                                borderRadius: '4px',
+                                                marginBottom: '8px'
+                                            }
+                                        }),
+
+                                        // Product Price
+                                        wp.element.createElement('div', {
+                                            className: 'preview-price',
+                                            style: {
+                                                height: '14px',
+                                                background: '#2271b1',
+                                                borderRadius: '4px',
+                                                marginBottom: '12px',
+                                                opacity: '0.8',
+                                                width: '60%',
+                                                margin: '0 auto 12px auto'
+                                            }
+                                        }),
+
+                                        // Action Icons
+                                        overrideIcons && wp.element.createElement('div', {
+                                            className: 'preview-actions',
+                                            style: {
+                                                display: 'flex',
+                                                justifyContent: 'center',
+                                                gap: '8px',
+                                                marginTop: '8px'
+                                            }
+                                        },
+                                            addtocartIcon && wp.element.createElement('i', {
+                                                className: addtocartIcon,
+                                                style: {
+                                                    fontSize: '14px',
+                                                    color: '#2271b1',
+                                                    padding: '4px',
+                                                    background: '#f0f6fc',
+                                                    borderRadius: '4px'
+                                                }
+                                            }),
+                                            wishlistIcon && wp.element.createElement('i', {
+                                                className: wishlistIcon,
+                                                style: {
+                                                    fontSize: '14px',
+                                                    color: '#dc3545',
+                                                    padding: '4px',
+                                                    background: '#f8d7da',
+                                                    borderRadius: '4px'
+                                                }
+                                            }),
+                                            compareIcon && wp.element.createElement('i', {
+                                                className: compareIcon,
+                                                style: {
+                                                    fontSize: '14px',
+                                                    color: '#28a745',
+                                                    padding: '4px',
+                                                    background: '#d4edda',
+                                                    borderRadius: '4px'
+                                                }
+                                            }),
+                                            quickviewIcon && wp.element.createElement('i', {
+                                                className: quickviewIcon,
+                                                style: {
+                                                    fontSize: '14px',
+                                                    color: '#6f42c1',
+                                                    padding: '4px',
+                                                    background: '#e2d9f3',
+                                                    borderRadius: '4px'
+                                                }
+                                            })
+                                        )
+                                    )
+                                )
+                            ),
+
                             // Settings Summary
                             wp.element.createElement('div', {
                                 style: {

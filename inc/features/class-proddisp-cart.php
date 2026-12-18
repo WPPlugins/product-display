@@ -40,8 +40,8 @@ class PRODDISP_Cart {
 		add_action( 'wp_ajax_proddisp_undo_cart_remove', array( $this, 'ajax_undo_remove' ) );
 		add_action( 'wp_ajax_nopriv_proddisp_undo_cart_remove', array( $this, 'ajax_undo_remove' ) );
 
-		add_action( 'wp_ajax_proddisp_add_to_cart', array( $this, 'ajax_add_to_cart' ) );
-		add_action( 'wp_ajax_nopriv_proddisp_add_to_cart', array( $this, 'ajax_add_to_cart' ) );
+		add_action( 'wp_ajax_proddisp_cart_add_to_cart', array( $this, 'ajax_add_to_cart' ) );
+		add_action( 'wp_ajax_nopriv_proddisp_cart_add_to_cart', array( $this, 'ajax_add_to_cart' ) );
 
 		// Enqueue scripts & styles
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );

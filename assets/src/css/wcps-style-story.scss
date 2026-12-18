@@ -1,0 +1,863 @@
+/**
+ * Scroll Story — shared base + Style 1 (Classic Story, free).
+ *
+ * Styles 2 and 3 (Pro) live in product-display-pro/assets/src/css/wcps-style-story-pro.scss and rely on
+ * the shared base below. Every rule reads the Style tab variable first, then the design token:
+ *     property: var(--wcps-<setting>, var(--st-<token>));
+ * Tokens are set per mode on the root (.wcps-story). The root is the size container
+ * (container-name: wcps-story); container overrides therefore sit on descendants.
+ *
+ * Markup (identical for all three styles):
+ *   .wcps-story > .wcps-story-layout > .wcps-story-visual (sticky) + .wcps-story-rail + .wcps-story-chapters
+ */
+
+// Narrow container or reduced motion: no sticky visual, every chapter shows its own image.
+@mixin story-stack {
+	.wcps-story-layout {
+		display: block;
+	}
+
+	.wcps-story-visual {
+		display: none;
+	}
+
+	.wcps-story-inline {
+		display: block;
+	}
+
+	.wcps-story-chapter {
+		min-height: 0;
+		opacity: 1;
+	}
+
+	.wcps-story-card {
+		translate: 0 0;
+	}
+
+	// Beat the ".is-ready" dimming rules of the styles.
+	&.is-ready {
+		.wcps-story-chapter {
+			opacity: 1;
+		}
+
+		.wcps-story-card {
+			translate: 0 0;
+		}
+	}
+}
+
+.wcps-container {
+	// ------------------------------------------------------------------
+	// Shared base (Styles 1-3)
+	// ------------------------------------------------------------------
+	&.wcps-layout-scroll-story,
+	&.wcps-layout-scroll-story-2,
+	&.wcps-layout-scroll-story-3 {
+		.wcps-story {
+			// Neutral token defaults (each mode overrides them).
+			--st-bg: #ffffff;
+			--st-glow: none;
+			--st-pad: 64px 40px;
+			--st-root-radius: 0px;
+			--st-align: left;
+			--st-ink: #0f172a;
+			--st-muted: #64748b;
+			--st-accent: #4f46e5;
+			--st-num: #e2e8f0;
+			--st-title: #0f172a;
+			--st-title-hover: #4f46e5;
+			--st-title-size: clamp(30px, 4.4cqi, 54px);
+			--st-title-weight: 800;
+			--st-title-font: inherit;
+			--st-price: #0f172a;
+			--st-price-del: #94a3b8;
+			--st-price-size: clamp(20px, 2.4cqi, 28px);
+			--st-price-weight: 700;
+			--st-desc: #475569;
+			--st-desc-size: 17px;
+			--st-star: #f59e0b;
+			--st-btn-bg: #0f172a;
+			--st-btn-text: #ffffff;
+			--st-btn-hover-bg: #4f46e5;
+			--st-btn-hover-text: #ffffff;
+			--st-btn-radius: 999px;
+			--st-btn-border: 0 solid transparent;
+			--st-ease: cubic-bezier(0.22, 1, 0.36, 1);
+			// 1% of the scrolling viewport. wcps-story.js overrides it inline with the pane
+			// height when the story scrolls inside an element (admin live preview).
+			--st-vh: 1vh;
+
+			position: relative;
+			box-sizing: border-box;
+			width: 100%;
+			max-width: 100%;
+			margin: var(--wcps-container-margin, 0);
+			padding: var(--wcps-container-padding, var(--st-pad));
+			// Solid colour (Style tab: Container Background) + decorative layer.
+			background-color: var(--wcps-container-background, var(--st-bg));
+			background-image: var(--st-glow);
+			border-radius: var(--st-root-radius);
+			// clip (not hidden) keeps position: sticky working.
+			overflow: visible;
+			overflow: clip;
+			text-align: var(--wcps-text-align, var(--st-align));
+			container-type: inline-size;
+			container-name: wcps-story;
+			-webkit-tap-highlight-color: transparent;
+
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+			}
+
+			&[data-align='center'] {
+				--st-items: center;
+
+				.wcps-story-eyebrow,
+				.wcps-product-actions {
+					justify-content: center;
+				}
+			}
+
+			&[data-align='right'] {
+				--st-items: flex-end;
+
+				.wcps-story-eyebrow,
+				.wcps-product-actions {
+					justify-content: flex-end;
+				}
+			}
+
+			button {
+				font-family: inherit;
+			}
+
+			a,
+			button {
+				&:focus-visible {
+					outline: 2px solid var(--st-accent);
+					outline-offset: 3px;
+				}
+			}
+
+			.wcps-story-layout {
+				position: relative;
+				width: var(--wcps-grid-width, 100%);
+				max-width: 100%;
+				margin: 0 auto;
+			}
+
+			// ---------------------------------------------------------- Images
+			.wcps-story-img {
+				margin: 0;
+				padding: 0;
+			}
+
+			.wcps-story-img-el,
+			.wcps-story-inline-img {
+				display: block;
+				width: 100%;
+				height: 100%;
+				max-width: none;
+				margin: 0;
+				object-fit: cover;
+				border-radius: var(--wcps-image-border-radius, 0);
+			}
+
+			.wcps-story-inline {
+				display: none;
+				margin: 0 0 20px;
+				overflow: hidden;
+				border-radius: var(--wcps-border-radius, 20px);
+			}
+
+			.wcps-story-inline-img {
+				height: auto;
+				aspect-ratio: 4 / 3;
+			}
+
+			// ---------------------------------------------------------- Meter (counter + bar)
+			.wcps-story-meter {
+				display: flex;
+				align-items: center;
+				gap: 16px;
+				margin-top: 18px;
+				color: var(--st-muted);
+				font-size: 13px;
+				font-variant-numeric: tabular-nums;
+				font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			}
+
+			.wcps-story-count-cur {
+				color: var(--st-ink);
+				font-weight: 700;
+			}
+
+			.wcps-story-count-sep {
+				margin: 0 4px;
+				opacity: 0.5;
+			}
+
+			.wcps-story-bar {
+				position: relative;
+				flex: 1;
+				height: 3px;
+				overflow: hidden;
+				border-radius: 3px;
+				background: rgba(100, 116, 139, 0.2);
+			}
+
+			.wcps-story-bar-fill {
+				position: absolute;
+				inset: 0;
+				border-radius: inherit;
+				background: var(--st-accent);
+				transform: scaleX(var(--story-progress, 0));
+				transform-origin: 0 50%;
+				transition: transform 0.25s linear;
+			}
+
+			// ---------------------------------------------------------- Rail (dots)
+			.wcps-story-dots {
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				height: 100%;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.wcps-story-dot-item {
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.wcps-story-dot {
+				position: relative;
+				z-index: 1;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 34px;
+				height: 34px;
+				margin: 0;
+				padding: 0;
+				border: 2px solid rgba(148, 163, 184, 0.45);
+				border-radius: 50%;
+				background: var(--st-bg);
+				color: var(--st-muted);
+				font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+				font-size: 11px;
+				font-weight: 700;
+				line-height: 1;
+				cursor: pointer;
+				box-shadow: none;
+				transition: background 0.4s var(--st-ease), border-color 0.4s var(--st-ease), color 0.4s var(--st-ease), transform 0.4s var(--st-ease);
+
+				&:hover {
+					transform: scale(1.12);
+					border-color: var(--st-accent);
+				}
+
+				&.is-active {
+					transform: scale(1.18);
+					border-color: var(--st-accent);
+					background: var(--st-accent);
+					color: #ffffff;
+				}
+
+				&.is-past {
+					border-color: var(--st-accent);
+					color: var(--st-accent);
+				}
+			}
+
+			.wcps-story-track {
+				position: absolute;
+				pointer-events: none;
+			}
+
+			// ---------------------------------------------------------- Chapter content
+			.wcps-story-card {
+				position: relative;
+				width: 100%;
+				min-width: 0;
+			}
+
+			.wcps-story-eyebrow {
+				display: flex;
+				align-items: baseline;
+				gap: 14px;
+				margin: 0 0 10px;
+				font-variant-numeric: tabular-nums;
+			}
+
+			.wcps-story-num {
+				color: var(--st-num);
+				font-size: clamp(64px, 13cqi, 148px);
+				font-weight: 800;
+				line-height: 0.85;
+				letter-spacing: -0.05em;
+				transition: color 0.6s var(--st-ease);
+			}
+
+			.wcps-story-of {
+				color: var(--st-muted);
+				font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+				font-size: 12px;
+			}
+
+			.wcps-story-chapter.is-active .wcps-story-num {
+				color: var(--st-accent);
+			}
+
+			.wcps-product-content {
+				display: flex;
+				flex-direction: column;
+				align-items: var(--st-items, flex-start);
+				gap: 14px;
+				margin: var(--wcps-product-content-margin, 0);
+				padding: var(--wcps-product-content-padding, 0);
+				background: var(--wcps-product-content-background, transparent);
+			}
+
+			.wcps-product-title {
+				order: 1;
+				margin: 0;
+				padding: 0;
+				font-family: var(--st-title-font);
+				font-size: var(--wcps-title-size, var(--st-title-size));
+				font-weight: var(--wcps-title-weight, var(--st-title-weight));
+				line-height: 1.06;
+				letter-spacing: -0.025em;
+				text-wrap: balance;
+
+				a {
+					color: var(--wcps-product-title, var(--st-title));
+					text-decoration: none;
+					background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+					transition: color 0.25s ease, background-size 0.45s var(--st-ease);
+
+					&:hover,
+					&:focus-visible {
+						color: var(--wcps-product-title-hover-color, var(--st-title-hover));
+						background-size: 100% 2px;
+					}
+				}
+			}
+
+			.wcps-product-price {
+				order: 2;
+				margin: 0;
+				color: var(--wcps-price-font-color, var(--st-price));
+				font-size: var(--wcps-price-font-size, var(--st-price-size));
+				font-weight: var(--wcps-price-font-weight, var(--st-price-weight));
+				line-height: 1.2;
+
+				.amount,
+				bdi {
+					color: inherit;
+				}
+
+				del {
+					margin-right: 8px;
+					color: var(--wcps-price-delete-font-color, var(--st-price-del));
+					font-size: 0.78em;
+					font-weight: 400;
+					opacity: 1;
+
+					.amount,
+					bdi {
+						color: var(--wcps-price-delete-font-color, var(--st-price-del));
+					}
+				}
+
+				ins {
+					text-decoration: none;
+					background: none;
+				}
+			}
+
+			.wcps-product-rating {
+				order: 3;
+				line-height: 1;
+
+				.star-rating {
+					float: none;
+					margin: 0;
+					font-size: var(--wcps-star-size, 15px);
+					color: var(--wcps-star-color, var(--st-star));
+
+					&::before,
+					span::before {
+						color: var(--wcps-star-color, var(--st-star));
+					}
+				}
+			}
+
+			.wcps-product-description {
+				order: 4;
+				max-width: 48ch;
+				margin: 0;
+				color: var(--wcps-description-color, var(--st-desc));
+				font-size: var(--wcps-desc-size, var(--st-desc-size));
+				line-height: 1.7;
+
+				p {
+					margin: 0;
+					color: inherit;
+					font-size: inherit;
+				}
+			}
+
+			// ---------------------------------------------------------- Actions (always visible)
+			.wcps-story-actions {
+				margin-top: 28px;
+			}
+
+			.wcps-product-actions {
+				position: static;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 10px;
+				width: auto;
+				margin: 0;
+				padding: 0;
+				opacity: 1;
+				visibility: visible;
+				transform: none;
+				background: none;
+
+				a {
+					position: relative;
+					display: inline-flex;
+					align-items: center;
+					justify-content: center;
+					gap: 8px;
+					min-width: 46px;
+					min-height: 46px;
+					margin: var(--wcps-button-margin, 0);
+					padding: var(--wcps-button-padding, 0 22px);
+					border: var(--wcps-button-border, var(--st-btn-border));
+					border-radius: var(--wcps-button-border-radius, var(--st-btn-radius));
+					background: var(--wcps-button-bg-color, var(--st-btn-bg));
+					color: var(--wcps-button-text-color, var(--st-btn-text));
+					font-size: var(--wcps-button-font-size, 14px);
+					font-weight: 600;
+					line-height: 1;
+					text-decoration: none;
+					box-shadow: none;
+					transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--st-ease);
+
+					i {
+						color: inherit;
+						font-size: 0.95em;
+					}
+
+					.wcps-btn-icon {
+						display: inline-flex;
+						align-items: center;
+						justify-content: center;
+					}
+
+					&:hover,
+					&:focus-visible {
+						background: var(--wcps-button-hover-bg, var(--st-btn-hover-bg));
+						color: var(--wcps-button-hover-text-color, var(--st-btn-hover-text));
+						border: var(--wcps-button-hover-border, var(--wcps-button-border, var(--st-btn-border)));
+						transform: translateY(-2px);
+					}
+
+					&.loading {
+						opacity: 0.6;
+						pointer-events: none;
+					}
+
+					&.wcps-addtocart-icon-only,
+					&.wcps-quickview-icon-only,
+					&.wcps-wishlist-icon-only,
+					&.wcps-compare-icon-only {
+						width: 46px;
+						padding: 0;
+					}
+				}
+
+				.added_to_cart {
+					display: inline-flex;
+					align-items: center;
+					min-height: 46px;
+					padding: 0 6px;
+					background: none !important;
+					color: var(--wcps-product-title, var(--st-title)) !important;
+					font-size: 13px;
+					text-decoration: underline;
+				}
+			}
+
+			// Phones: tighter padding and fluid title.
+			@media (max-width: 600px) {
+				padding: var(--wcps-container-padding, var(--st-pad-sm, 32px 18px));
+			}
+
+			@container wcps-story (max-width: 759px) {
+				.wcps-product-title {
+					font-size: min(var(--wcps-title-size, var(--st-title-size)), 11cqi);
+				}
+
+				.wcps-story-num {
+					font-size: clamp(48px, 18cqi, 88px);
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				*,
+				*::before,
+				*::after {
+					animation: none !important;
+					transition-duration: 0.01ms !important;
+					transition-delay: 0s !important;
+					scroll-behavior: auto !important;
+				}
+
+				.wcps-product-actions a:hover,
+				.wcps-product-actions a:focus-visible {
+					transform: none;
+				}
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------
+	// Style 1 — Classic Story (free)
+	// Light, 50/50: sticky image card left, chapters right, crossfade + subtle scale.
+	// ------------------------------------------------------------------
+	&.wcps-layout-scroll-story {
+		.wcps-story {
+			--st-bg: #ffffff;
+			--st-glow: radial-gradient(60% 45% at 100% 0%, rgba(99, 102, 241, 0.07), transparent 70%), linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+			--st-pad: 72px 44px;
+			--st-root-radius: 0px;
+			--st-accent: #4f46e5;
+			--st-num: #e2e8f0;
+			--st-top: max(24px, calc(8 * var(--st-vh)));
+
+			.wcps-story-layout {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+				align-items: start;
+				gap: var(--wcps-grid-gap, 72px);
+			}
+
+			.wcps-story-rail {
+				display: none;
+			}
+
+			.wcps-story-visual {
+				position: sticky;
+				top: var(--st-top);
+				align-self: start;
+			}
+
+			.wcps-story-frame {
+				position: relative;
+				width: 100%;
+				height: var(--wcps-product-image-height, auto);
+				max-height: calc(100 * var(--st-vh) - var(--st-top) - 90px);
+				aspect-ratio: 4 / 5;
+				overflow: hidden;
+				border: var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, #e2e8f0);
+				border-radius: var(--wcps-border-radius, 28px);
+				background: #eef2f7;
+				box-shadow: var(--wcps-box-shadow, 0 40px 80px -30px rgba(15, 23, 42, 0.3));
+				isolation: isolate;
+			}
+
+			.wcps-story-img {
+				position: absolute;
+				inset: 0;
+				opacity: 0;
+				transform: scale(1.08);
+				transition: opacity 0.8s var(--st-ease), transform 1.3s var(--st-ease);
+				will-change: opacity, transform;
+
+				&.is-active {
+					z-index: 1;
+					opacity: 1;
+					transform: scale(1);
+				}
+			}
+
+			.wcps-story-chapters {
+				padding: calc(8 * var(--st-vh)) 0 calc(22 * var(--st-vh));
+			}
+
+			.wcps-story-chapter {
+				display: flex;
+				align-items: center;
+				min-height: calc(70 * var(--st-vh));
+			}
+
+			.wcps-story-card {
+				max-width: 540px;
+				padding: 28px 0;
+				border-radius: var(--wcps-border-radius, 28px);
+				background: var(--wcps-product-background, transparent);
+			}
+
+			// Progressive enhancement: dim chapters that are not in view once the engine runs.
+			&.is-ready {
+				.wcps-story-chapter {
+					opacity: 0.4;
+					transition: opacity 0.6s var(--st-ease);
+
+					&.is-active,
+					&:focus-within {
+						opacity: 1;
+					}
+				}
+
+				.wcps-story-card {
+					translate: 0 22px;
+					transition: translate 0.8s var(--st-ease);
+				}
+
+				.wcps-story-chapter.is-active .wcps-story-card,
+				.wcps-story-chapter:focus-within .wcps-story-card {
+					translate: 0 0;
+				}
+			}
+
+			@container wcps-story (max-width: 759px) {
+				@include story-stack;
+
+				.wcps-story-rail {
+					display: none;
+				}
+
+				.wcps-story-chapters {
+					padding: 0;
+				}
+
+				.wcps-story-chapter + .wcps-story-chapter {
+					margin-top: 56px;
+				}
+
+				.wcps-story-card {
+					max-width: none;
+					padding: 0;
+				}
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				@include story-stack;
+
+				.wcps-story-chapters {
+					padding: 0;
+				}
+
+				.wcps-story-chapter + .wcps-story-chapter {
+					margin-top: 56px;
+				}
+
+				.wcps-story-card {
+					max-width: none;
+					padding: 0;
+				}
+			}
+		}
+	}
+}
+
+// ------------------------------------------------------------------
+// Compact preview (admin style picker only: .is-compact is added by wcps-story.js
+// when the story sits inside .proddisp-style-preview). A static, self-contained
+// overview: up to 3 chapter cards in a row, no sticky, no viewport units.
+// Theme per style below (Style 1) and in the Pro file (Styles 2 and 3).
+// ------------------------------------------------------------------
+.wcps-container[class*='wcps-layout-scroll-story'] {
+	.wcps-story.is-compact.is-compact.is-compact {
+		--st-pad: 0px;
+		--st-compact-card: #ffffff;
+		--st-compact-line: #e2e8f0;
+
+		position: relative;
+		height: 500px;
+		max-height: 100%;
+		padding: 22px 24px 18px;
+		overflow: hidden;
+		border-radius: 0;
+
+		.wcps-story-layout {
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+		}
+
+		.wcps-story-rail {
+			display: none;
+		}
+
+		// Counter + progress bar (shown by Style 1 only).
+		.wcps-story-visual {
+			position: static;
+			display: block;
+			order: 2;
+			height: auto;
+			margin: 0;
+			overflow: visible;
+			background: none;
+
+			&::after {
+				display: none;
+			}
+		}
+
+		.wcps-story-frame {
+			display: none;
+		}
+
+		.wcps-story-meter {
+			position: static;
+			margin: 0;
+		}
+
+		.wcps-story-chapters {
+			order: 1;
+			display: grid;
+			flex: 1;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			grid-auto-rows: minmax(0, 1fr);
+			gap: 14px;
+			min-height: 0;
+			padding: 0;
+		}
+
+		.wcps-story-chapter {
+			display: block;
+			min-height: 0;
+			margin: 0;
+			opacity: 1 !important;
+
+			&:nth-child(n + 4) {
+				display: none;
+			}
+		}
+
+		.wcps-story-card {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			max-width: none;
+			height: 100%;
+			padding: 0 0 14px;
+			overflow: hidden;
+			translate: 0 0 !important;
+			scale: 1 !important;
+			border: 1px solid var(--st-compact-line);
+			border-radius: 18px;
+			background: var(--st-compact-card);
+			box-shadow: 0 18px 34px -22px rgba(15, 23, 42, 0.35);
+		}
+
+		.wcps-story-inline {
+			display: block;
+			flex: 1 1 0;
+			min-height: 90px;
+			margin: 0;
+			border-radius: 0;
+		}
+
+		.wcps-story-inline-img {
+			width: 100%;
+			height: 100%;
+			aspect-ratio: auto;
+		}
+
+		// Big chapter number floating over the chapter image.
+		.wcps-story-eyebrow {
+			position: absolute;
+			top: 6px;
+			left: 14px;
+			z-index: 2;
+			margin: 0;
+		}
+
+		.wcps-story-num {
+			color: #ffffff;
+			font-size: 46px;
+			line-height: 1;
+			text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+		}
+
+		.wcps-story-chapter.is-active .wcps-story-num {
+			color: #ffffff;
+		}
+
+		.wcps-story-of {
+			display: none;
+		}
+
+		.wcps-product-content {
+			gap: 4px;
+			padding: 12px 14px 0;
+
+			> *:not(.wcps-product-title):not(.wcps-product-price) {
+				display: none;
+			}
+		}
+
+		.wcps-product-title {
+			display: -webkit-box;
+			overflow: hidden;
+			font-size: 16px;
+			line-height: 1.25;
+			-webkit-line-clamp: 2;
+			-webkit-box-orient: vertical;
+		}
+
+		.wcps-product-price {
+			font-size: 15px;
+		}
+
+		.wcps-story-actions {
+			margin-top: auto;
+			padding: 12px 14px 0;
+		}
+
+		.wcps-product-actions {
+			flex-wrap: nowrap;
+
+			> *:not(:first-child),
+			.added_to_cart {
+				display: none;
+			}
+
+			a {
+				min-width: 0;
+				min-height: 34px;
+				padding: 0 16px;
+				font-size: 12px;
+				pointer-events: none;
+			}
+		}
+	}
+
+	// Style 1: light cards, first chapter highlighted, progress bar underneath.
+	&.wcps-layout-scroll-story .wcps-story.is-compact.is-compact.is-compact {
+		.wcps-story-chapter:first-child .wcps-story-card {
+			border-color: var(--st-accent);
+			box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18), 0 22px 40px -22px rgba(79, 70, 229, 0.45);
+		}
+
+		.wcps-story-meter {
+			padding: 0 2px;
+		}
+	}
+}

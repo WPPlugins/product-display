@@ -22,6 +22,17 @@ class PRODDISP_Shortcode {
 	protected static $_instance = null;
 
 	/**
+	 * Products supplied by the caller instead of the showcase's own query.
+	 *
+	 * Set only for the duration of render_showcase_with_products(). When it is
+	 * an array, render_shortcode_output() renders these products and skips
+	 * its own WP_Query. Null means "query as usual".
+	 *
+	 * @var WC_Product[]|null
+	 */
+	private $products_override = null;
+
+	/**
 	 * Main Instance.
 	 */
 	public static function get_instance() {
@@ -83,6 +94,132 @@ class PRODDISP_Shortcode {
 	}
 
 	/**
+	 * Render a saved showcase's design with a given list of products.
+	 *
+	 * Used by store templates (Shop Layouts) to show the products of the main
+	 * WooCommerce query, or the cart's cross-sells, in a saved layout. The
+	 * showcase's own query, pagination, AJAX loading and filters are turned
+	 * off: the surrounding WooCommerce page handles ordering and pagination.
+	 *
+	 * @param string       $showcase_id Saved showcase ID.
+	 * @param WC_Product[] $products    Products to render.
+	 * @param array        $overrides   Extra shortcode attributes.
+	 * @return string HTML output.
+	 */
+	public function render_showcase_with_products( $showcase_id, $products, $overrides = array() ) {
+		$products = array_values(array_filter((array) $products, function ( $product ) {
+			return $product instanceof WC_Product;
+		}));
+
+		$atts = array_merge(
+			(array) $overrides,
+			array(
+				'id'                => (string) $showcase_id,
+				'limit'             => (string) max(1, count($products)),
+				'enable_pagination' => 'no',
+				'enable_filters'    => 'no',
+				'enable_ajax'       => 'no',
+			)
+		);
+
+		/**
+		 * Filter the shortcode attributes used when a showcase renders inside a store template.
+		 *
+		 * @param array        $atts        Shortcode attributes.
+		 * @param string       $showcase_id Showcase ID.
+		 * @param WC_Product[] $products    Products being rendered.
+		 */
+		$atts = apply_filters('proddisp_store_showcase_overrides', $atts, $showcase_id, $products);
+
+		$this->products_override = $products;
+		try {
+			$output = $this->render_shortcode($atts);
+		} finally {
+			$this->products_override = null;
+		}
+
+		return $output;
+	}
+
+	/**
+	 * Render a layout type + style (with its preset design) for a given list of products.
+	 *
+	 * Used by store templates (Shop Layouts): the shop page's products, or the
+	 * cart's cross-sells, in any layout style without a saved showcase. The
+	 * layout's own query, pagination, AJAX loading and filters are turned off:
+	 * the surrounding WooCommerce page handles ordering and pagination.
+	 *
+	 * @param string       $layout_type Layout type, e.g. "grid".
+	 * @param string       $layout_mode Layout style, e.g. "basic-grid-7".
+	 * @param WC_Product[] $products    Products to render.
+	 * @param array        $overrides   Extra settings (e.g. columns), saved-showcase format.
+	 * @return string HTML output.
+	 */
+	public function render_layout_with_products( $layout_type, $layout_mode, $products, $overrides = array() ) {
+		$products = array_values(array_filter((array) $products, function ( $product ) {
+			return $product instanceof WC_Product;
+		}));
+		if ( empty($products) ) {
+			return '';
+		}
+
+		$settings = array_merge(
+			self::get_layout_preset_settings( (string) $layout_mode),
+			(array) $overrides,
+			array(
+				'layout'               => (string) $layout_type,
+				'proddisp_layout_mode' => (string) $layout_mode,
+				'limit'                => (string) count($products),
+				'enable_pagination'    => 'no',
+				'enable_filters'       => 'no',
+				'enable_ajax'          => 'no',
+			)
+		);
+
+		$atts = $this->convert_saved_settings_to_atts($settings);
+
+		/**
+		 * Filter the shortcode attributes used when a layout renders inside a store template.
+		 *
+		 * @param array        $atts        Shortcode attributes.
+		 * @param string       $layout_type Layout type.
+		 * @param string       $layout_mode Layout style.
+		 * @param WC_Product[] $products    Products being rendered.
+		 */
+		$atts = apply_filters('proddisp_store_layout_atts', $atts, $layout_type, $layout_mode, $products);
+
+		$this->products_override = $products;
+		try {
+			$output = $this->render_shortcode($atts);
+		} finally {
+			$this->products_override = null;
+		}
+
+		return $output;
+	}
+
+	/**
+	 * Default design of a layout style: global defaults + the style's preset.
+	 *
+	 * @param string $layout_mode Layout style.
+	 * @return array Settings in saved-showcase format.
+	 */
+	public static function get_layout_preset_settings( $layout_mode ) {
+		static $data = null;
+		if ( null === $data ) {
+			$data = array();
+			$file = PRODDISP_PLUGIN_DIR . 'inc/admin/style-presets-defaults.json';
+			if ( is_readable($file) ) {
+				$decoded = json_decode( (string) file_get_contents($file), true); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local plugin file.
+				$data    = is_array($decoded) ? $decoded : array();
+			}
+		}
+		$defaults = isset($data['default']) && is_array($data['default']) ? $data['default'] : array();
+		$preset   = isset($data['presets'][ $layout_mode ]) && is_array($data['presets'][ $layout_mode ]) ? $data['presets'][ $layout_mode ] : array();
+		return array_merge($defaults, $preset);
+	}
+
+	/**
 	 * Build the showcase HTML and enqueue the assets it needs.
 	 *
 	 * @param array $atts Shortcode attributes.
@@ -118,6 +255,11 @@ class PRODDISP_Shortcode {
 				// Showcase with this ID doesn't exist anymore.
 				return '<p>' . sprintf(__('Showcase ID "%s" not found. It may have been deleted.', 'product-display'), esc_html($atts['id'])) . '</p>';
 			}
+		}
+
+		// `mode` is a short alias of `proddisp_layout_mode` (used by the shortcode generator).
+		if ( is_array( $atts ) && ! empty( $atts['mode'] ) && empty( $atts['proddisp_layout_mode'] ) ) {
+			$atts['proddisp_layout_mode'] = sanitize_key( $atts['mode'] );
 		}
 
 		// Enqueue required assets.
@@ -327,10 +469,16 @@ class PRODDISP_Shortcode {
 			$atts['paged'] = $current_page;
 		}
 
-		// Get products.
-		$products_data = $this->get_products($atts);
-		$products = $products_data['products'];
-		$query = $products_data['query'];
+		// Get products: either supplied by a store template (main WooCommerce
+		// query) or fetched with the showcase's own query.
+		if ( is_array($this->products_override) ) {
+			$products = $this->products_override;
+			$query    = null;
+		} else {
+			$products_data = $this->get_products($atts);
+			$products = $products_data['products'];
+			$query = $products_data['query'];
+		}
 
 		if ( empty($products) ) {
 			return '<p class="wcps-no-products">' . esc_html__('No products found.', 'product-display') . '</p>';

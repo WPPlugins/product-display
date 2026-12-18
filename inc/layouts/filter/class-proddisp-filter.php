@@ -138,10 +138,17 @@ class PRODDISP_Filter extends PRODDISP_Layout_Base {
 								<?php
 								$options_str = ! empty( $settings['filter_per_page_options'] ) ? $settings['filter_per_page_options'] : '9,12,18,24,36';
 								$options_arr = array_map( 'trim', explode( ',', $options_str ) );
+								// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display state from the URL.
+								$active_per_page = isset( $_GET['wcps_per_page'] ) ? absint( $_GET['wcps_per_page'] ) : 0;
+								$active_values   = array_map( 'absint', $options_arr );
+								if ( ! in_array( $active_per_page, $active_values, true ) ) {
+									$active_per_page = 0;
+								}
 								foreach ( $options_arr as $idx => $opt_val ) {
 									$val = absint( $opt_val );
 									if ( $val > 0 ) {
-										$checked = $idx === 1 ? 'checked' : ''; // Default second option
+										// The URL value, else the second option by default.
+										$checked = ( $active_per_page ? $val === $active_per_page : 1 === $idx ) ? 'checked' : '';
 										?>
 										<label class="wcps-pill-radio">
 											<input type="radio" name="wcps_per_page_<?php echo esc_attr( $filter_id ); ?>" value="<?php echo esc_attr( $val ); ?>" <?php echo esc_attr( $checked ); ?> />

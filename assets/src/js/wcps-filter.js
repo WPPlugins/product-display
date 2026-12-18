@@ -89,7 +89,25 @@
         this.$mobileBtn.on('click', function (e) {
             e.preventDefault();
             self.$wrapper.toggleClass('wcps-filter-drawer-open');
+            self.$mobileBtn.attr('aria-expanded', self.$wrapper.hasClass('wcps-filter-drawer-open') ? 'true' : 'false');
         });
+
+        // Offcanvas drawer: close on backdrop click (the backdrop is the
+        // wrapper's own ::before, so the click target is the wrapper) or Esc.
+        if (this.$wrapper.hasClass('wcps-filter-mode-offcanvas-filter')) {
+            this.$wrapper.on('click', function (e) {
+                if (e.target === self.$wrapper[0] && self.$wrapper.hasClass('wcps-filter-drawer-open')) {
+                    self.$wrapper.removeClass('wcps-filter-drawer-open');
+                    self.$mobileBtn.attr('aria-expanded', 'false');
+                }
+            });
+            $(document).on('keydown', function (e) {
+                if ((e.key === 'Escape' || e.keyCode === 27) && self.$wrapper.hasClass('wcps-filter-drawer-open')) {
+                    self.$wrapper.removeClass('wcps-filter-drawer-open');
+                    self.$mobileBtn.attr('aria-expanded', 'false').trigger('focus');
+                }
+            });
+        }
 
         // Collapsible Facet Headers
         this.$wrapper.on('click', '.wcps-facet-title', function () {
@@ -323,7 +341,7 @@
         // Pagination clicks on standard WooCommerce shop loop
         $(document).on('click', '.woocommerce-pagination a', function (e) {
             var $targets = self.getTargetContainers();
-            if ($targets.length === 0 && self.includeShop && $('.products, .woocommerce-info, .woocommerce-no-products-found').length) {
+            if ($targets.length === 0 && self.includeShop && $('.pd-st-products, .products, .woocommerce-info, .woocommerce-no-products-found').length) {
                 var href = $(this).attr('href');
                 if (href) {
                     e.preventDefault();
@@ -442,6 +460,12 @@
                 return false;
             }
 
+            // Shop Layouts: a layout style rendering the shop page's own
+            // products is part of the WooCommerce loop, not a showcase.
+            if ($c.closest('.pd-st-products').length) {
+                return false;
+            }
+
             // Exclude rule
             if (self.excludeShowcases.length && self.excludeShowcases.indexOf(showcaseId) !== -1) {
                 return false;
@@ -467,7 +491,7 @@
         var $targets = this.getTargetContainers();
         if ($targets.length === 0) {
             // Check if default WooCommerce loop is present on shop page
-            if (this.includeShop && $('.products, .woocommerce-info, .woocommerce-no-products-found').length) {
+            if (this.includeShop && $('.pd-st-products, .products, .woocommerce-info, .woocommerce-no-products-found').length) {
                 this.filterWooCommerceShopLoop();
             }
             return;
@@ -538,6 +562,55 @@
     FilterInstance.prototype.filterWooCommerceShopLoop = function (customUrl) {
         var self = this;
         var targetUrl = customUrl || window.location.href;
+
+        // Shop Layouts template: swap its product area. A layout style may
+        // need its own scripts, so that case (and any structure change, e.g.
+        // no results) reloads the page instead.
+        if ($('body').hasClass('pd-st-active') && $('.pd-st-products').length) {
+            if ($('.pd-st-products--layout').length) {
+                window.location.href = targetUrl;
+                return;
+            }
+            var $stArea = $('.pd-st-products').first();
+            $stArea.addClass('wcps-loading-overlay');
+            $.ajax({
+                url: targetUrl,
+                type: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                success: function (data) {
+                    var $doc = $(new DOMParser().parseFromString(data, 'text/html'));
+                    var $newArea = $doc.find('.pd-st-products').first();
+                    if (!$newArea.length) {
+                        window.location.href = targetUrl;
+                        return;
+                    }
+                    $stArea.replaceWith($newArea);
+                    var $newPagination = $doc.find('.woocommerce-pagination').first();
+                    var $curPagination = $('.woocommerce-pagination').first();
+                    if ($newPagination.length) {
+                        if ($curPagination.length) {
+                            $curPagination.replaceWith($newPagination);
+                        } else {
+                            $newArea.after($newPagination);
+                        }
+                    } else {
+                        $curPagination.remove();
+                    }
+                    var $newCount = $doc.find('.woocommerce-result-count').first();
+                    if ($newCount.length) {
+                        $('.woocommerce-result-count').first().replaceWith($newCount);
+                    }
+                    $(document.body).trigger('proddisp_store_products_updated');
+                },
+                error: function () {
+                    window.location.href = targetUrl;
+                },
+                complete: function () {
+                    $stArea.removeClass('wcps-loading-overlay');
+                }
+            });
+            return;
+        }
 
         var $shopElement = $('.products, .woocommerce-info, .woocommerce-no-products-found').first();
         if (!$shopElement.length) {
@@ -673,6 +746,13 @@
             params.delete('min_rating');
         }
 
+        // Per page (WooCommerce shop page reads wcps_per_page)
+        if (this.state.per_page) {
+            params.set('wcps_per_page', this.state.per_page);
+        } else {
+            params.delete('wcps_per_page');
+        }
+
         // Sort
         if (this.state.orderby !== 'default') {
             params.set('wcps_sort', this.state.orderby);
@@ -694,6 +774,13 @@
     FilterInstance.prototype.loadStateFromURL = function () {
         var params = new URLSearchParams(window.location.search);
         var self = this;
+
+        // Per page
+        var perPageParam = parseInt(params.get('wcps_per_page'), 10);
+        if (perPageParam > 0) {
+            this.state.per_page = perPageParam;
+            this.$wrapper.find('input[name^="wcps_per_page"][value="' + perPageParam + '"]').prop('checked', true);
+        }
 
         // Categories
         var catParam = params.get('wcps_category') || params.get('product_cat');

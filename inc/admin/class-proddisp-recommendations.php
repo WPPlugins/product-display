@@ -40,6 +40,10 @@ class PRODDISP_RecommendedProducts {
 			) );
 		}
 
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied', 'product-display' ) ) );
+		}
+
 		// Check if WooCommerce is active
 		$is_woocommerce_active = class_exists( 'WooCommerce' ) || is_plugin_active( 'woocommerce/woocommerce.php' );
 

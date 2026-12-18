@@ -66,6 +66,12 @@ class PRODDISP_Admin {
 		add_action('wp_ajax_proddisp_delete_shop_integration', array( $this, 'ajax_delete_shop_integration' ));
 		add_action('wp_ajax_proddisp_get_shop_integration', array( $this, 'ajax_get_shop_integration' ));
 
+		// Shop Layouts (store templates) AJAX handlers
+		add_action('wp_ajax_proddisp_get_store_templates', array( $this, 'ajax_get_store_templates' ));
+		add_action('wp_ajax_proddisp_save_store_template', array( $this, 'ajax_save_store_template' ));
+		add_action('wp_ajax_proddisp_reset_store_template', array( $this, 'ajax_reset_store_template' ));
+		add_action('wp_ajax_proddisp_store_template_preview', array( $this, 'ajax_store_template_preview' ));
+
 		// Custom CSS AJAX handlers
 		add_action('wp_ajax_proddisp_get_custom_css', array( $this, 'ajax_get_custom_css' ));
 		add_action('wp_ajax_proddisp_save_custom_css', array( $this, 'ajax_save_custom_css' ));
@@ -107,6 +113,15 @@ class PRODDISP_Admin {
 			array( $this, 'render_main_page' )
 		);
 
+		// Add submenu for Shop Layouts
+		add_submenu_page(
+			'product-display',
+			__('Shop Layouts', 'product-display'),
+			__('Shop Layouts', 'product-display'),
+			'manage_options',
+			'product-display&view=shop-layouts',
+			array( $this, 'render_main_page' )
+		);
 
 		// Add submenu for Wishlist Settings
 		add_submenu_page(
@@ -197,6 +212,8 @@ class PRODDISP_Admin {
 			$initial_view = 'cart';
 		} elseif ( $view === 'shop-integration' ) {
 			$initial_view = 'shop-integration';
+		} elseif ( $view === 'shop-layouts' ) {
+			$initial_view = 'shop-layouts';
 		} elseif ( $view === 'custom-css' ) {
 			$initial_view = 'custom-css';
 		}
@@ -784,6 +801,9 @@ class PRODDISP_Admin {
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Security check failed', 'product-display' ) ) );
 		}
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
+			wp_send_json_error( array( 'message' => __( 'This feature requires Product Display Pro.', 'product-display' ) ) );
+		}
 		
 		$showcases = get_option( 'proddisp_saved_showcases', array() );
 
@@ -829,6 +849,9 @@ class PRODDISP_Admin {
 		}
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Security check failed', 'product-display' ) ) );
+		}
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
+			wp_send_json_error( array( 'message' => __( 'This feature requires Product Display Pro.', 'product-display' ) ) );
 		}
 		
 		if ( ! isset( $_POST['showcases'] ) ) {
@@ -1914,6 +1937,318 @@ class PRODDISP_Admin {
 	}
 
 	/**
+	 * Common guard for Shop Layouts AJAX handlers.
+	 */
+	private function store_templates_guard() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'You do not have permission to perform this action', 'product-display' ),
+			) );
+		}
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'Security check failed', 'product-display' ),
+			) );
+		}
+		if ( ! class_exists( 'PRODDISP_Store_Template_Registry' ) || ! class_exists( 'PRODDISP_Store_Template_Settings' ) ) {
+			wp_send_json_error( array(
+				'message' => __( 'Shop Layouts is not available.', 'product-display' ),
+			) );
+		}
+	}
+
+	/**
+	 * Read page_type / template / product_layout / options from the request.
+	 *
+	 * @return array { page_type: string, raw: array }
+	 */
+	private function store_templates_read_request() {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce verified in store_templates_guard().
+		$page_type      = isset( $_POST['page_type'] ) ? sanitize_key( wp_unslash( $_POST['page_type'] ) ) : '';
+		$template       = isset( $_POST['template'] ) ? sanitize_key( wp_unslash( $_POST['template'] ) ) : '';
+		$product_layout = isset( $_POST['product_layout'] ) ? sanitize_key( wp_unslash( $_POST['product_layout'] ) ) : '';
+		$layout_type    = isset( $_POST['layout_type'] ) ? sanitize_key( wp_unslash( $_POST['layout_type'] ) ) : '';
+		$layout_mode    = isset( $_POST['layout_mode'] ) ? sanitize_key( wp_unslash( $_POST['layout_mode'] ) ) : '';
+		$options_raw    = isset( $_POST['options'] ) ? json_decode( wp_unslash( $_POST['options'] ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Decoded then validated against the template schema.
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		return array(
+			'page_type' => $page_type,
+			'raw'       => array(
+				'template'       => $template,
+				'product_layout' => $product_layout,
+				'layout_type'    => $layout_type,
+				'layout_mode'    => $layout_mode,
+				'options'        => is_array( $options_raw ) ? $options_raw : array(),
+			),
+		);
+	}
+
+	/**
+	 * Permalink of the WooCommerce page behind a page type.
+	 *
+	 * @param string $page_type Page type.
+	 * @return string
+	 */
+	private function store_templates_page_url( $page_type ) {
+		$types = PRODDISP_Store_Template_Registry::get_instance()->get_page_types();
+		if ( ! isset( $types[ $page_type ] ) || ! function_exists( 'wc_get_page_permalink' ) ) {
+			return '';
+		}
+		return (string) wc_get_page_permalink( $types[ $page_type ]['wc_page'] );
+	}
+
+	/**
+	 * AJAX: all data for the Shop Layouts screens.
+	 */
+	public function ajax_get_store_templates() {
+		$this->store_templates_guard();
+
+		$registry = PRODDISP_Store_Template_Registry::get_instance();
+		$settings = PRODDISP_Store_Template_Settings::get_instance();
+		$is_pro   = (bool) PRODDISP_Loader::is_pro_active();
+		$saved    = $settings->get_all();
+
+		$page_types = array();
+		$templates  = array();
+
+		foreach ( $registry->get_page_types() as $key => $type ) {
+			// WooCommerce page info.
+			$wc_page = array(
+				'id'          => 0,
+				'title'       => '',
+				'url'         => '',
+				'edit_url'    => '',
+				'missing'     => true,
+				'uses_blocks' => false,
+			);
+			if ( function_exists( 'wc_get_page_id' ) ) {
+				$page_id = (int) wc_get_page_id( $type['wc_page'] );
+				$post    = $page_id > 0 ? get_post( $page_id ) : null;
+				if ( $post ) {
+					$wc_page['id']       = $page_id;
+					$wc_page['title']    = get_the_title( $post );
+					$wc_page['url']      = (string) get_permalink( $post );
+					$wc_page['edit_url'] = (string) get_edit_post_link( $page_id, 'raw' );
+					$wc_page['missing']  = false;
+					if ( 'cart' === $type['wc_page'] ) {
+						$wc_page['uses_blocks'] = has_block( 'woocommerce/cart', $post );
+					} elseif ( 'checkout' === $type['wc_page'] ) {
+						$wc_page['uses_blocks'] = has_block( 'woocommerce/checkout', $post );
+					}
+				}
+			}
+
+			$config = isset( $saved[ $key ] ) ? $saved[ $key ] : $settings->get_page_defaults();
+
+			// Templates of this page type.
+			$list = array();
+			foreach ( $registry->get_templates( $key ) as $template_id => $template ) {
+				$is_pro_tpl = ! empty( $template['is_pro'] );
+				$locked     = ( $is_pro_tpl && ! $is_pro ) || ( isset( $template['source'] ) && 'placeholder' === $template['source'] );
+
+				$fields = array();
+				foreach ( (array) $template['settings'] as $opt_key => $field ) {
+					if ( ! is_array( $field ) ) {
+						continue;
+					}
+					$choices = array();
+					foreach ( $settings->get_field_choices( $field ) as $value => $label ) {
+						$choices[] = array(
+							'value' => (string) $value,
+							'label' => (string) $label,
+						);
+					}
+					$show_if = array();
+					if ( isset( $field['show_if'] ) && is_array( $field['show_if'] ) ) {
+						foreach ( $field['show_if'] as $dep_key => $dep_values ) {
+							$show_if[ sanitize_key( $dep_key ) ] = array_values( (array) $dep_values );
+						}
+					}
+					$fields[] = array(
+						'key'     => (string) $opt_key,
+						'type'    => isset( $field['type'] ) ? (string) $field['type'] : 'text',
+						'group'   => isset( $field['group'] ) ? sanitize_key( $field['group'] ) : 'general',
+						'label'   => isset( $field['label'] ) ? (string) $field['label'] : (string) $opt_key,
+						'help'    => isset( $field['help'] ) ? (string) $field['help'] : '',
+						'default' => isset( $field['default'] ) ? $field['default'] : '',
+						'min'     => isset( $field['min'] ) ? $field['min'] : null,
+						'max'     => isset( $field['max'] ) ? $field['max'] : null,
+						'step'    => isset( $field['step'] ) ? $field['step'] : null,
+						'choices' => $choices,
+						'show_if' => (object) $show_if,
+						'pro'     => ! empty( $field['pro'] ),
+						'context' => isset( $field['context'] ) ? sanitize_key( $field['context'] ) : '',
+					);
+				}
+
+				$list[] = array(
+					'id'          => (string) $template_id,
+					'label'       => (string) $template['label'],
+					'description' => (string) $template['description'],
+					'is_pro'      => $is_pro_tpl,
+					'locked'      => $locked,
+					'available'   => (bool) $registry->is_available( $template ),
+					'thumbnail'   => $registry->get_thumbnail_url( $template ),
+					'settings'    => $fields,
+					'supports'    => array_values( (array) $template['supports'] ),
+				);
+			}
+			$templates[ $key ] = $list;
+
+			// Active template summary.
+			$active = array(
+				'template_id' => PRODDISP_Store_Template_Registry::DEFAULT_ID,
+				'label'       => __( 'Theme Default', 'product-display' ),
+				'is_pro'      => false,
+			);
+			if ( PRODDISP_Store_Template_Registry::DEFAULT_ID !== $config['template'] ) {
+				$active_tpl = $registry->get_template( $key, $config['template'] );
+				if ( $active_tpl ) {
+					$active = array(
+						'template_id' => $config['template'],
+						'label'       => (string) $active_tpl['label'],
+						'is_pro'      => ! empty( $active_tpl['is_pro'] ),
+					);
+				}
+			}
+
+			$page_types[] = array(
+				'key'         => $key,
+				'label'       => (string) $type['label'],
+				'description' => (string) $type['description'],
+				'icon'        => (string) $type['icon'],
+				'wc_page'     => $wc_page,
+				'config'      => array(
+					'template'       => $config['template'],
+					'product_layout' => $config['product_layout'],
+					'layout_type'    => $config['layout_type'],
+					'layout_mode'    => $config['layout_mode'],
+					'options'        => (object) $config['options'],
+				),
+				'active'      => $active,
+			);
+		}
+
+		// Layout types and styles usable as the product layout.
+		$catalog = array();
+		foreach ( $settings->get_layout_catalog() as $type_key => $type ) {
+			$modes = array();
+			foreach ( $type['modes'] as $mode_key => $mode ) {
+				$modes[] = array(
+					'key'    => (string) $mode_key,
+					'label'  => (string) $mode['label'],
+					'is_pro' => (bool) $mode['is_pro'],
+					'locked' => $mode['is_pro'] && ! $is_pro,
+				);
+			}
+			$catalog[] = array(
+				'key'   => (string) $type_key,
+				'label' => (string) $type['label'],
+				'icon'  => (string) $type['icon'],
+				'modes' => $modes,
+			);
+		}
+
+		$groups = array();
+		foreach ( $settings->get_option_groups() as $group_key => $group_label ) {
+			$groups[] = array(
+				'key'   => sanitize_key( $group_key ),
+				'label' => (string) $group_label,
+			);
+		}
+
+		$preview      = $settings->get_preview();
+		$preview_data = null;
+		if ( $preview ) {
+			$preview_data = array(
+				'page_type' => $preview['page_type'],
+				'template'  => isset( $preview['config']['template'] ) ? $preview['config']['template'] : '',
+			);
+		}
+
+		wp_send_json_success( array(
+			'is_pro'     => $is_pro,
+			'page_types' => $page_types,
+			'templates'  => $templates,
+			'catalog'    => $catalog,
+			'groups'     => $groups,
+			'preview'    => $preview_data,
+		) );
+	}
+
+	/**
+	 * AJAX: save the template of one page type.
+	 */
+	public function ajax_save_store_template() {
+		$this->store_templates_guard();
+
+		$request = $this->store_templates_read_request();
+		$config  = PRODDISP_Store_Template_Settings::get_instance()->save_page( $request['page_type'], $request['raw'] );
+
+		if ( is_wp_error( $config ) ) {
+			wp_send_json_error( array( 'message' => $config->get_error_message() ) );
+		}
+
+		wp_send_json_success( array(
+			'message' => __( 'Layout saved.', 'product-display' ),
+			'config'  => $config,
+		) );
+	}
+
+	/**
+	 * AJAX: switch a page type back to the theme default.
+	 */
+	public function ajax_reset_store_template() {
+		$this->store_templates_guard();
+
+		$page_type = isset( $_POST['page_type'] ) ? sanitize_key( wp_unslash( $_POST['page_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in store_templates_guard().
+		$config    = PRODDISP_Store_Template_Settings::get_instance()->save_page( $page_type, array( 'template' => 'default' ) );
+
+		if ( is_wp_error( $config ) ) {
+			wp_send_json_error( array( 'message' => $config->get_error_message() ) );
+		}
+
+		wp_send_json_success( array(
+			'message' => __( 'Switched back to the theme default.', 'product-display' ),
+			'config'  => $config,
+		) );
+	}
+
+	/**
+	 * AJAX: start or stop previewing a template.
+	 */
+	public function ajax_store_template_preview() {
+		$this->store_templates_guard();
+
+		$settings = PRODDISP_Store_Template_Settings::get_instance();
+		$mode     = isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified in store_templates_guard().
+
+		if ( 'stop' === $mode ) {
+			$settings->stop_preview();
+			wp_send_json_success( array( 'message' => __( 'Preview ended.', 'product-display' ) ) );
+		}
+
+		if ( 'start' !== $mode ) {
+			wp_send_json_error( array( 'message' => __( 'Invalid request.', 'product-display' ) ) );
+		}
+
+		$request = $this->store_templates_read_request();
+		$preview = $settings->start_preview( $request['page_type'], $request['raw'] );
+
+		if ( is_wp_error( $preview ) ) {
+			wp_send_json_error( array( 'message' => $preview->get_error_message() ) );
+		}
+
+		$url = $this->store_templates_page_url( $preview['page_type'] );
+		if ( '' === $url ) {
+			wp_send_json_error( array( 'message' => __( 'This page is not set up in WooCommerce.', 'product-display' ) ) );
+		}
+
+		wp_send_json_success( array( 'url' => $url ) );
+	}
+
+	/**
 	 * AJAX handler to get shop integrations
 	 */
 	public function ajax_get_shop_integrations() {
@@ -2114,6 +2449,9 @@ class PRODDISP_Admin {
 
 		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'proddisp_admin_nonce' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Security check failed', 'product-display' ) ) );
+		}
+		if ( ! PRODDISP_Loader::is_pro_active() ) {
+			wp_send_json_error( array( 'message' => __( 'This feature requires Product Display Pro.', 'product-display' ) ) );
 		}
 
 		$showcase_id = isset( $_POST['showcase_id'] ) ? absint( wp_unslash( $_POST['showcase_id'] ) ) : 0;

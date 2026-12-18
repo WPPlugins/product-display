@@ -69,8 +69,8 @@ $breakpoint-xl: 1200px;
             border-radius: var(--wcps-border-radius, 12px);
             overflow: hidden;
             transition: all var(--wcps-hover-transition, 0.3s) cubic-bezier(0.4, 0, 0.2, 1);
-            background: var(--wcps-cta-background, #fff);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            background: var(--wcps-product-background, #fff);
+            box-shadow: var(--wcps-box-shadow, 0 2px 8px rgba(0, 0, 0, 0.08));
 
             &:hover {
                 transform: translateY(-3px);
@@ -97,7 +97,7 @@ $breakpoint-xl: 1200px;
         // Image Section (Base styles)
         .wcps-cta-left {
             position: relative;
-            flex: 0 0 var(--wcps-cta-image-width, 40%);
+            flex: 0 0 var(--wcps-product-image-width, 40%);
             overflow: hidden;
             background: var(--wcps-cta-image-background, #f8f9fa);
 
@@ -114,6 +114,7 @@ $breakpoint-xl: 1200px;
             }
 
             .wcps-cta-image {
+                border-radius: var(--wcps-image-border-radius, 0);
                 width: 100%;
                 height: 100%;
                 object-fit: var(--wcps-image-object-fit, cover);
@@ -137,17 +138,18 @@ $breakpoint-xl: 1200px;
                     gap: 8px;
 
                     a {
+                        margin: var(--wcps-button-margin, 0);
                         display: inline-flex;
                         align-items: center;
                         justify-content: center;
                         width: 40px;
                         height: 40px;
-                        border-radius: 50%;
-                        background: rgba(255, 255, 255, 0.95);
+                        border-radius: var(--wcps-button-border-radius, 50%);
+                        background: var(--wcps-button-bg-color, rgba(255, 255, 255, 0.95));
                         backdrop-filter: blur(15px);
-                        border: 1px solid rgba(255, 255, 255, 0.3);
+                        border: var(--wcps-button-border, 1px solid rgba(255, 255, 255, 0.3));
                         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-                        color: #333;
+                        color: var(--wcps-button-text-color, #333);
                         text-decoration: none;
                         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
                         position: relative;
@@ -159,8 +161,8 @@ $breakpoint-xl: 1200px;
                             z-index: 2;
 
                             i {
-                                font-size: 16px;
-                                color: #333;
+                                font-size: var(--wcps-button-font-size, 16px);
+                                color: var(--wcps-button-text-color, #333);
                                 transition: all 0.3s ease;
                             }
                         }
@@ -183,8 +185,10 @@ $breakpoint-xl: 1200px;
                         }
 
                         &:hover {
+                            color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #333));
+                            border: var(--wcps-button-hover-border, var(--wcps-button-border, 1px solid rgba(255, 255, 255, 0.3)));
                             transform: scale(1.1);
-                            background: #fff;
+                            background: var(--wcps-button-hover-bg, #fff);
                             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
 
                             .wcps-btn-cta {
@@ -193,7 +197,7 @@ $breakpoint-xl: 1200px;
                             }
 
                             .wcps-btn-icon i {
-                                color: #667eea;
+                                color: var(--wcps-button-hover-text-color, #667eea);
                             }
                         }
                     }
@@ -201,6 +205,158 @@ $breakpoint-xl: 1200px;
             }
         }
 
+        // Content Section (Base styles)
+        .wcps-cta-right {
+            margin: var(--wcps-product-content-margin, 0);
+            text-align: var(--wcps-text-align, inherit);
+            flex: 1;
+            padding: var(--wcps-product-content-padding, 25px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: var(--wcps-cta-content-gap, 15px);
+            background: var(--wcps-product-content-background, var(--wcps-product-background, #fff));
+
+            @media (max-width: 768px) {
+                padding: 20px;
+                gap: 12px;
+            }
+
+            // Product Title
+            .wcps-cta-title {
+                margin: 0;
+                font-size: var(--wcps-title-size, 20px);
+                font-weight: var(--wcps-title-weight, 700);
+                line-height: 1.3;
+                color: var(--wcps-product-title, #333);
+
+                a {
+                    color: inherit;
+                    text-decoration: none;
+                    transition: color 0.3s ease;
+
+                    &:hover {
+                        color: var(--wcps-product-title-hover-color, #667eea);
+                    }
+                }
+
+                @media (max-width: 768px) {
+                    font-size: var(--wcps-cta-title-mobile-size, 18px);
+                }
+            }
+
+            // Product Rating
+            .wcps-cta-rating {
+                justify-content: var(--wcps-text-align, flex-start);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+
+                .star-rating {
+                    font-size: var(--wcps-star-size, 16px);
+
+                    &::before {
+                        color: var(--wcps-star-color, #ffc107);
+                    }
+                    span::before { color: var(--wcps-star-color, #ffc107); }
+                }
+
+                .rating-count {
+                    font-size: var(--wcps-rating-count-size, 12px);
+                    color: var(--wcps-rating-count-color, #888);
+                }
+            }
+
+            // Product Price
+            .wcps-cta-price {
+                justify-content: var(--wcps-text-align, flex-start);
+                font-size: var(--wcps-price-font-size, 24px);
+                font-weight: var(--wcps-price-font-weight, 800);
+                color: var(--wcps-price-font-color, #333);
+                display: flex;
+                align-items: baseline;
+                gap: 10px;
+
+                del {
+                    font-size: var(--wcps-cta-price-del-size, 18px);
+                    font-weight: var(--wcps-cta-price-del-weight, 500);
+                    color: var(--wcps-price-delete-font-color, #999);
+                }
+
+                .price-suffix {
+                    font-size: var(--wcps-price-suffix-size, 14px);
+                    font-weight: normal;
+                    color: var(--wcps-price-suffix-color, #666);
+                }
+
+                @media (max-width: 768px) {
+                    font-size: var(--wcps-cta-price-mobile-size, 20px);
+                }
+            }
+
+            // Add to Cart Button
+            .wcps-cta-add-to-cart {
+                a {
+                    margin: var(--wcps-button-margin, 0);
+                    width: 70%;
+                    padding: var(--wcps-button-padding, 14px 20px);
+                    background: var(--wcps-button-bg-color, linear-gradient(135deg, var(--wcps-cta-button-bg, #667eea) 0%, var(--wcps-cta-button-bg-dark, #764ba2) 100%));
+                    color: var(--wcps-button-text-color, #fff);
+                    border: var(--wcps-button-border, none);
+                    border-radius: var(--wcps-button-border-radius, 8px);
+                    font-size: var(--wcps-button-font-size, 15px);
+                    font-weight: var(--wcps-cta-button-font-weight, 600);
+                    text-transform: var(--wcps-cta-button-text-transform, uppercase);
+                    letter-spacing: 0.5px;
+                    cursor: pointer;
+                    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    text-decoration: none;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+
+                    .wcps-btn-icon {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+
+                        i {
+                            font-size: var(--wcps-button-font-size, 16px);
+                            color: var(--wcps-button-text-color, #fff);
+                            transition: transform 0.3s ease;
+                        }
+                    }
+
+                    .wcps-btn-cta {
+                        color: var(--wcps-button-text-color, #fff);
+                        font-weight: inherit;
+                    }
+
+                    &:hover {
+                        color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #fff));
+                        border: var(--wcps-button-hover-border, var(--wcps-button-border, none));
+                        .wcps-btn-cta { color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #fff)); }
+                        background: var(--wcps-button-hover-bg, linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%));
+                        transform: translateY(-2px);
+                        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+
+                        .wcps-btn-icon i {
+                            transform: scale(1.2);
+                        }
+                    }
+
+                    &:active {
+                        transform: translateY(0);
+                    }
+
+                    @media (max-width: 768px) {
+                        padding: 12px 20px;
+                        font-size: 14px;
+                    }
+                }
+            }
+        }
 
         // Sale Badge
         .wcps-product-badge {
@@ -242,6 +398,7 @@ $breakpoint-xl: 1200px;
 
     /* -------------- Layout 1: Image Left, Actions Bottom to Top -------------- */
     &.wcps-layout-cta-layout {
+        background: var(--wcps-container-background, #ffffff3b);
         .wcps-cta-actions-on-image {
             bottom: 15px;
             left: 15px;
@@ -278,4 +435,1055 @@ $breakpoint-xl: 1200px;
         }
     }
 
+}
+
+
+
+// New 
+
+/**
+ * CTA Layouts 4, 5, 6 — Product Display PRO
+ *
+ * Layout 4 : Glassmorphism Dark — horizontal card, frosted-glass action panel (left reveal)
+ * Layout 5 : Bento Editorial    — stacked image-top card, bottom slide-up action bar
+ * Layout 6 : Aurora Magazine    — wide image-right, action buttons fan-out from a trigger
+ *
+ * Action-button architecture
+ * ─────────────────────────────────────────────────────────────────
+ * All three layouts use ONLY CSS hover/focus to reveal actions —
+ * no JavaScript required. The parent element (.wcps-cta-item for
+ * L4/L5, .wcps-cta-left for L6) is the hover root so the panel
+ * stays open while the cursor moves over the buttons themselves.
+ * ─────────────────────────────────────────────────────────────────
+ *
+ * @package Product_Display_Pro
+ */
+
+// ── Breakpoints ────────────────────────────────────────────────────────────────
+$bp-xs : 480px;
+$bp-sm : 576px;
+$bp-md : 768px;
+$bp-lg : 992px;
+$bp-xl : 1200px;
+
+// ── Shared easing tokens ───────────────────────────────────────────────────────
+$ease-out-expo  : cubic-bezier(0.16, 1, 0.3, 1);
+$ease-in-out    : cubic-bezier(0.4, 0, 0.2, 1);
+$ease-spring    : cubic-bezier(0.34, 1.56, 0.64, 1);
+
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  LAYOUT 4  ·  Glassmorphism Dark
+//  Image left (50 %), frosted action panel slides in from the left edge
+// ══════════════════════════════════════════════════════════════════════════════
+.wcps-container {
+    background : var(--wcps-container-background, #ffffff3b);
+    padding    : var(--wcps-container-padding,    25px);
+    margin     : var(--wcps-container-margin,     0px);
+
+    &.wcps-layout-cta-layout-4 {
+        background: var(--wcps-container-background, #ffffff3b);
+        margin   : 30px 0;
+        position : relative;
+
+        // ── Grid wrapper ──────────────────────────────────────────────────────
+        .wcps-cta-container {
+            display               : grid;
+            grid-template-columns : repeat(var(--wcps-columns, 2), minmax(0, 1fr));
+            gap                   : var(--wcps-grid-gap, 28px);
+            padding               : var(--wcps-container-padding, 20px);
+            margin                : var(--wcps-container-margin, 0px);
+
+            @media (max-width: $bp-xl) { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+            @media (max-width: $bp-md) { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+            @media (max-width: $bp-sm) { grid-template-columns: 1fr; gap: 16px; }
+
+            .wcps-no-products {
+                grid-column : 1 / -1;
+                text-align  : center;
+                padding     : 40px 20px;
+                color       : var(--wcps-no-products-color, #666);
+                font-size   : var(--wcps-no-products-font-size, 16px);
+            }
+        }
+
+        // ── Card ──────────────────────────────────────────────────────────────
+        .wcps-cta-item {
+            position      : relative;
+            border-radius : var(--wcps-border-radius, 20px);
+            overflow      : hidden;
+            background    : var(--wcps-product-background, #0f172a);
+            box-shadow    : var(--wcps-box-shadow, 0 4px 24px rgba(0, 0, 0, 0.18));
+            transition    : transform 0.4s $ease-out-expo, box-shadow 0.4s $ease-out-expo;
+            border        : var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, rgba(255, 255, 255, 0.06));
+
+            // ── Hover root: reveal the action panel ──────────────────────────
+            &:hover {
+                transform  : translateY(-6px);
+                box-shadow : 0 20px 60px rgba(0, 0, 0, 0.3);
+
+                .wcps-cta-actions-on-image {
+                    opacity    : 1;
+                    visibility : visible;
+                    transform  : translateX(0);
+                }
+
+                .wcps-cta-image { transform: scale(1.06); }
+            }
+        }
+
+        // ── Inner flex row ────────────────────────────────────────────────────
+        .wcps-cta-inner {
+            display     : flex;
+            align-items : stretch;
+            min-height  : var(--wcps-cta-min-height, 220px);
+
+            @media (max-width: $bp-md) { flex-direction: column; }
+        }
+
+        // ── Image pane ────────────────────────────────────────────────────────
+        .wcps-cta-left {
+            position   : relative;
+            flex       : 0 0 var(--wcps-product-image-width, 46%);
+            overflow   : hidden;
+            background : var(--wcps-cta-image-background, #1e293b);
+
+            @media (max-width: $bp-md) { flex: none; height: 240px; }
+
+            .wcps-cta-image-link {
+                display  : block;
+                width    : 100%;
+                height   : 100%;
+                position : relative;
+            }
+
+            .wcps-cta-image {
+                border-radius: var(--wcps-image-border-radius, 0);
+                width      : 100%;
+                height     : 100%;
+                object-fit : cover;
+                display    : block;
+                transition : transform 0.6s $ease-out-expo;
+            }
+
+            // ── Frosted-glass action panel — slides in from the left ──────────
+            // Positioned on .wcps-cta-left so it stays inside the image pane.
+            // Transition is controlled by the PARENT .wcps-cta-item:hover rule.
+            .wcps-cta-actions-on-image {
+                position   : absolute;
+                inset      : 0;
+                display    : flex;
+                align-items: center;
+                justify-content: center;
+                background : rgba(15, 23, 42, 0.55);
+                backdrop-filter    : blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                opacity    : 0;
+                visibility : hidden;
+                transform  : translateX(-100%);
+                transition :
+                    opacity   0.45s $ease-out-expo,
+                    visibility 0.45s $ease-out-expo,
+                    transform  0.45s $ease-out-expo;
+                z-index    : 20;
+
+                .wcps-product-actions {
+                    display        : flex;
+                    flex-direction : column;
+                    gap            : 12px;
+                    padding        : 20px;
+
+                    a {
+                        margin: var(--wcps-button-margin, 0);
+                        display         : flex;
+                        align-items     : center;
+                        gap             : 10px;
+                        padding         : var(--wcps-button-padding, 10px 18px);
+                        border-radius   : var(--wcps-button-border-radius, 12px);
+                        background      : var(--wcps-button-bg-color, rgba(255, 255, 255, 0.1));
+                        border          : var(--wcps-button-border, 1px solid rgba(255, 255, 255, 0.18));
+                        color           : var(--wcps-button-text-color, #f1f5f9);
+                        text-decoration : none;
+                        font-size       : var(--wcps-button-font-size, 13px);
+                        font-weight     : 600;
+                        letter-spacing  : 0.3px;
+                        cursor          : pointer;
+                        transition      : background 0.25s $ease-in-out,
+                                          transform  0.25s $ease-spring,
+                                          box-shadow 0.25s $ease-in-out;
+                        white-space     : nowrap;
+                        position        : relative;
+                        overflow        : hidden;
+
+                        // Shimmer sweep on hover
+                        &::before {
+                            content    : '';
+                            position   : absolute;
+                            top        : 0;
+                            left       : -100%;
+                            width      : 60%;
+                            height     : 100%;
+                            background : linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+                            transition : left 0.5s ease;
+                        }
+
+                        .wcps-btn-icon {
+                            display         : flex;
+                            align-items     : center;
+                            justify-content : center;
+                            flex-shrink     : 0;
+
+                            i { font-size: var(--wcps-button-font-size, 16px); color: var(--wcps-button-text-color, #06b6d4); transition: color 0.2s ease; }
+                        }
+
+                        .wcps-btn-cta {
+                            color       : var(--wcps-button-text-color, #f1f5f9);
+                            font-weight : inherit;
+                            font-size   : inherit;
+                        }
+
+                        &:hover {
+                            color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #f1f5f9));
+                            .wcps-btn-cta { color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #f1f5f9)); }
+                            background : var(--wcps-button-hover-bg, rgba(6, 182, 212, 0.25));
+                            border: var(--wcps-button-hover-border, 1px solid rgba(6, 182, 212, 0.5));
+                            transform  : translateX(4px);
+                            box-shadow : 0 4px 20px rgba(6, 182, 212, 0.2);
+
+                            &::before { left: 140%; }
+
+                            .wcps-btn-icon i { color: var(--wcps-button-hover-text-color, #fff); }
+                        }
+
+                        // Stagger entrance delays
+                        &:nth-child(1) { transition-delay: 0.05s; }
+                        &:nth-child(2) { transition-delay: 0.10s; }
+                        &:nth-child(3) { transition-delay: 0.15s; }
+                        &:nth-child(4) { transition-delay: 0.20s; }
+                    }
+                }
+            }
+        }
+
+        // ── Content pane ──────────────────────────────────────────────────────
+        .wcps-cta-right {
+            margin: var(--wcps-product-content-margin, 0);
+            text-align: var(--wcps-text-align, inherit);
+            flex            : 1;
+            padding         : var(--wcps-product-content-padding, 28px 24px);
+            display         : flex;
+            flex-direction  : column;
+            justify-content : center;
+            gap             : var(--wcps-cta-content-gap, 14px);
+            background      : var(--wcps-product-content-background, var(--wcps-product-background, linear-gradient(135deg, #0f172a 0%, #1e293b 100%)));
+
+            @media (max-width: $bp-md) { padding: 20px; gap: 12px; }
+
+            .wcps-cta-title {
+                margin      : 0;
+                font-size   : var(--wcps-title-size, 19px);
+                font-weight : var(--wcps-title-weight, 700);
+                line-height : 1.35;
+                color       : var(--wcps-product-title, #f8fafc);
+
+                a {
+                    color           : inherit;
+                    text-decoration : none;
+                    transition      : color 0.25s ease;
+                    &:hover { color: var(--wcps-product-title-hover-color, #06b6d4); }
+                }
+
+                @media (max-width: $bp-sm) { font-size: 16px; }
+            }
+
+            .wcps-cta-rating {
+                justify-content: var(--wcps-text-align, flex-start);
+                display     : flex;
+                align-items : center;
+                gap         : 6px;
+
+                .star-rating i { font-size: 14px; color: #fbbf24; }
+                .rating-count  { font-size: 13px; color: #94a3b8; font-weight: 500; }
+                .star-rating {
+                    font-size: var(--wcps-star-size, 1em);
+                    &::before { color: var(--wcps-star-color, #fbbf24); }
+                }
+            }
+
+            .wcps-cta-price {
+                justify-content: var(--wcps-text-align, flex-start);
+                font-size   : var(--wcps-price-font-size, 26px);
+                font-weight : var(--wcps-price-font-weight, 800);
+                color       : var(--wcps-price-font-color, #06b6d4);
+                display     : flex;
+                align-items : baseline;
+                gap         : 10px;
+
+                del {
+                    font-size   : 17px;
+                    font-weight : 500;
+                    color       : var(--wcps-price-delete-font-color, #475569);
+                    text-decoration: line-through;
+                }
+            }
+
+            .wcps-cta-add-to-cart {
+                margin-top : auto;
+
+                a {
+                    margin: var(--wcps-button-margin, 0);
+                    display         : inline-flex;
+                    align-items     : center;
+                    justify-content : center;
+                    gap             : 8px;
+                    width           : 80%;
+                    padding         : var(--wcps-button-padding, 13px 22px);
+                    background      : var(--wcps-button-bg-color, linear-gradient(135deg, #0891b2 0%, #06b6d4 100%));
+                    color           : var(--wcps-button-text-color, #fff);
+                    border          : var(--wcps-button-border, none);
+                    border-radius   : var(--wcps-button-border-radius, 12px);
+                    font-size       : var(--wcps-button-font-size, 14px);
+                    font-weight     : var(--wcps-cta-button-font-weight, 700);
+                    text-transform  : var(--wcps-cta-button-text-transform, uppercase);
+                    letter-spacing  : 0.6px;
+                    cursor          : pointer;
+                    text-decoration : none;
+                    position        : relative;
+                    overflow        : hidden;
+                    transition      : transform 0.3s $ease-spring,
+                                      box-shadow 0.3s $ease-in-out,
+                                      background 0.3s ease;
+
+                    &::after {
+                        content    : '';
+                        position   : absolute;
+                        inset      : 0;
+                        background : linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+                        transform  : translateX(-100%);
+                        transition : transform 0.5s ease;
+                    }
+
+                    &:hover {
+                        color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #fff));
+                        border: var(--wcps-button-hover-border, var(--wcps-button-border, none));
+                        .wcps-btn-icon i { color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #fff)); }
+                        .wcps-btn-cta { color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #fff)); }
+                        background : var(--wcps-button-hover-bg, linear-gradient(135deg, #0e7490 0%, #0891b2 100%));
+                        transform  : translateY(-2px);
+                        box-shadow : 0 8px 28px rgba(6, 182, 212, 0.35);
+
+                        &::after { transform: translateX(100%); }
+                    }
+
+                    &:active { transform: translateY(0); }
+
+                    .wcps-btn-icon i { font-size: var(--wcps-button-font-size, 15px); color: var(--wcps-button-text-color, #fff); }
+                    .wcps-btn-cta   { color: var(--wcps-button-text-color, #fff); font-weight: inherit; }
+
+                    @media (max-width: $bp-sm) { width: 100%; font-size: 13px; padding: 12px 18px; }
+                }
+            }
+        }
+
+        // ── Sale badge ────────────────────────────────────────────────────────
+        .wcps-product-badge {
+            position      : absolute;
+            top           : 14px;
+            right         : 14px;
+            background    : linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            color         : #fff;
+            padding       : var(--wcps-badge-padding, 5px 12px);
+            border-radius : var(--wcps-badge-radius, 20px);
+            font-size     : var(--wcps-badge-font-size, 11px);
+            font-weight   : var(--wcps-badge-font-weight, 700);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            box-shadow    : 0 4px 14px rgba(6, 182, 212, 0.35);
+            z-index       : 30;
+        }
+    }
+
+
+    // ══════════════════════════════════════════════════════════════════════════
+    //  LAYOUT 5  ·  Bento Editorial
+    //  Image top (fixed height), content below, action bar slides up from bottom
+    // ══════════════════════════════════════════════════════════════════════════
+    &.wcps-layout-cta-layout-5 {
+        background: var(--wcps-container-background, #ffffff3b);
+        margin   : 30px 0;
+        position : relative;
+
+        .wcps-cta-container {
+            display               : grid;
+            grid-template-columns : repeat(var(--wcps-columns, 3), minmax(0, 1fr));
+            gap                   : var(--wcps-grid-gap, 24px);
+            padding               : var(--wcps-container-padding, 20px);
+            margin                : var(--wcps-container-margin, 0px);
+
+            @media (max-width: $bp-xl) { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+            @media (max-width: $bp-md) { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+            @media (max-width: $bp-xs) { grid-template-columns: 1fr; }
+
+            .wcps-no-products {
+                grid-column : 1 / -1;
+                text-align  : center;
+                padding     : 40px 20px;
+                color       : var(--wcps-no-products-color, #666);
+            }
+        }
+
+        // ── Card ──────────────────────────────────────────────────────────────
+        .wcps-cta-item {
+            border: var(--wcps-border-width, 0) var(--wcps-border-style, solid) var(--wcps-border-color, transparent);
+            position      : relative;
+            border-radius : var(--wcps-border-radius, 22px);
+            overflow      : hidden;
+            background    : var(--wcps-product-background, #fff);
+            box-shadow    : var(--wcps-box-shadow, 0 2px 12px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0,0,0,0.04));
+            transition    : transform 0.45s $ease-out-expo, box-shadow 0.45s $ease-out-expo;
+
+            // ── Hover root ────────────────────────────────────────────────────
+            &:hover {
+                transform  : translateY(-8px) scale(1.01);
+                box-shadow : 0 24px 64px rgba(0, 0, 0, 0.14);
+
+                .wcps-cta-image { transform: scale(1.07); filter: brightness(0.75); }
+
+                // Reveal action bar
+                .wcps-cta-actions-on-image {
+                    transform : translateY(0);
+                    opacity   : 1;
+                    visibility: visible;
+                }
+            }
+        }
+
+        // ── Stack: column ─────────────────────────────────────────────────────
+        .wcps-cta-inner {
+            display        : flex;
+            flex-direction : column;
+            height         : 100%;
+            min-height     : 400px;
+        }
+
+        // ── Image pane ────────────────────────────────────────────────────────
+        .wcps-cta-left {
+            position   : relative;
+            height     : var(--wcps-product-image-height, 220px);
+            overflow   : hidden;
+            flex-shrink: 0;
+            background : #f1f5f9;
+
+            @media (max-width: $bp-sm) { height: 190px; }
+
+            .wcps-cta-image-link {
+                display  : block;
+                width    : 100%;
+                height   : 100%;
+            }
+
+            .wcps-cta-image {
+                border-radius: var(--wcps-image-border-radius, 0);
+                width      : 100%;
+                height     : 100%;
+                object-fit : cover;
+                display    : block;
+                transition : transform 0.55s $ease-out-expo, filter 0.55s $ease-out-expo;
+            }
+
+            // ── Slide-up action bar ───────────────────────────────────────────
+            // Lives inside .wcps-cta-left so it is clipped by its overflow:hidden.
+            // Revealed by .wcps-cta-item:hover above.
+            .wcps-cta-actions-on-image {
+                position   : absolute;
+                left       : 0;
+                right      : 0;
+                bottom     : 0;
+                padding    : 14px 16px;
+                display    : flex;
+                justify-content: center;
+                align-items: center;
+                background : linear-gradient(to top, rgba(15,23,42,0.90) 0%, rgba(15,23,42,0.0) 100%);
+                transform  : translateY(100%);
+                opacity    : 0;
+                visibility : hidden;
+                transition :
+                    transform  0.45s $ease-out-expo,
+                    opacity    0.35s ease,
+                    visibility 0.35s ease;
+                z-index    : 20;
+
+                .wcps-product-actions {
+                    display : flex;
+                    gap     : 10px;
+
+                    a {
+                        margin: var(--wcps-button-margin, 0);
+                        display         : flex;
+                        align-items     : center;
+                        justify-content : center;
+                        width           : 46px;
+                        height          : 46px;
+                        border-radius   : var(--wcps-button-border-radius, 50%);
+                        background      : var(--wcps-button-bg-color, rgba(255, 255, 255, 0.92));
+                        border          : var(--wcps-button-border, 2px solid rgba(255, 255, 255, 0.6));
+                        box-shadow      : 0 4px 16px rgba(0, 0, 0, 0.2);
+                        color           : var(--wcps-button-text-color, #0f172a);
+                        text-decoration : none;
+                        cursor          : pointer;
+                        transition      :
+                            background  0.25s $ease-spring,
+                            transform   0.25s $ease-spring,
+                            box-shadow  0.25s ease;
+                        position        : relative;
+                        overflow        : visible;
+
+                        // Stagger pop-in
+                        &:nth-child(1) { transition-delay: 0.06s; }
+                        &:nth-child(2) { transition-delay: 0.12s; }
+                        &:nth-child(3) { transition-delay: 0.18s; }
+                        &:nth-child(4) { transition-delay: 0.24s; }
+
+                        .wcps-btn-icon {
+                            display         : flex;
+                            align-items     : center;
+                            justify-content : center;
+                            i { font-size: var(--wcps-button-font-size, 18px); color: var(--wcps-button-text-color, #0f172a); transition: color 0.2s ease; }
+                        }
+
+                        // Tooltip — above the button
+                        .wcps-btn-cta {
+                            position        : absolute;
+                            bottom          : calc(100% + 10px);
+                            left            : 50%;
+                            transform       : translateX(-50%) translateY(6px);
+                            background      : #0f172a;
+                            color           : #f1f5f9;
+                            padding         : 6px 10px;
+                            border-radius   : 8px;
+                            font-size       : 11px;
+                            font-weight     : 600;
+                            white-space     : nowrap;
+                            opacity         : 0;
+                            visibility      : hidden;
+                            transition      : opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+                            pointer-events  : none;
+                            z-index         : 100;
+                            box-shadow      : 0 4px 14px rgba(0,0,0,0.25);
+
+                            &::after {
+                                content      : '';
+                                position     : absolute;
+                                top          : 100%;
+                                left         : 50%;
+                                transform    : translateX(-50%);
+                                border       : 5px solid transparent;
+                                border-top   : 5px solid #0f172a;
+                            }
+                        }
+
+                        &:hover {
+                            color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #0f172a));
+                            background : var(--wcps-button-hover-bg, #f59e0b);
+                            border: var(--wcps-button-hover-border, 2px solid #f59e0b);
+                            transform  : scale(1.12) translateY(-3px);
+                            box-shadow : 0 8px 24px rgba(245, 158, 11, 0.35);
+
+                            .wcps-btn-icon i { color: var(--wcps-button-hover-text-color, #fff); }
+
+                            .wcps-btn-cta {
+                                opacity    : 1;
+                                visibility : visible;
+                                transform  : translateX(-50%) translateY(0);
+                            }
+                        }
+
+                        &:active { transform: scale(0.96); }
+
+                        @media (max-width: $bp-sm) { width: 40px; height: 40px; }
+                    }
+                }
+            }
+        }
+
+        // ── Content pane ──────────────────────────────────────────────────────
+        .wcps-cta-right {
+            margin: var(--wcps-product-content-margin, 0);
+            text-align: var(--wcps-text-align, inherit);
+            flex            : 1;
+            padding         : var(--wcps-product-content-padding, 20px);
+            display         : flex;
+            flex-direction  : column;
+            justify-content : space-between;
+            gap             : var(--wcps-cta-content-gap, 12px);
+            background      : var(--wcps-product-content-background, var(--wcps-product-background, #fff));
+
+            .wcps-cta-title {
+                margin      : 0;
+                font-size   : var(--wcps-title-size, 17px);
+                font-weight : var(--wcps-title-weight, 700);
+                line-height : 1.4;
+                color       : var(--wcps-product-title, #0f172a);
+                display     : -webkit-box;
+                -webkit-line-clamp : 2;
+                -webkit-box-orient : vertical;
+                overflow    : hidden;
+
+                a {
+                    color           : inherit;
+                    text-decoration : none;
+                    &:hover { color: var(--wcps-product-title-hover-color, #f59e0b); }
+                }
+            }
+
+            .wcps-cta-rating {
+                justify-content: var(--wcps-text-align, flex-start);
+                display     : flex;
+                align-items : center;
+                gap         : 6px;
+                .star-rating i { font-size: 14px; color: #fbbf24; }
+                .rating-count  { font-size: 12px; color: #6b7280; }
+                .star-rating {
+                    font-size: var(--wcps-star-size, 1em);
+                    &::before { color: var(--wcps-star-color, #fbbf24); }
+                }
+            }
+
+            .wcps-cta-price {
+                justify-content: var(--wcps-text-align, flex-start);
+                font-size   : var(--wcps-price-font-size, 22px);
+                font-weight : var(--wcps-price-font-weight, 800);
+                color       : var(--wcps-price-font-color, #0f172a);
+                display     : flex;
+                align-items : baseline;
+                gap         : 8px;
+
+                del {
+                    font-size   : 15px;
+                    font-weight : 500;
+                    color       : var(--wcps-price-delete-font-color, #9ca3af);
+                    text-decoration: line-through;
+                }
+            }
+
+            .wcps-cta-add-to-cart {
+                margin-top : 4px;
+
+                a {
+                    margin: var(--wcps-button-margin, 0);
+                    display         : inline-flex;
+                    align-items     : center;
+                    justify-content : center;
+                    gap             : 7px;
+                    width           : 100%;
+                    padding         : var(--wcps-button-padding, 13px 18px);
+                    background      : var(--wcps-button-bg-color, #0f172a);
+                    color           : var(--wcps-button-text-color, #f8fafc);
+                    border          : var(--wcps-button-border, 2px solid transparent);
+                    border-radius   : var(--wcps-button-border-radius, 14px);
+                    font-size       : var(--wcps-button-font-size, 14px);
+                    font-weight     : var(--wcps-cta-button-font-weight, 700);
+                    letter-spacing  : 0.4px;
+                    cursor          : pointer;
+                    text-decoration : none;
+                    transition      : all 0.3s $ease-spring;
+                    position        : relative;
+                    overflow        : hidden;
+
+                    &::before {
+                        content    : '';
+                        position   : absolute;
+                        inset      : 0;
+                        background : var(--wcps-button-hover-bg, #f59e0b);
+                        transform  : scaleX(0);
+                        transform-origin: left center;
+                        transition : transform 0.35s $ease-out-expo;
+                        z-index    : 0;
+                    }
+
+                    .wcps-btn-icon,
+                    .wcps-btn-cta { position: relative; z-index: 1; }
+
+                    .wcps-btn-icon i { font-size: var(--wcps-button-font-size, 15px); color: inherit; }
+                    .wcps-btn-cta   { color: inherit; font-weight: inherit; }
+
+                    &:hover {
+                        background: var(--wcps-button-hover-bg, var(--wcps-button-bg-color, #0f172a));
+                        color        : var(--wcps-button-hover-text-color, #0f172a);
+                        border: var(--wcps-button-hover-border, 2px solid #f59e0b);
+                        box-shadow   : 0 6px 22px rgba(245, 158, 11, 0.25);
+                        transform    : translateY(-1px);
+
+                        &::before { transform: scaleX(1); }
+                    }
+
+                    &:active { transform: translateY(0); }
+                }
+            }
+        }
+
+        // ── Badge ─────────────────────────────────────────────────────────────
+        .wcps-product-badge {
+            position      : absolute;
+            top           : 12px;
+            left          : 12px;
+            background    : #0f172a;
+            color         : #f59e0b;
+            padding       : var(--wcps-badge-padding, 5px 11px);
+            border-radius : var(--wcps-badge-radius, 8px);
+            font-size     : var(--wcps-badge-font-size, 11px);
+            font-weight   : var(--wcps-badge-font-weight, 800);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            z-index       : 30;
+            border        : 1px solid rgba(245,158,11,0.3);
+        }
+    }
+
+
+    // ══════════════════════════════════════════════════════════════════════════
+    //  LAYOUT 6  ·  Aurora Magazine
+    //  Wide card, image RIGHT (55 %), content LEFT, action buttons fan-out
+    //  from a single "⋮" trigger anchored to the image corner
+    // ══════════════════════════════════════════════════════════════════════════
+    &.wcps-layout-cta-layout-6 {
+        background: var(--wcps-container-background, #ffffff3b);
+        margin   : 30px 0;
+        position : relative;
+
+        .wcps-cta-container {
+            display               : grid;
+            grid-template-columns : repeat(var(--wcps-columns, 2), minmax(0, 1fr));
+            gap                   : var(--wcps-grid-gap, 26px);
+            padding               : var(--wcps-container-padding, 20px);
+            margin                : var(--wcps-container-margin, 0px);
+
+            @media (max-width: $bp-xl) { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+            @media (max-width: $bp-md) { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+            @media (max-width: $bp-xs) { grid-template-columns: 1fr; }
+
+            .wcps-no-products {
+                grid-column : 1 / -1;
+                text-align  : center;
+                padding     : 40px 20px;
+                color       : var(--wcps-no-products-color, #666);
+            }
+        }
+
+        // ── Card ──────────────────────────────────────────────────────────────
+        .wcps-cta-item {
+            position      : relative;
+            border-radius : var(--wcps-border-radius, 24px);
+            overflow      : hidden;
+            background    : var(--wcps-product-background, #fff);
+            box-shadow    : var(--wcps-box-shadow, 0 4px 20px rgba(0, 0, 0, 0.08));
+            border        : var(--wcps-border-width, 1px) var(--wcps-border-style, solid) var(--wcps-border-color, rgba(0,0,0,0.05));
+            transition    : transform 0.4s $ease-out-expo, box-shadow 0.4s $ease-out-expo;
+
+            &:hover {
+                transform  : translateY(-6px);
+                box-shadow : 0 22px 55px rgba(0, 0, 0, 0.13);
+
+                .wcps-cta-image { transform: scale(1.05); }
+
+                // Aurora tint overlay on image
+                .wcps-cta-overlay { opacity: 1; }
+            }
+        }
+
+        // ── Flex row, image RIGHT ─────────────────────────────────────────────
+        .wcps-cta-inner {
+            display     : flex;
+            align-items : stretch;
+            min-height  : var(--wcps-cta-min-height, 240px);
+
+            @media (max-width: $bp-md) { flex-direction: column; }
+        }
+
+        // ── Image pane (right) ────────────────────────────────────────────────
+        .wcps-cta-left {
+            position   : relative;
+            flex       : 0 0 var(--wcps-product-image-width, 52%);
+            order      : 2;          // push image to the right
+            overflow   : hidden;
+            background : #f1f5f9;
+
+            @media (max-width: $bp-md) { order: -1; flex: none; height: 240px; }
+
+            .wcps-cta-image-link {
+                display  : block;
+                width    : 100%;
+                height   : 100%;
+            }
+
+            .wcps-cta-image {
+                border-radius: var(--wcps-image-border-radius, 0);
+                width      : 100%;
+                height     : 100%;
+                object-fit : cover;
+                display    : block;
+                transition : transform 0.6s $ease-out-expo;
+            }
+
+            // Aurora tint overlay
+            .wcps-cta-overlay {
+                position   : absolute;
+                inset      : 0;
+                background : linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(59,130,246,0.15) 100%);
+                opacity    : 0;
+                transition : opacity 0.4s ease;
+                z-index    : 5;
+                pointer-events: none;
+            }
+
+            // ── Action buttons — fan-out on card hover (no JS trigger needed) ──────
+            .wcps-cta-actions-on-image {
+                position        : absolute;
+                top             : 0;
+                left            : 0;
+                right           : 0;
+                bottom          : 0;
+                display         : flex;
+                align-items     : center;
+                justify-content : center;
+                background      : rgba(15, 23, 42, 0.45);
+                backdrop-filter : blur(4px);
+                opacity         : 0;
+                visibility      : hidden;
+                transition      :
+                    opacity    0.35s $ease-out-expo,
+                    visibility 0.35s ease;
+                z-index         : 20;
+
+                .wcps-product-actions {
+                    display        : flex;
+                    flex-direction : column;
+                    gap            : 10px;
+                    padding        : 16px;
+
+                    a {
+                        margin: var(--wcps-button-margin, 0);
+                        display         : flex;
+                        align-items     : center;
+                        gap             : 10px;
+                        padding         : var(--wcps-button-padding, 10px 18px);
+                        border-radius   : var(--wcps-button-border-radius, 12px);
+                        background      : var(--wcps-button-bg-color, rgba(255, 255, 255, 0.92));
+                        border          : var(--wcps-button-border, 1px solid rgba(255,255,255,0.5));
+                        color           : var(--wcps-button-text-color, #0f172a);
+                        text-decoration : none;
+                        font-size       : var(--wcps-button-font-size, 13px);
+                        font-weight     : 600;
+                        white-space     : nowrap;
+                        cursor          : pointer;
+                        transition      :
+                            background  0.2s $ease-in-out,
+                            transform   0.2s $ease-spring,
+                            box-shadow  0.2s ease;
+
+                        &:nth-child(1) { transition-delay: 0.04s; }
+                        &:nth-child(2) { transition-delay: 0.08s; }
+                        &:nth-child(3) { transition-delay: 0.12s; }
+                        &:nth-child(4) { transition-delay: 0.16s; }
+
+                        .wcps-btn-icon {
+                            display         : flex;
+                            align-items     : center;
+                            justify-content : center;
+                            flex-shrink     : 0;
+                            i { font-size: var(--wcps-button-font-size, 15px); color: var(--wcps-button-text-color, #10b981); transition: color 0.2s ease; }
+                        }
+
+                        .wcps-btn-cta {
+                            color       : var(--wcps-button-text-color, #0f172a);
+                            font-weight : inherit;
+                            font-size   : inherit;
+                        }
+
+                        &:hover {
+                            background   : var(--wcps-button-hover-bg, linear-gradient(135deg, #10b981 0%, #3b82f6 100%));
+                            border: var(--wcps-button-hover-border, 1px solid transparent);
+                            transform    : translateX(4px);
+                            box-shadow   : 0 4px 16px rgba(16, 185, 129, 0.25);
+                            color        : var(--wcps-button-hover-text-color, #fff);
+
+                            .wcps-btn-icon i { color: var(--wcps-button-hover-text-color, #fff); }
+                            .wcps-btn-cta    { color: var(--wcps-button-hover-text-color, #fff); }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Reveal action panel when card is hovered
+        .wcps-cta-item:hover .wcps-cta-actions-on-image {
+            opacity    : 1;
+            visibility : visible;
+        }
+
+        // ── Content pane (left) ───────────────────────────────────────────────
+        .wcps-cta-right {
+            margin: var(--wcps-product-content-margin, 0);
+            text-align: var(--wcps-text-align, inherit);
+            flex            : 1;
+            order           : 1;
+            padding         : var(--wcps-product-content-padding, 30px 26px);
+            display         : flex;
+            flex-direction  : column;
+            justify-content : center;
+            gap             : var(--wcps-cta-content-gap, 16px);
+            background      : var(--wcps-product-content-background, var(--wcps-product-background, #fff));
+            position        : relative;
+
+            @media (max-width: $bp-md) { order: 2; padding: 22px 20px; gap: 13px; }
+
+            // Subtle left accent bar
+            &::before {
+                content      : '';
+                position     : absolute;
+                left         : 0;
+                top          : 20%;
+                bottom       : 20%;
+                width        : 3px;
+                border-radius: 2px;
+                background   : linear-gradient(180deg, #10b981 0%, #3b82f6 100%);
+            }
+
+            .wcps-cta-title {
+                margin      : 0;
+                font-size   : var(--wcps-title-size, 21px);
+                font-weight : var(--wcps-title-weight, 800);
+                line-height : 1.3;
+                color       : var(--wcps-product-title, #0f172a);
+                display     : -webkit-box;
+                -webkit-line-clamp : 2;
+                -webkit-box-orient : vertical;
+                overflow    : hidden;
+
+                a {
+                    color           : inherit;
+                    text-decoration : none;
+                    transition      : color 0.25s ease;
+                    &:hover { color: var(--wcps-product-title-hover-color, #10b981); }
+                }
+
+                @media (max-width: $bp-sm) { font-size: 17px; }
+            }
+
+            .wcps-cta-rating {
+                justify-content: var(--wcps-text-align, flex-start);
+                display     : flex;
+                align-items : center;
+                gap         : 6px;
+                .star-rating i { font-size: 14px; color: #fbbf24; }
+                .rating-count  { font-size: 12px; color: #6b7280; font-weight: 600; }
+                .star-rating {
+                    font-size: var(--wcps-star-size, 1em);
+                    &::before { color: var(--wcps-star-color, #fbbf24); }
+                }
+            }
+
+            .wcps-cta-price {
+                justify-content: var(--wcps-text-align, flex-start);
+                font-size   : var(--wcps-price-font-size, 28px);
+                font-weight : var(--wcps-price-font-weight, 800);
+                color       : var(--wcps-price-font-color, #0f172a);
+                display     : flex;
+                align-items : baseline;
+                gap         : 10px;
+
+                del {
+                    font-size   : 17px;
+                    font-weight : 500;
+                    color       : var(--wcps-price-delete-font-color, #9ca3af);
+                    text-decoration: line-through;
+                }
+            }
+
+            .wcps-cta-add-to-cart {
+                margin-top : 6px;
+
+                a {
+                    margin: var(--wcps-button-margin, 0);
+                    display         : inline-flex;
+                    align-items     : center;
+                    justify-content : center;
+                    gap             : 8px;
+                    width           : 80%;
+                    padding         : var(--wcps-button-padding, 14px 22px);
+                    background      : var(--wcps-button-bg-color, linear-gradient(135deg, #10b981 0%, #3b82f6 100%));
+                    color           : var(--wcps-button-text-color, #fff);
+                    border          : var(--wcps-button-border, none);
+                    border-radius   : var(--wcps-button-border-radius, 14px);
+                    font-size       : var(--wcps-button-font-size, 15px);
+                    font-weight     : var(--wcps-cta-button-font-weight, 700);
+                    letter-spacing  : 0.3px;
+                    cursor          : pointer;
+                    text-decoration : none;
+                    position        : relative;
+                    overflow        : hidden;
+                    transition      : transform 0.3s $ease-spring,
+                                      box-shadow 0.3s ease,
+                                      filter 0.3s ease;
+
+                    &::after {
+                        content    : '';
+                        position   : absolute;
+                        inset      : 0;
+                        background : rgba(255,255,255,0);
+                        transition : background 0.3s ease;
+                    }
+
+                    .wcps-btn-icon i { font-size: var(--wcps-button-font-size, 15px); color: var(--wcps-button-text-color, #fff); }
+                    .wcps-btn-cta   { color: var(--wcps-button-text-color, #fff); font-weight: inherit; }
+
+                    &:hover {
+                        background: var(--wcps-button-hover-bg, var(--wcps-button-bg-color, linear-gradient(135deg, #10b981 0%, #3b82f6 100%)));
+                        color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #fff));
+                        border: var(--wcps-button-hover-border, var(--wcps-button-border, none));
+                        .wcps-btn-icon i { color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #fff)); }
+                        .wcps-btn-cta { color: var(--wcps-button-hover-text-color, var(--wcps-button-text-color, #fff)); }
+                        transform  : translateY(-3px);
+                        box-shadow : 0 10px 30px rgba(16, 185, 129, 0.3);
+                        filter     : brightness(1.08);
+                    }
+
+                    &:active { transform: translateY(0); filter: brightness(0.97); }
+
+                    @media (max-width: $bp-sm) { width: 100%; font-size: 14px; }
+                }
+            }
+        }
+
+        // ── Badge ─────────────────────────────────────────────────────────────
+        .wcps-product-badge {
+            position      : absolute;
+            top           : 14px;
+            left          : 14px;
+            background    : linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+            color         : #fff;
+            padding       : var(--wcps-badge-padding, 5px 12px);
+            border-radius : var(--wcps-badge-radius, 20px);
+            font-size     : var(--wcps-badge-font-size, 11px);
+            font-weight   : var(--wcps-badge-font-weight, 700);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow    : 0 4px 14px rgba(16, 185, 129, 0.3);
+            z-index       : 30;
+        }
+    }
+
+} // end .wcps-container
+
+
+// ── Reduced-motion override ────────────────────────────────────────────────────
+@media (prefers-reduced-motion: reduce) {
+    .wcps-layout-cta-layout-4,
+    .wcps-layout-cta-layout-5,
+    .wcps-layout-cta-layout-6 {
+        * {
+            animation-duration  : 0.01ms !important;
+            transition-duration : 0.01ms !important;
+        }
+    }
 }

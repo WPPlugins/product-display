@@ -229,7 +229,143 @@
         });
     }
 
-    
+    /**
+     * Initialize enhanced number controls
+     */
+    function initNumberControls() {
+        // Sync slider with number input
+        $(document).on('input', '.proddisp-number-slider', function() {
+            const $slider = $(this);
+            const targetId = $slider.data('target');
+            const $input = $('#' + targetId);
+            
+            $input.val($slider.val()).trigger('change');
+        });
+        
+        // Sync number input with slider
+        $(document).on('input change', '.proddisp-number-input', function() {
+            const $input = $(this);
+            const $container = $input.closest('.proddisp-number-control');
+            const $slider = $container.find('.proddisp-number-slider');
+            
+            const value = $input.val();
+            const min = parseFloat($slider.attr('min'));
+            const max = parseFloat($slider.attr('max'));
+            
+            // Validate and constrain value
+            let constrainedValue = parseFloat(value);
+            if (isNaN(constrainedValue)) constrainedValue = min;
+            if (constrainedValue < min) constrainedValue = min;
+            if (constrainedValue > max) constrainedValue = max;
+            
+            if (constrainedValue !== parseFloat(value)) {
+                $input.val(constrainedValue);
+            }
+            
+            $slider.val(constrainedValue);
+        });
+        
+        // Initialize sliders with current input values
+        $('.proddisp-number-control').each(function() {
+            const $container = $(this);
+            const $input = $container.find('.proddisp-number-input');
+            const $slider = $container.find('.proddisp-number-slider');
+            
+            $slider.val($input.val());
+        });
+    }
+
+    /**
+     * Initialize enhanced text controls with unit presets
+     */
+    function initTextControls() {
+        // Handle unit preset clicks
+        $(document).on('click', '.proddisp-unit-preset', function(e) {
+            e.preventDefault();
+            const $preset = $(this);
+            const $textControl = $preset.closest('.proddisp-text-control');
+            const $input = $textControl.find('input');
+            const value = $preset.data('value');
+            
+            $input.val(value).trigger('change').focus();
+            
+            // Add visual feedback
+            $preset.addClass('active');
+            setTimeout(() => $preset.removeClass('active'), 200);
+        });
+    }
+
+    /**
+     * Initialize tooltips
+     */
+    function initTooltips() {
+        // Simple tooltip implementation
+        $('[data-tooltip]').on('mouseenter', function() {
+            const $element = $(this);
+            const tooltip = $element.attr('data-tooltip');
+            
+            if (!tooltip) return;
+            
+            const $tooltip = $('<div class="proddisp-tooltip">' + tooltip + '</div>');
+            $('body').append($tooltip);
+            
+            const elementRect = this.getBoundingClientRect();
+            const tooltipRect = $tooltip[0].getBoundingClientRect();
+            
+            $tooltip.css({
+                position: 'fixed',
+                top: elementRect.top - tooltipRect.height - 8,
+                left: elementRect.left + (elementRect.width / 2) - (tooltipRect.width / 2),
+                zIndex: 10000
+            });
+            
+            $element.data('tooltip-element', $tooltip);
+        }).on('mouseleave', function() {
+            const $element = $(this);
+            const $tooltip = $element.data('tooltip-element');
+            
+            if ($tooltip) {
+                $tooltip.remove();
+                $element.removeData('tooltip-element');
+            }
+        });
+    }
+
+    /**
+     * Utility function to debounce input events
+     */
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    /**
+     * Add validation for dimension inputs
+     */
+    function validateDimensionInput($input) {
+        const value = parseInt($input.val());
+        const min = parseInt($input.attr('min')) || 0;
+        const max = parseInt($input.attr('max')) || 999;
+        
+        if (isNaN(value) || value < min) {
+            $input.val(min);
+        } else if (value > max) {
+            $input.val(max);
+        }
+    }
+
+    // Add validation to dimension inputs
+    $(document).on('blur', '.proddisp-control-dimension input', function() {
+        validateDimensionInput($(this));
+        $(this).trigger('change');
+    });
 
     // Handle keyboard navigation for alignment controls
     $(document).on('keydown', '.proddisp-choices input[type="radio"]', function(e) {
